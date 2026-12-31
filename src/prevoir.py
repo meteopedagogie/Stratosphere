@@ -1,0 +1,170 @@
+"""Prévisions d'ensemble de la chaîne : blocages à 500 hPa, flux de chaleur à 100 hPa, vent à 10 hPa et 60°N.
+
+Un relevé par jour à 12 UTC, jusqu'à 14 jours, pour chaque scénario du CEPMMT (50) et de la NOAA (GEFS, 31).
+Écrit data/previsions/<modèle>/<date du calcul>.csv ; ces fichiers sont gardés pour noter les prévisions.
+"""
+import json
+import sys
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+import blocages
+import cep
+import indices
+from observer import DONNEES
+
+DOSSIER = DONNEES / "previsions"
+ECHEANCES = range(12, 349, 24)
+CHAMPS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("gh", "500"): "z500"}
+CHAMPS_GEFS = {":UGRD:10 mb:": "u10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100", ":HGT:500 mb:": "z500"}
+GEFS = "https://noaa-gefs-pds.s3.amazonaws.com/gefs.{j:%Y%m%d}/00/atmos/pgrb2ap5/{m}.t00z.pgrb2a.0p50.f{e:03d}"
+MEMBRES_MIN = {"cep": 40, "gefs": 25}  # en dessous, la prévision du jour n'est pas gardée
+
+
+def decoder(grib):
+    """Champ 91 x 360 (90°N à l'équateur, 0° à 359°E), depuis une grille de 0,25° ou 0,5°."""
+    import eccodes
+    g = eccodes.codes_new_from_message(grib)
+    ni, nj = eccodes.codes_get(g, "Ni"), eccodes.codes_get(g, "Nj")
+    lat, lon = (eccodes.codes_get(g, f"{c}OfFirstGridPointInDegrees") for c in ("latitude", "longitude"))
+    v = eccodes.codes_get_values(g).reshape(nj, ni)
+    eccodes.codes_release(g)
+    pas = ni // 360
+    if lat != 90 or ni % 360:
+        raise ValueError(f"grille inattendue : {ni} x {nj}, départ {lat}")
+    return np.roll(v, int(round((lon % 360) * pas)), axis=1)[:90 * pas + 1:pas, ::pas]
+
+
+def resumer(c):
+    """Indices d'un scénario à une échéance."""
+    flux, ondes = indices.flux_chaleur(c["v100"], c["t100"], cep.LATITUDES)
+    bloc = blocages.part_bloquee(blocages.points_bloques(c["z500"], cep.LATITUDES), cep.LATITUDES, cep.LONGITUDES)
+    return {"vent": indices.moyenne_zonale(c["u10"], cep.LATITUDES), "flux": flux, "flux_onde1": ondes[0], "flux_onde2": ondes[1], **bloc}
+
+
+def echeance_cep(jour, e, groupe):
+    """{membre: indices}, sur le premier serveur qui répond."""
+    for i, serveur in enumerate(cep.SERVEURS):
+        try:
+            base = f"{serveur}{jour:%Y%m%d}/00z/ifs/0p25/enfo/{jour:%Y%m%d}000000-{e}h-enfo-ef"
+            index = [json.loads(l) for l in cep.lire(base + ".index", essais=3).decode().splitlines()]
+            voulus = [(m["number"], CHAMPS[c], m) for m in index if (c := (m["param"], m.get("levelist"))) in CHAMPS and m["type"] == "pf"]
+
+            def un(x):
+                n, nom, m = x
+                return n, nom, decoder(cep.lire(base + ".grib2", f"{m['_offset']}-{m['_offset'] + m['_length'] - 1}", 4))
+            membres = defaultdict(dict)
+            for n, nom, champ in groupe.map(un, voulus):
+                membres[f"{int(n):02d}"][nom] = champ
+            return {n: resumer(c) for n, c in membres.items() if len(c) == len(CHAMPS)}
+        except (OSError, ValueError) as erreur:
+            if i == len(cep.SERVEURS) - 1:
+                print(f"cep, échéance {e} h : {type(erreur).__name__} {erreur}", file=sys.stderr)
+    return {}
+
+
+def echeance_gefs(jour, e, groupe):
+    import gfs
+
+    def un(m):
+        url = GEFS.format(j=jour, m=m, e=e)
+        try:
+            octets = gfs.tranches(cep.lire(url + ".idx", essais=3).decode(), CHAMPS_GEFS)
+            return m, resumer({nom: decoder(cep.lire(url, o, 4)) for nom, o in octets.items()})
+        except (OSError, ValueError) as erreur:
+            print(f"gefs {m}, échéance {e} h : {type(erreur).__name__} {erreur}", file=sys.stderr)
+            return m, None
+    return {m[-2:]: r for m, r in groupe.map(un, ["gec00", *(f"gep{n:02d}" for n in range(1, 31))]) if r}
+
+
+NOMS = {"cep": "CEPMMT (50 scénarios)", "gefs": "NOAA (31 scénarios)"}
+MODELES = {"cep": echeance_cep, "gefs": echeance_gefs}
+
+
+def calculer(modele, jour):
+    lignes = []
+    with ThreadPoolExecutor(20) as groupe:
+        for e in ECHEANCES:
+            valide = (jour + pd.Timedelta(hours=e)).normalize()
+            membres = MODELES[modele](jour, e, groupe)
+            if len(membres) < MEMBRES_MIN[modele]:
+                raise ValueError(f"{len(membres)} scénarios à {e} h")
+            lignes += [{"date": f"{valide:%Y-%m-%d}", "membre": n, **r} for n, r in sorted(membres.items())]
+    return pd.DataFrame(lignes).round(2)
+
+
+def lire_derniere(modele, retard_max=2, reference=None):
+    """(date du calcul, table) de la dernière prévision d'un modèle, ou None si elle est trop ancienne."""
+    fichiers = sorted((DOSSIER / modele).glob("*.csv"))
+    if not fichiers:
+        return None
+    calcul = pd.Timestamp(fichiers[-1].stem)
+    reference = reference or pd.Timestamp(datetime.now(timezone.utc).date())
+    if (reference - calcul).days > retard_max:
+        return None
+    return calcul, pd.read_csv(fichiers[-1], parse_dates=["date"], dtype={"membre": str})
+
+
+def reunir(reference=None):
+    """({modèle: (date du calcul, table)}, table commune avec un poids par ligne : chaque modèle pèse autant)."""
+    modeles = {m: r for m in MODELES if (r := lire_derniere(m, reference=reference))}
+    tables = [t.assign(modele=m, poids=1 / t["membre"].nunique()) for m, (_, t) in modeles.items()]
+    return modeles, pd.concat(tables, ignore_index=True) if tables else None
+
+
+def quantiles(t, nom, niveaux=(0.1, 0.5, 0.9)):
+    """Quantiles pondérés par date ; seulement les dates communes à tous les modèles."""
+    communes = t.groupby("date")["modele"].nunique()
+    t, r = t[t["date"].isin(communes.index[communes == t["modele"].nunique()])], {}
+    for d, g in t.groupby("date"):
+        g = g.sort_values(nom)
+        rang = (g["poids"].cumsum() - g["poids"] / 2) / g["poids"].sum()
+        r[d] = np.interp(niveaux, rang, g[nom])
+    return pd.DataFrame(r, index=niveaux).T
+
+
+def probabilite_est(t):
+    """Part des scénarios dont le vent passe à l'est au moins un jour de l'échéance."""
+    return float((t.groupby("membre")["vent"].min() < 0).mean())
+
+
+def titre(vent_actuel, t):
+    """Évolution prévue du vent entre aujourd'hui et la fin de l'échéance, d'après la médiane."""
+    fin = quantiles(t, "vent")[0.5].iloc[-1]
+    est = np.mean([probabilite_est(g) for _, g in t.groupby("modele")])
+    if est >= 0.5:
+        return "Rupture du vortex probable d’ici deux semaines"
+    if fin - vent_actuel <= -10:
+        return "Vortex : net affaiblissement prévu"
+    if fin - vent_actuel >= 10:
+        return "Vortex : renforcement prévu"
+    return "Vortex : pas de grand changement prévu"
+
+
+def main():
+    aujourdhui, manques = pd.Timestamp(datetime.now(timezone.utc).date()), 0
+    for modele in MODELES:
+        (DOSSIER / modele).mkdir(parents=True, exist_ok=True)
+        for jour in (aujourdhui, aujourdhui - pd.Timedelta(days=1)):  # la veille si le calcul du jour n'est pas complet
+            fichier = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
+            if fichier.exists():
+                break
+            try:
+                t = calculer(modele, jour)
+            except (OSError, ValueError) as e:
+                print(f"{modele} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
+                continue
+            t.to_csv(fichier, index=False)
+            print(f"{modele} : prévision du {jour:%Y-%m-%d}, {t['membre'].nunique()} scénarios", flush=True)
+            break
+        else:
+            manques += 1
+    return 1 if manques else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

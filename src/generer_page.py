@@ -10,6 +10,7 @@ import etat
 import graphiques
 import indices
 import observer
+import prevoir
 from etat import date_fr, nombre
 from observer import DONNEES, lire_carte, lire_serie, lire_sources
 
@@ -55,6 +56,40 @@ un blocage peut rester sans effet, et l’énergie peut aussi venir d’un creux
 </section>"""
 
 
+COURTS = {"cep": "CEPMMT", "gefs": "NOAA"}
+
+
+def resumer_previsions(modeles):
+    """{modèle: chiffres clés du vent prévu et du flux}."""
+    r = {}
+    for m, (calcul, t) in modeles.items():
+        jours = t.groupby("date")
+        vent, flux = jours["vent"].median(), jours["flux"].median()
+        r[COURTS[m]] = {"calcul": f"{calcul:%Y-%m-%d}", "scenarios": int(t["membre"].nunique()), "fin": f"{vent.index[-1]:%Y-%m-%d}",
+                        "vent_median_fin": round(float(vent.iloc[-1]), 1), "flux_median_maximal": round(float(flux.max()), 1),
+                        "date_flux_maximal": f"{flux.idxmax():%Y-%m-%d}", "probabilite_vent_est": round(100 * prevoir.probabilite_est(t))}
+    return r
+
+
+def section_prevision(p, jour, titre):
+    if not p:
+        return ""
+    lignes = "\n".join(f"<tr><td>{n}</td><td>{nombre(x['vent_median_fin'])} m/s</td><td>{nombre(x['flux_median_maximal'])}, le {date_fr(pd.Timestamp(x['date_flux_maximal']), False)}</td><td>{x['probabilite_vent_est']} %</td></tr>"
+                       for n, x in p.items())
+    fin = max(pd.Timestamp(x["fin"]) for x in p.values())
+    return f"""<section>
+<h2>Les deux prochaines semaines</h2>
+<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d}" width="1600" height="1720" alt="Blocage de l’Oural, flux de chaleur et vent du vortex, observés puis prévus. {titre}."></a>
+<div class="tableau"><table>
+<thead><tr><th>Modèle</th><th>Vent médian le {date_fr(fin, False)}</th><th>Pic de flux médian (K·m/s)</th><th>Scénarios avec vent d’est</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p class="discret">Dernière colonne : part des scénarios où le vent passe à l’est au moins un jour d’ici le {date_fr(fin, False)}. Prévisions brutes : leur fiabilité sera notée ici quand assez de cas auront été vérifiés.</p>
+</section>"""
+
+
 def section_accord(accord):
     if not accord:
         return ""
@@ -92,7 +127,7 @@ def synthese(serie, normales, maintenant):
     return s
 
 
-def construire(serie, s, normales, maintenant, bloc):
+def construire(serie, s, normales, maintenant, bloc, titre_prevision):
     jour, d = serie.index[-1], serie.iloc[-1]
     retard, v = (pd.Timestamp(maintenant.date()) - jour).days, f"{jour:%Y%m%d}"
     alerte = f'<p class="alerte">Dernière donnée disponible il y a {retard} jours : la source n’a pas été mise à jour.</p>' if retard > RETARD_MAX else ""
@@ -119,6 +154,7 @@ def construire(serie, s, normales, maintenant, bloc):
 {rappel}
 <p class="discret">Observation du {date_fr(jour)}.</p>
 </section>
+{section_prevision(s["prevision"], maintenant, titre_prevision)}
 <section>
 <h2>L’état du vortex</h2>
 <a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
@@ -172,7 +208,13 @@ def main():
                                 "derniers_jours": [{"date": f"{d:%Y-%m-%d}", **{n: float(l[n]) for n in blocages.SECTEURS}} for d, l in bloc[:jour].tail(10).iterrows()]}
     else:
         bloc = bloc[:0]
-    (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc), encoding="utf-8")
+    modeles, t = prevoir.reunir()
+    titre_prevision = ""
+    if modeles and len(bloc):
+        titre_prevision = prevoir.titre(serie["vent"].iloc[-1], t)
+        graphiques.creer_prevision(serie, bloc[:jour], modeles, t)
+        s["prevision"] = resumer_previsions(modeles)
+    (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)
     print("Page écrite,", "avec" if normales else "sans", "normale")

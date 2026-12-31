@@ -24,5 +24,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 1b. Flux de chaleur à 100 hPa, ondes 1 et 2, moyenne sur 40 jours
 - [ ] 1c. Normale ERA5 1991-2020 : code écrit, jamais exécuté ; attend le secret `CDSAPI_KEY`
 - [x] 1d. Blocages nordiques à 500 hPa : Scandinavie (0-40°E), Oural (40-90°E), Alaska et nord-est du Pacifique (180-120°O), entre 50 et 75°N. Restent à faire : anomalies par rapport à la normale (à ajouter à `src/normale.py`)
-- [ ] 2. Prévision de chaque maillon par les ensembles, NAM, vérification
+- [x] 2a. Prévision à 14 jours du blocage de l'Oural, du flux et du vent (CEPMMT 50 scénarios, GEFS 31), chaque modèle au même poids, archivée chaque jour
+- [ ] 2b. Vérification des prévisions archivées, puis correction des biais et pondération par la qualité
+- [ ] 2c. NAM par niveau, température à 10 hPa prévue
 - [ ] 3. Impact en Europe : statistiques propres au vortex ; la combinaison avec la MJO ira dans le dépôt global

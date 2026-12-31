@@ -13,6 +13,7 @@ import gfs
 import indices
 import normale
 import observer
+import prevoir
 
 LAT, LON = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
 G, L = np.meshgrid(np.radians(LAT), np.radians(LON), indexing="ij")
@@ -90,6 +91,15 @@ class TestIndices(unittest.TestCase):
             lon = -180 + 0.15 * np.arange(2400)
             r = gem.regrouper(champ(lat[:, None], lon[None, :]), lat, lon)
             self.assertLess(np.abs(r - champ(LAT[:, None], LON[None, :])).max(), 0.001)
+
+    def test_ensembles_a_poids_egal(self):
+        def table(n, vent):
+            return pd.DataFrame({"date": pd.Timestamp("2027-01-14"), "membre": [str(i) for i in range(n)], "vent": vent})
+        t = pd.concat([table(50, 20.0).assign(modele="cep", poids=1 / 50), table(10, -5.0).assign(modele="gefs", poids=1 / 10)])
+        q = prevoir.quantiles(t, "vent").iloc[0]
+        self.assertAlmostEqual(q[0.1], -5)
+        self.assertAlmostEqual(q[0.9], 20)
+        self.assertEqual(prevoir.probabilite_est(table(10, -5.0)), 1)
 
 
 if __name__ == "__main__":

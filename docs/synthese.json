@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T21:03Z",
+ "genere_le": "2026-12-31T21:16Z",
  "observation": {
   "date": "2026-12-30",
   "titre": "Vortex polaire en net ralentissement",
@@ -44,18 +44,18 @@
   },
   "fin": "2027-01-14",
   "vent_synthese_fin": {
-   "p10": 6.0,
-   "mediane": 16.2,
-   "p90": 32.2
+   "p10": 4.7,
+   "mediane": 14.6,
+   "p90": 30.6
   },
-  "probabilite_vent_est": 3,
+  "probabilite_vent_est": 4,
   "modeles": {
    "IFS": {
     "calcul": "2026-12-31",
     "scenarios": 50,
     "vent_median_fin": 12.1,
     "probabilite_vent_est": 2,
-    "poids": 34,
+    "poids": 28,
     "erreur_vent_11_14_jours": 2.4,
     "cas_notes": 28
    },
@@ -64,7 +64,7 @@
     "scenarios": 50,
     "vent_median_fin": 23.9,
     "probabilite_vent_est": 0,
-    "poids": 24,
+    "poids": 17,
     "erreur_vent_11_14_jours": 3.0,
     "cas_notes": 28
    },
@@ -82,7 +82,7 @@
     "scenarios": 21,
     "vent_median_fin": 12.6,
     "probabilite_vent_est": 10,
-    "poids": 23,
+    "poids": 36,
     "erreur_vent_11_14_jours": 2.6,
     "cas_notes": 7
    }

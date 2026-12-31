@@ -104,11 +104,12 @@ def courbe(ax, s, couleur, normale=None, unite=""):
                 fontsize=13, weight="bold", color=couleur, annotation_clip=False)
 
 
-def panneau_vent(ax, vent, normale):
+def panneau_vent(ax, s, normale):
+    vent = s["vent"]
     courbe(ax, vent, VENT, normale, " m/s")
     ax.axhline(0, color=ENCRE, lw=1.1, zorder=3)
     ax.set_ylim(min(-10, vent.min() - 6), max(60, vent.max() + 6))
-    for j in etat.rechauffements_majeurs(vent):
+    for j in etat.rechauffements_majeurs(s["vent_max"]):
         if j in vent.index:
             ax.annotate(f"Réchauffement majeur\n{etat.date_fr(j, False)}", (j, vent[j]), xytext=(0, 62), textcoords="offset points", ha="center",
                         fontsize=11, weight="bold", color=CHAUD, zorder=6, arrowprops={"arrowstyle": "-", "color": CHAUD, "lw": 1.3, "shrinkB": 3})
@@ -120,7 +121,7 @@ def etat_vortex(serie, normales):
     s = saison(serie)
     fig = plt.figure(figsize=(8, 6.6))
     haut, bas = fig.add_axes([0.075, 0.5, 0.8, 0.31]), fig.add_axes([0.075, 0.145, 0.8, 0.25])
-    panneau_vent(haut, s["vent"], normales.get("vent"))
+    panneau_vent(haut, s, normales.get("vent"))
     courbe(bas, s["temperature"], CHAUD, normales.get("temperature"), " °C")
     bas.text(0.005, 1.04, "Température du pôle à 10 hPa (60-90°N)", transform=bas.transAxes, fontsize=12, weight="bold", color=CHAUD)
     bas.margins(y=0.15)
@@ -142,7 +143,7 @@ def flux_et_vent(serie, normales):
     haut.text(0.005, 1.03, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", transform=haut.transAxes, fontsize=12, weight="bold", color=CHAUD)
     j = s.index[4]
     haut.text(j, haut.get_ylim()[1] * 0.93, "Trait : moyenne sur 40 jours. Fond : valeur du jour", fontsize=10, color=DISCRET, va="center").set_path_effects(HALO)
-    panneau_vent(bas, s["vent"], normales.get("vent"))
+    panneau_vent(bas, s, normales.get("vent"))
     axe_temps(haut, s.index, False)
     axe_temps(bas, s.index)
     entete(fig, "L’énergie monte, le vortex répond", f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie, normales.get("vent")))

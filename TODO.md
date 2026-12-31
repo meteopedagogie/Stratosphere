@@ -10,7 +10,9 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Sources : CEPMMT et GFS à parts égales. À ajouter si le 10 hPa est fourni : ICON (DWD), GEM (Canada). Pondération par la qualité plus tard, indice par indice, après correction des biais ; ne pas noter contre ERA5 seul (produit par le CEPMMT) : prendre aussi JRA-3Q et MERRA-2 comme arbitres.
 - Moyenne quotidienne : analyses de 00, 06, 12 et 18 UTC.
 - Réchauffement majeur : vent à 10 hPa et 60°N à l'est, de novembre à mars ; deux événements séparés d'au moins 20 jours de vent d'ouest.
-- Contrôle : 11 novembre 2026, −2,2 m/s ici, vent d'est le même jour dans ERA5 selon deux suivis publics.
+- Date d'un réchauffement majeur : premier jour où toutes les sources sont à l'est (la moyenne seule basculait dès le 10 novembre, à 0,1 m/s près).
+- Accord mesuré du 1er septembre au 29 décembre 2026 (120 jours), écart absolu moyen GFS-CEPMMT : vent 0,29 m/s, température 0,23 °C, flux 0,27 K·m/s.
+- Contrôle : 11 novembre 2026, −2,2 m/s (CEPMMT), vent d'est le même jour dans ERA5 selon deux suivis publics.
 - Géométrie : centre et étirement publiés sans étiquette « déplacé » ou « scindé » ; seuils à calibrer sur l'historique.
 - « Fort » ou « faible » n'est pas employé tant que la normale manque : seule l'évolution sur 10 jours est décrite.
 

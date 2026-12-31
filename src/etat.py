@@ -23,6 +23,7 @@ def nombre(v, decimales=0):
 def rechauffements_majeurs(vent):
     """Dates où le vent à 10 hPa et 60°N passe à l'est, de novembre à mars.
 
+    Avec plusieurs sources, passer leur maximum (`vent_max`) : l'événement est daté quand toutes sont d'accord.
     Deux passages comptent pour deux événements s'ils sont séparés d'au moins 20 jours consécutifs de
     vent d'ouest (Charlton et Polvani, 2007).
     """

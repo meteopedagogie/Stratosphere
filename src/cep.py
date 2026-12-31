@@ -6,7 +6,10 @@ import urllib.request
 
 import numpy as np
 
-BASE = "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/{j:%Y%m%d}/{h:02d}z/ifs/0p25/oper/{j:%Y%m%d}{h:02d}0000-0h-oper-fc"
+CHEMIN = "{j:%Y%m%d}/{h:02d}z/ifs/0p25/oper/{j:%Y%m%d}{h:02d}0000-0h-oper-fc"
+# Même fichier sur trois serveurs : l'un d'eux refuse parfois les lectures (erreur 503).
+SERVEURS = ("https://storage.googleapis.com/ecmwf-open-data/", "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/",
+            "https://data.ecmwf.int/forecasts/")
 CYCLES = (0, 6, 12, 18)
 CHAMPS = {("u", "10"): "u10", ("t", "10"): "t10", ("gh", "10"): "z10", ("v", "100"): "v100", ("t", "100"): "t100"}
 LATITUDES, LONGITUDES = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
@@ -35,14 +38,18 @@ def decoder(grib):
 
 
 def analyse(jour, heure):
-    """{champ: tableau} ; ValueError si un champ manque dans l'index."""
-    base = BASE.format(j=jour, h=heure)
-    index = [json.loads(l) for l in lire(base + ".index").decode().splitlines()]
-    r = {}
-    for m in index:
-        nom = CHAMPS.get((m["param"], m.get("levelist")))
-        if nom:
-            r[nom] = decoder(lire(base + ".grib2", f"{m['_offset']}-{m['_offset'] + m['_length'] - 1}"))
-    if len(r) < len(CHAMPS):
-        raise ValueError(f"champs absents : {set(CHAMPS.values()) - set(r)}")
-    return r
+    """{champ: tableau}, lu sur le premier serveur qui répond ; ValueError si un champ manque partout."""
+    for i, serveur in enumerate(SERVEURS):
+        try:
+            return lire_analyse(serveur + CHEMIN.format(j=jour, h=heure))
+        except (OSError, ValueError):
+            if i == len(SERVEURS) - 1:
+                raise
+
+
+def lire_analyse(base):
+    index = [json.loads(l) for l in lire(base + ".index", essais=3).decode().splitlines()]
+    voulus = {CHAMPS[c]: m for m in index if (c := (m["param"], m.get("levelist"))) in CHAMPS}
+    if len(voulus) < len(CHAMPS):
+        raise ValueError(f"champs absents : {set(CHAMPS.values()) - set(voulus)}")
+    return {nom: decoder(lire(base + ".grib2", f"{m['_offset']}-{m['_offset'] + m['_length'] - 1}", 3)) for nom, m in voulus.items()}

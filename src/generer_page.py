@@ -65,7 +65,7 @@ def synthese(serie, normales, maintenant):
             "variation_vent_10_jours": round(etat.variation(vent), 1), "temperature_10hPa_60_90N": float(d.temperature),
             "centre_vortex": {"latitude": float(d.centre_lat), "longitude": float(d.centre_lon)}, "etirement": float(d.etirement),
             "flux_chaleur_100hPa": {"jour": float(d.flux), "onde1": float(d.flux_onde1), "onde2": float(d.flux_onde2), "moyenne_40_jours": round(float(flux40), 1)}},
-        "rechauffements_majeurs": [f"{j:%Y-%m-%d}" for j in etat.rechauffements_majeurs(vent)],
+        "rechauffements_majeurs": [f"{j:%Y-%m-%d}" for j in etat.rechauffements_majeurs(serie["vent_max"])],
         "prevision": None, "accord_sources": accord_sources(serie.index[-1]), "sources": ["CEPMMT (IFS)", "NOAA (GFS)"] + (["ERA5 (Copernicus)"] if normales else [])}
     if normales:
         jour = serie.index[-1].strftime("%m-%d")
@@ -119,7 +119,7 @@ dont {nombre(flux["onde1"])} pour l’onde 1, qui tend à déplacer le vortex, e
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0)
 et de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS), à parts égales, 4 analyses par jour. Flux de chaleur moyen entre 45 et 75°N. Bord du vortex : altitude de 30,2 km à 10 hPa.
-Définition du réchauffement majeur : Charlton et Polvani (2007).{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
+Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où les deux sources donnent un vent d’est.{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>

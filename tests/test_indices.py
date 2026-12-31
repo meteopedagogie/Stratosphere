@@ -63,6 +63,7 @@ class TestIndices(unittest.TestCase):
             return pd.DataFrame({"vent": vent, "centre_lat": 80.0, "centre_lon": lon}, index=j[:n])
         m = observer.combiner({"cep": table(30.0, 350.0, 2), "gfs": table(32.0, 10.0, 1)})
         self.assertEqual(list(m["vent"]), [31, 30])
+        self.assertEqual(list(m["vent_max"]), [32, 30])
         self.assertEqual(list(m["sources"]), [2, 1])
         self.assertAlmostEqual(np.cos(np.radians(m["centre_lon"].iloc[0])), 1, places=5)
 

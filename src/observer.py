@@ -55,7 +55,7 @@ def lire_cartes(nom):
     if not fichier.exists():
         return {}
     with np.load(fichier) as f:
-        return {pd.Timestamp(d): z.astype(float) + 30000 for d, z in zip(f["dates"], f["ecarts"])} if "dates" in f else {}
+        return {pd.Timestamp(str(d)): z.astype(float) + 30000 for d, z in zip(f["dates"], f["ecarts"])} if "dates" in f else {}
 
 
 def mettre_a_jour(nom, debut, hier):
@@ -85,6 +85,7 @@ def combiner(tables):
     tout = pd.concat([cartesien(t) for t in tables.values()])
     m = tout.groupby(level=0).mean()
     m["centre_lat"], m["centre_lon"] = 90 - np.hypot(m["x"], m["y"]), np.degrees(np.arctan2(m["y"], m["x"])) % 360
+    m["vent_max"] = tout.groupby(level=0)["vent"].max()  # sous 0 seulement si toutes les sources sont à l'est
     m["sources"] = tout.groupby(level=0).size()
     return m.drop(columns=["x", "y"]).round(2)
 

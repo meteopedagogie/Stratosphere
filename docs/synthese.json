@@ -2,23 +2,23 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T00:25Z",
+ "genere_le": "2026-12-31T06:27Z",
  "observation": {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "titre": "Vortex polaire en net ralentissement",
-  "vent_10hPa_60N": 31.08,
-  "variation_vent_10_jours": -18.3,
-  "temperature_10hPa_60_90N": -65.22,
+  "vent_10hPa_60N": 32.25,
+  "variation_vent_10_jours": -14.2,
+  "temperature_10hPa_60_90N": -65.9,
   "centre_vortex": {
-   "latitude": 75.88,
-   "longitude": 6.71
+   "latitude": 75.77,
+   "longitude": 9.67
   },
   "etirement": 1.44,
   "flux_chaleur_100hPa": {
-   "jour": 17.5,
-   "onde1": 11.96,
-   "onde2": 8.2,
-   "moyenne_40_jours": 17.1
+   "jour": 24.0,
+   "onde1": 10.37,
+   "onde2": 10.8,
+   "moyenne_40_jours": 17.4
   }
  },
  "rechauffements_majeurs": [
@@ -27,23 +27,93 @@
  "prevision": null,
  "accord_sources": {
   "vent": {
-   "CEPMMT": 30.97,
-   "NOAA": 31.19,
-   "ecart_habituel": 0.29
+   "CEPMMT": 32.27,
+   "NOAA": 32.14,
+   "Canada": 32.35,
+   "ecart_habituel": 0.45
   },
   "temperature": {
-   "CEPMMT": -65.28,
-   "NOAA": -65.16,
-   "ecart_habituel": 0.23
+   "CEPMMT": -65.92,
+   "NOAA": -65.8,
+   "Canada": -65.99,
+   "ecart_habituel": 0.34
   },
   "flux": {
-   "CEPMMT": 17.7,
-   "NOAA": 17.3,
-   "ecart_habituel": 0.27
+   "CEPMMT": 23.44,
+   "NOAA": 23.87,
+   "Canada": 24.7,
+   "ecart_habituel": 1.08
   }
  },
  "sources": [
   "CEPMMT (IFS)",
-  "NOAA (GFS)"
- ]
+  "NOAA (GFS)",
+  "Canada (GEM)"
+ ],
+ "blocages_500hPa": {
+  "titre": "Blocage sur l’Oural",
+  "mesure": "% du secteur bloqué, 50-75°N",
+  "derniers_jours": [
+   {
+    "date": "2026-12-21",
+    "scandinavie": 0.0,
+    "oural": 9.5,
+    "pacifique": 3.2
+   },
+   {
+    "date": "2026-12-22",
+    "scandinavie": 0.0,
+    "oural": 2.1,
+    "pacifique": 9.2
+   },
+   {
+    "date": "2026-12-23",
+    "scandinavie": 3.3,
+    "oural": 10.7,
+    "pacifique": 11.8
+   },
+   {
+    "date": "2026-12-24",
+    "scandinavie": 0.0,
+    "oural": 15.8,
+    "pacifique": 1.9
+   },
+   {
+    "date": "2026-12-25",
+    "scandinavie": 11.8,
+    "oural": 18.7,
+    "pacifique": 0.7
+   },
+   {
+    "date": "2026-12-26",
+    "scandinavie": 26.3,
+    "oural": 14.2,
+    "pacifique": 0.0
+   },
+   {
+    "date": "2026-12-27",
+    "scandinavie": 20.9,
+    "oural": 7.3,
+    "pacifique": 0.1
+   },
+   {
+    "date": "2026-12-28",
+    "scandinavie": 0.0,
+    "oural": 0.6,
+    "pacifique": 0.0
+   },
+   {
+    "date": "2026-12-29",
+    "scandinavie": 0.0,
+    "oural": 12.5,
+    "pacifique": 0.0
+   },
+   {
+    "date": "2026-12-30",
+    "scandinavie": 0.2,
+    "oural": 32.1,
+    "pacifique": 0.4
+   }
+  ]
+ }
 }

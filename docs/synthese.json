@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T18:05Z",
+ "genere_le": "2026-12-31T18:13Z",
  "observation": {
   "date": "2026-12-30",
   "titre": "Vortex polaire en net ralentissement",
@@ -34,6 +34,15 @@
    "date_flux_maximal": "2027-01-10",
    "probabilite_vent_est": 2
   },
+  "AIFS (IA)": {
+   "calcul": "2026-12-31",
+   "scenarios": 50,
+   "fin": "2027-01-14",
+   "vent_median_fin": 23.9,
+   "flux_median_maximal": 42.7,
+   "date_flux_maximal": "2027-01-09",
+   "probabilite_vent_est": 0
+  },
   "NOAA": {
    "calcul": "2026-12-31",
    "scenarios": 31,
@@ -42,6 +51,15 @@
    "flux_median_maximal": 37.9,
    "date_flux_maximal": "2027-01-10",
    "probabilite_vent_est": 0
+  },
+  "Canada": {
+   "calcul": "2026-12-31",
+   "scenarios": 21,
+   "fin": "2027-01-14",
+   "vent_median_fin": 12.6,
+   "flux_median_maximal": 41.5,
+   "date_flux_maximal": "2027-01-11",
+   "probabilite_vent_est": 10
   }
  },
  "accord_sources": {

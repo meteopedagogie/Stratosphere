@@ -18,9 +18,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -q -r requirements.txt
+      - run: pip install -q -r requirements.txt cdsapi
       - run: python ${{ matrix.commande }}
         timeout-minutes: 330
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
       - name: Enregistrer
         if: always()
         run: |

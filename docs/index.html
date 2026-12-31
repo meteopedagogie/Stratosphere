@@ -43,19 +43,19 @@ header img { width:48px; margin:0; border-radius:50%; }
 </section>
 <section>
 <h2>Les deux prochaines semaines</h2>
-<a href="prevision.png"><img src="prevision.png?2026123119" width="1600" height="1720" alt="Blocage de l’Oural, flux de chaleur et vent du vortex, observés puis prévus. Vortex : affaiblissement net pour 2 modèles sur 4."></a>
-<p>Synthèse pour le 14 janvier : un vent de 15 m/s, entre 5 et 31 dans 8 scénarios sur 10. Probabilité d’un passage en vent d’est d’ici là : 4 %.</p>
+<a href="prevision.png"><img src="prevision.png?2026123119" width="1600" height="1720" alt="Énergie montante par zone, total et vent du vortex, observés puis prévus. Vortex : affaiblissement net pour 2 modèles sur 4."></a>
+<p>Synthèse pour le 14 janvier : un vent de 16 m/s, entre 6 et 32 dans 8 scénarios sur 10. Probabilité d’un passage en vent d’est d’ici là : 3 %.</p>
 <div class="tableau"><table>
 <thead><tr><th>Modèle</th><th>Vent médian le 14 janvier</th><th>Scénarios avec vent d’est</th><th>Erreur passée (cas notés)</th><th>Poids</th></tr></thead>
 <tbody>
-<tr><td>CEPMMT</td><td>12 m/s</td><td>2 %</td><td>2,3 m/s (27)</td><td>32 %</td></tr>
-<tr><td>AIFS (IA)</td><td>24 m/s</td><td>0 %</td><td>3,3 m/s (27)</td><td>20 %</td></tr>
-<tr><td>NOAA</td><td>30 m/s</td><td>0 %</td><td>3,9 m/s (27)</td><td>15 %</td></tr>
-<tr><td>Canada</td><td>13 m/s</td><td>10 %</td><td>2,2 m/s (6)</td><td>33 %</td></tr>
+<tr><td>IFS</td><td>12 m/s</td><td>2 %</td><td>2,4 m/s (28)</td><td>32 %</td></tr>
+<tr><td>AIFS</td><td>24 m/s</td><td>0 %</td><td>3,0 m/s (28)</td><td>23 %</td></tr>
+<tr><td>NOAA</td><td>30 m/s</td><td>0 %</td><td>3,6 m/s (28)</td><td>18 %</td></tr>
+<tr><td>Canada</td><td>13 m/s</td><td>10 %</td><td>2,6 m/s (7)</td><td>27 %</td></tr>
 </tbody>
 </table></div>
 <p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les modèles les plus précis pèsent plus dans la synthèse,
-mais prudemment, car un seul hiver a été noté ; les poids changent selon l’indice et l’échéance. AIFS (IA) : modèle du CEPMMT fondé sur l’intelligence artificielle.</p>
+mais prudemment, car un seul hiver a été noté, et le Canada sur décembre seulement. Un modèle peu noté est ramené vers le niveau moyen ; les poids changent selon l’indice et l’échéance. IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
 </section>
 <section>
 <h2>L’état du vortex</h2>
@@ -74,11 +74,23 @@ Ce jour-là, l’onde 1, qui tend à déplacer le vortex, compte pour 10, et l�
 les ondes plus petites ajoutent ou retirent le reste.</p>
 </section>
 <section>
-<h2>D’où vient l’énergie : les blocages nordiques</h2>
-<a href="blocages.png"><img src="blocages.png?20261230" width="1600" height="1660" alt="Carte des crêtes et des creux à 500 hPa sur l’hémisphère Nord, avec les zones bloquées. Blocage sur l’Oural."></a>
-<a href="blocages_flux.png"><img src="blocages_flux.png?20261230" width="1600" height="1480" alt="Part bloquée de la Scandinavie, de l’Oural et de l’Alaska, et flux de chaleur à 100 hPa, depuis le 1er octobre."></a>
-<p class="discret">Un anticyclone de blocage ralentit la circulation et peut amplifier les grandes ondes qui montent vers la stratosphère. Le lien n’est pas automatique :
-un blocage peut rester sans effet, et l’énergie peut aussi venir d’un creux profond, comme celui des Aléoutiennes.</p>
+<h2>D’où vient l’énergie</h2>
+<p class="discret">On découpe l’hémisphère en six zones, entre 45 et 75°N, et on mesure l’énergie qui passe vers la stratosphère au-dessus de chacune. La somme des six donne le flux total.</p>
+<a href="blocages.png"><img src="blocages.png?20261230" width="1600" height="1660" alt="Carte des crêtes et des creux à 500 hPa, avec l’énergie montante de chaque zone. Énergie montante : Sibérie orientale en tête."></a>
+<div class="tableau"><table>
+<thead><tr><th>Zone, le 30 décembre</th><th>Circulation à 500 hPa</th><th>Énergie montante (K·m/s)</th></tr></thead>
+<tbody>
+<tr><td>Sibérie orientale</td><td>creux (−104 m)</td><td>7</td></tr>
+<tr><td>Amérique du Nord</td><td>crête (69 m)</td><td>6</td></tr>
+<tr><td>Atlantique Nord</td><td>crête (38 m)</td><td>4</td></tr>
+<tr><td>Pacifique Nord</td><td>creux (−172 m)</td><td>4</td></tr>
+<tr><td>Oural</td><td>crête (224 m)</td><td>3</td></tr>
+<tr><td>Europe du Nord</td><td>creux (−17 m)</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p class="discret">Rouge : crêtes, où dominent les anticyclones. Bleu : creux. Hachures : anticyclones de blocage. L’énergie ne monte pas toujours juste au-dessus de l’anticyclone :
+elle se décale souvent vers l’est, et ce sont les crêtes et les creux ensemble qui forment l’onde. Une valeur négative signale de l’énergie renvoyée vers le bas.</p>
+<a href="zones.png"><img src="zones.png?20261230" width="1600" height="1360" alt="Énergie montante de chaque zone et total, depuis le 1er octobre."></a>
 </section>
 <section>
 <h2>Accord entre les sources</h2>
@@ -95,9 +107,9 @@ Le modèle canadien est inclus depuis le 1er décembre 2026.</p>
 </section>
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0),
-de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Flux de chaleur moyen entre 45 et 75°N. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
+de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Flux de chaleur moyen entre 45 et 75°N. Énergie par zone : composante verticale du flux d’activité d’ondes de Plumb (1985), sans son facteur de stabilité. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
 Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.</p>
-<p>Page générée le 31 décembre 2026 à 19:04 UTC. Réalisation : @MeteoPedagogie.</p>
+<p>Page générée le 31 décembre 2026 à 19:33 UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>
 </body>

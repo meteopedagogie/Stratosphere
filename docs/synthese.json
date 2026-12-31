@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T19:04Z",
+ "genere_le": "2026-12-31T19:33Z",
  "observation": {
   "date": "2026-12-30",
   "titre": "Vortex polaire en net ralentissement",
@@ -27,47 +27,47 @@
  "prevision": {
   "fin": "2027-01-14",
   "vent_synthese_fin": {
-   "p10": 4.9,
-   "mediane": 14.8,
-   "p90": 30.9
+   "p10": 5.8,
+   "mediane": 15.5,
+   "p90": 31.7
   },
-  "probabilite_vent_est": 4,
+  "probabilite_vent_est": 3,
   "modeles": {
-   "CEPMMT": {
+   "IFS": {
     "calcul": "2026-12-31",
     "scenarios": 50,
     "vent_median_fin": 12.1,
     "probabilite_vent_est": 2,
     "poids": 32,
-    "erreur_vent_11_14_jours": 2.3,
-    "calculs_notes": 27
+    "erreur_vent_11_14_jours": 2.4,
+    "cas_notes": 28
    },
-   "AIFS (IA)": {
+   "AIFS": {
     "calcul": "2026-12-31",
     "scenarios": 50,
     "vent_median_fin": 23.9,
     "probabilite_vent_est": 0,
-    "poids": 20,
-    "erreur_vent_11_14_jours": 3.3,
-    "calculs_notes": 27
+    "poids": 23,
+    "erreur_vent_11_14_jours": 3.0,
+    "cas_notes": 28
    },
    "NOAA": {
     "calcul": "2026-12-31",
     "scenarios": 31,
     "vent_median_fin": 29.6,
     "probabilite_vent_est": 0,
-    "poids": 15,
-    "erreur_vent_11_14_jours": 3.9,
-    "calculs_notes": 27
+    "poids": 18,
+    "erreur_vent_11_14_jours": 3.6,
+    "cas_notes": 28
    },
    "Canada": {
     "calcul": "2026-12-31",
     "scenarios": 21,
     "vent_median_fin": 12.6,
     "probabilite_vent_est": 10,
-    "poids": 33,
-    "erreur_vent_11_14_jours": 2.2,
-    "calculs_notes": 6
+    "poids": 27,
+    "erreur_vent_11_14_jours": 2.6,
+    "cas_notes": 7
    }
   }
  },
@@ -96,69 +96,98 @@
   "NOAA (GFS)",
   "Canada (GEM)"
  ],
- "blocages_500hPa": {
-  "titre": "Blocage sur l’Oural",
-  "mesure": "% du secteur bloqué, 50-75°N",
+ "energie_par_zone": {
+  "unite": "K·m/s à 100 hPa, 45-75°N ; la somme des zones est le flux total",
   "derniers_jours": [
    {
     "date": "2026-12-21",
-    "scandinavie": 0.0,
-    "oural": 9.5,
-    "pacifique": 3.2
+    "atlantique": 1.69,
+    "scandinavie": 2.42,
+    "oural": 6.82,
+    "siberie": 4.6,
+    "pacifique": 4.99,
+    "amerique": -0.81
    },
    {
     "date": "2026-12-22",
-    "scandinavie": 0.0,
-    "oural": 2.1,
-    "pacifique": 9.2
+    "atlantique": 1.95,
+    "scandinavie": 2.59,
+    "oural": 8.39,
+    "siberie": 5.87,
+    "pacifique": 4.13,
+    "amerique": -0.24
    },
    {
     "date": "2026-12-23",
-    "scandinavie": 3.3,
-    "oural": 10.7,
-    "pacifique": 11.8
+    "atlantique": 1.04,
+    "scandinavie": 2.47,
+    "oural": 7.9,
+    "siberie": 7.4,
+    "pacifique": 4.83,
+    "amerique": 1.5
    },
    {
     "date": "2026-12-24",
-    "scandinavie": 0.0,
-    "oural": 15.8,
-    "pacifique": 1.9
+    "atlantique": -0.61,
+    "scandinavie": 0.66,
+    "oural": 7.22,
+    "siberie": 10.36,
+    "pacifique": 5.91,
+    "amerique": 5.07
    },
    {
     "date": "2026-12-25",
-    "scandinavie": 11.8,
-    "oural": 18.7,
-    "pacifique": 0.7
+    "atlantique": 1.45,
+    "scandinavie": -1.95,
+    "oural": 4.79,
+    "siberie": 13.14,
+    "pacifique": 6.35,
+    "amerique": 5.6
    },
    {
     "date": "2026-12-26",
-    "scandinavie": 26.3,
-    "oural": 14.2,
-    "pacifique": 0.0
+    "atlantique": 7.8,
+    "scandinavie": -2.88,
+    "oural": 1.74,
+    "siberie": 14.94,
+    "pacifique": 4.33,
+    "amerique": 3.83
    },
    {
     "date": "2026-12-27",
-    "scandinavie": 20.9,
-    "oural": 7.3,
-    "pacifique": 0.1
+    "atlantique": 6.82,
+    "scandinavie": 0.61,
+    "oural": 0.37,
+    "siberie": 8.25,
+    "pacifique": 7.09,
+    "amerique": 3.58
    },
    {
     "date": "2026-12-28",
-    "scandinavie": 0.0,
-    "oural": 0.6,
-    "pacifique": 0.0
+    "atlantique": 0.01,
+    "scandinavie": 2.73,
+    "oural": 1.67,
+    "siberie": 3.22,
+    "pacifique": 6.68,
+    "amerique": 3.78
    },
    {
     "date": "2026-12-29",
-    "scandinavie": 0.0,
-    "oural": 12.5,
-    "pacifique": 0.0
+    "atlantique": 0.33,
+    "scandinavie": 0.46,
+    "oural": 2.99,
+    "siberie": 4.64,
+    "pacifique": 3.97,
+    "amerique": 5.44
    },
    {
     "date": "2026-12-30",
-    "scandinavie": 0.2,
-    "oural": 32.1,
-    "pacifique": 0.4
+    "atlantique": 4.06,
+    "scandinavie": -0.5,
+    "oural": 2.6,
+    "siberie": 7.47,
+    "pacifique": 4.02,
+    "amerique": 6.36
    }
   ]
  }

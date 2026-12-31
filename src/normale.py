@@ -17,6 +17,7 @@ from observer import DONNEES
 HISTORIQUE, NORMALE = DONNEES / "era5", DONNEES / "normale.csv"
 LATITUDES, LONGITUDES = np.arange(90, -0.1, -2.5), np.arange(0, 360, 2.5)
 NOMS = {("u", 10): "u10", ("t", 10): "t10", ("v", 100): "v100", ("t", 100): "t100"}
+REFERENCE = range(1991, 2021)
 
 
 def annee(a):
@@ -76,15 +77,18 @@ def main(debut=1979, fin=2025):
     if not os.environ.get("CDSAPI_KEY", "").strip():
         sys.exit("Le secret CDSAPI_KEY est vide ou absent : rien n'est demandé à Copernicus.")
     HISTORIQUE.mkdir(parents=True, exist_ok=True)
-    annees = list(range(int(debut), int(fin) + 1))
-    if not enregistrer(annees[-1]):  # essai sur une année avant de lancer toutes les autres
+    annees = sorted(range(int(debut), int(fin) + 1), key=lambda a: (a not in REFERENCE, a))  # la période de la normale d'abord
+    if not enregistrer(int(fin)):  # essai sur une année avant de lancer toutes les autres
         sys.exit("Première année refusée : arrêt.")
-    with ThreadPoolExecutor(3) as groupe:
-        pretes = list(groupe.map(enregistrer, annees))
-    if not all(pretes):
-        sys.exit(f"{pretes.count(False)} années manquantes : relancer l'action.")
-    h = pd.concat(pd.read_csv(HISTORIQUE / f"{a}.csv", parse_dates=["date"], index_col="date") for a in annees)
-    resumer(h).to_csv(NORMALE, index=False)
+    with ThreadPoolExecutor(24) as groupe:  # demandes déposées ensemble : elles attendent en même temps chez Copernicus
+        futurs = {a: groupe.submit(enregistrer, a) for a in annees}
+        if all(futurs[a].result() for a in REFERENCE):
+            h = pd.concat(pd.read_csv(HISTORIQUE / f"{a}.csv", parse_dates=["date"], index_col="date") for a in REFERENCE)
+            resumer(h).to_csv(NORMALE, index=False)
+            print("Normale 1991-2020 écrite", flush=True)
+    manquantes = [a for a in annees if not futurs[a].result()]
+    if manquantes:
+        sys.exit(f"Années manquantes : {sorted(manquantes)}. Relancer l'action.")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: suivi-quotidien
+  group: normale
 
 permissions:
   contents: write
@@ -20,6 +20,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -q -r requirements.txt cdsapi
       - run: python src/normale.py
+        timeout-minutes: 325 # laisse le temps d'enregistrer les années obtenues
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
       - name: Enregistrer ce qui est prêt

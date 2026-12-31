@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T20:44Z",
+ "genere_le": "2026-12-31T21:03Z",
  "observation": {
   "date": "2026-12-30",
   "titre": "Vortex polaire en net ralentissement",
@@ -25,11 +25,28 @@
   "2026-11-11"
  ],
  "prevision": {
+  "deterministes": {
+   "IFS déterministe": {
+    "jour_10": "2027-01-10",
+    "vent_jour_10": 33.1,
+    "vent_fin": 11.8
+   },
+   "AIFS déterministe": {
+    "jour_10": "2027-01-10",
+    "vent_jour_10": 33.0,
+    "vent_fin": 19.9
+   },
+   "GFS (NOAA)": {
+    "jour_10": "2027-01-10",
+    "vent_jour_10": 22.6,
+    "vent_fin": 8.4
+   }
+  },
   "fin": "2027-01-14",
   "vent_synthese_fin": {
-   "p10": 5.8,
-   "mediane": 15.5,
-   "p90": 31.7
+   "p10": 6.0,
+   "mediane": 16.2,
+   "p90": 32.2
   },
   "probabilite_vent_est": 3,
   "modeles": {
@@ -38,7 +55,7 @@
     "scenarios": 50,
     "vent_median_fin": 12.1,
     "probabilite_vent_est": 2,
-    "poids": 32,
+    "poids": 34,
     "erreur_vent_11_14_jours": 2.4,
     "cas_notes": 28
    },
@@ -47,7 +64,7 @@
     "scenarios": 50,
     "vent_median_fin": 23.9,
     "probabilite_vent_est": 0,
-    "poids": 23,
+    "poids": 24,
     "erreur_vent_11_14_jours": 3.0,
     "cas_notes": 28
    },
@@ -56,7 +73,7 @@
     "scenarios": 31,
     "vent_median_fin": 29.6,
     "probabilite_vent_est": 0,
-    "poids": 18,
+    "poids": 19,
     "erreur_vent_11_14_jours": 3.6,
     "cas_notes": 28
    },
@@ -65,7 +82,7 @@
     "scenarios": 21,
     "vent_median_fin": 12.6,
     "probabilite_vent_est": 10,
-    "poids": 27,
+    "poids": 23,
     "erreur_vent_11_14_jours": 2.6,
     "cas_notes": 7
    }

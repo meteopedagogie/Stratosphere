@@ -1,0 +1,56 @@
+terrain,cas,echeance,modele,calculs,blocs,rapport,bas,haut,biais,erreur
+hiver 2026-27,tous,1-5,aifs-det,49,6,1.96,1.64,2.24,0.15,1.13
+hiver 2026-27,tous,6-10,aifs-det,44,6,2.09,1.86,2.53,0.06,2.34
+hiver 2026-27,fortes baisses,6-10,aifs-det,6,2,4.29,2.21,7.12,3.11,4.39
+hiver 2026-27,tous,11-14,aifs-det,39,6,2.33,2.2,2.57,0.65,4.04
+hiver 2026-27,fortes baisses,11-14,aifs-det,6,2,2.41,2.37,2.58,5.74,6.78
+hiver 2026-27,tous,1-5,aifs-ens,49,6,1.5,1.24,1.66,0.06,1.23
+hiver 2026-27,tous,6-10,aifs-ens,44,6,1.41,1.24,1.68,-0.2,2.29
+hiver 2026-27,fortes baisses,6-10,aifs-ens,6,2,1.65,1.31,2.12,1.79,2.61
+hiver 2026-27,tous,11-14,aifs-ens,39,6,1.25,1.14,1.39,0.01,3.01
+hiver 2026-27,fortes baisses,11-14,aifs-ens,6,2,1.19,1.03,1.23,3.41,4.4
+hiver 2026-27,tous,1-5,gefs-ens,49,6,1.12,0.95,1.26,-0.03,0.83
+hiver 2026-27,tous,6-10,gefs-ens,44,6,1.46,1.16,1.94,0.58,2.28
+hiver 2026-27,fortes baisses,6-10,gefs-ens,6,2,3.42,2.62,4.0,4.94,4.94
+hiver 2026-27,tous,11-14,gefs-ens,39,6,1.49,1.24,1.87,2.21,3.59
+hiver 2026-27,fortes baisses,11-14,gefs-ens,6,2,1.96,1.56,3.63,7.58,7.58
+hiver 2026-27,tous,1-5,gem-det,28,2,2.25,1.85,2.78,1.28,1.38
+hiver 2026-27,tous,6-10,gem-det,23,2,2.56,2.51,2.66,2.83,3.05
+hiver 2026-27,tous,1-5,geps-ens,28,2,0.91,0.66,1.23,0.6,0.82
+hiver 2026-27,tous,6-10,geps-ens,23,2,0.82,0.75,1.02,0.59,1.4
+hiver 2026-27,tous,11-14,geps-ens,18,2,1.06,1.04,1.17,1.49,2.6
+hiver 2026-27,tous,1-5,gfs-det,49,6,1.51,1.32,1.73,-0.46,0.87
+hiver 2026-27,tous,6-10,gfs-det,44,6,1.96,1.69,2.42,-0.76,2.19
+hiver 2026-27,fortes baisses,6-10,gfs-det,6,2,3.08,2.62,3.7,1.85,3.15
+hiver 2026-27,tous,11-14,gfs-det,39,6,2.35,1.9,2.75,-0.67,4.07
+hiver 2026-27,fortes baisses,11-14,gfs-det,6,2,1.3,1.08,2.24,1.53,3.65
+hiver 2026-27,tous,1-5,ifs-det,49,6,1.27,1.26,1.29,-0.35,0.73
+hiver 2026-27,tous,6-10,ifs-det,44,6,1.54,1.47,1.68,-0.63,1.72
+hiver 2026-27,fortes baisses,6-10,ifs-det,6,2,1.48,1.15,1.72,0.09,1.52
+hiver 2026-27,tous,11-14,ifs-det,39,6,1.95,1.52,2.46,-0.82,3.38
+hiver 2026-27,fortes baisses,11-14,ifs-det,6,2,0.96,0.78,1.72,1.02,2.69
+hémisphère Sud 2026,tous,1-5,aifs-det,66,14,2.6,2.37,2.91,0.01,1.17
+hémisphère Sud 2026,tous,6-10,aifs-det,66,14,1.8,1.62,2.0,0.25,2.07
+hémisphère Sud 2026,fortes baisses,6-10,aifs-det,11,5,2.38,1.75,3.39,1.85,2.22
+hémisphère Sud 2026,tous,11-14,aifs-det,66,14,1.87,1.62,2.14,0.37,3.42
+hémisphère Sud 2026,fortes baisses,11-14,aifs-det,16,5,2.38,1.91,2.91,3.41,4.52
+hémisphère Sud 2026,tous,1-5,aifs-ens,66,14,1.97,1.68,2.34,-0.69,1.2
+hémisphère Sud 2026,tous,6-10,aifs-ens,66,14,1.47,1.35,1.61,-1.18,2.39
+hémisphère Sud 2026,fortes baisses,6-10,aifs-ens,11,5,2.07,1.6,3.19,2.74,2.78
+hémisphère Sud 2026,tous,11-14,aifs-ens,66,14,1.38,1.27,1.52,-1.54,3.6
+hémisphère Sud 2026,fortes baisses,11-14,aifs-ens,16,5,1.51,1.29,1.91,3.9,4.29
+hémisphère Sud 2026,tous,1-5,gefs-ens,66,14,1.69,1.5,1.9,0.72,0.95
+hémisphère Sud 2026,tous,6-10,gefs-ens,66,14,1.35,1.14,1.56,1.34,2.11
+hémisphère Sud 2026,fortes baisses,6-10,gefs-ens,11,5,3.26,2.58,4.06,3.38,3.83
+hémisphère Sud 2026,tous,11-14,gefs-ens,66,14,1.36,1.19,1.53,2.46,3.51
+hémisphère Sud 2026,fortes baisses,11-14,gefs-ens,16,5,2.32,2.08,2.54,5.81,6.04
+hémisphère Sud 2026,tous,1-5,gfs-det,66,14,1.53,1.36,1.72,-0.26,0.68
+hémisphère Sud 2026,tous,6-10,gfs-det,66,14,1.85,1.66,2.05,-0.92,2.14
+hémisphère Sud 2026,fortes baisses,6-10,gfs-det,11,5,3.18,2.47,3.6,-1.34,2.96
+hémisphère Sud 2026,tous,11-14,gfs-det,66,14,1.98,1.74,2.24,-1.15,3.62
+hémisphère Sud 2026,fortes baisses,11-14,gfs-det,16,5,2.26,1.78,2.73,0.94,4.3
+hémisphère Sud 2026,tous,1-5,ifs-det,66,14,1.28,1.23,1.33,-0.34,0.57
+hémisphère Sud 2026,tous,6-10,ifs-det,66,14,1.62,1.53,1.72,-0.97,1.87
+hémisphère Sud 2026,fortes baisses,6-10,ifs-det,11,5,1.58,1.48,1.78,0.01,1.47
+hémisphère Sud 2026,tous,11-14,ifs-det,66,14,1.87,1.73,2.03,-1.34,3.42
+hémisphère Sud 2026,fortes baisses,11-14,ifs-det,16,5,1.93,1.72,2.19,1.65,3.68

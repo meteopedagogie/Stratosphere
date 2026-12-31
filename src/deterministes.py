@@ -51,15 +51,25 @@ def canada(jour, e):
 MODELES = {"ifs": (lambda j, e: cepmmt(j, e, "ifs"), 348), "aifs": (lambda j, e: cepmmt(j, e, "aifs-single"), 348), "gfs": (noaa, 348), "gem": (canada, 228)}
 
 
+# Modèles ajoutés à la synthèse jusqu'à 10 jours. GEM est écarté : biais de +3 m/s sur le vent de 6 à 10 jours en décembre 2026.
+SYNTHESE = {"ifs": "IFS déterministe", "aifs": "AIFS déterministe", "gfs": "GFS (NOAA)"}
+
+
+def lire(modele, jour):
+    """Table au format des ensembles (un seul scénario), ou None."""
+    f = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
+    return pd.read_csv(f, parse_dates=["date"]).assign(membre="0", modele=f"{modele}_det") if f.exists() else None
+
+
 def garder(modele, jour):
     fichier = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
     if fichier.exists():
         return True
-    lire, fin = MODELES[modele]
+    lecteur, fin = MODELES[modele]
     echeances = [e for e in prevoir.ECHEANCES if e <= fin]
     try:
         with ThreadPoolExecutor(6) as groupe:
-            champs = list(groupe.map(lambda e: prevoir.resumer(lire(jour, e)), echeances))
+            champs = list(groupe.map(lambda e: prevoir.resumer(lecteur(jour, e)), echeances))
     except (OSError, ValueError) as x:
         print(f"{modele} {jour:%Y-%m-%d} : {type(x).__name__} {x}", file=sys.stderr, flush=True)
         return False

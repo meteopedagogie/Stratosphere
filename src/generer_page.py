@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 import blocages
+import deterministes
 import etat
 import graphiques
 import indices
@@ -61,18 +62,17 @@ def section_zones(bloc, jour, serie):
 {lignes}
 </tbody>
 </table></div>
-<p class="discret">Rouge : crêtes, où dominent les anticyclones. Bleu : creux. Hachures : anticyclones de blocage. L’énergie ne monte pas toujours juste au-dessus de l’anticyclone :
+<p class="discret">Couleurs de la carte. Rouge : crêtes, où dominent les anticyclones. Bleu : creux. Hachures : anticyclones de blocage. L’énergie ne monte pas toujours juste au-dessus de l’anticyclone :
 elle se décale souvent vers l’est, et ce sont les crêtes et les creux ensemble qui forment l’onde. Une valeur négative signale de l’énergie renvoyée vers le bas.</p>
 <a href="zones.png"><img src="zones.png?{v}" width="1600" height="1360" alt="Énergie montante de chaque zone et total, depuis le 1er octobre."></a>
 </section>"""
 
 
-def resumer_previsions(modeles, t, reglages):
+def resumer_previsions(modeles, reglages, tout, calculs):
     """Chiffres clés du vent prévu : synthèse pondérée, puis chaque modèle avec son erreur passée et son poids."""
     e, longue = noter.erreurs(), noter.TRANCHES[-1]
     e = e[(e["indice"] == "vent") & e["echeance"].between(*longue)]
-    calculs = {m: c for m, (c, _) in modeles.items()}
-    q = ponderer.quantiles(ponderer.appliquer(t, reglages, "vent", calculs))
+    q = ponderer.quantiles(ponderer.appliquer(tout, reglages, "vent", calculs))
     poids = reglages.get(("vent", longue), {m: 1 / len(modeles) for m in modeles})
     r = {}
     for m, (calcul, x) in modeles.items():
@@ -82,8 +82,22 @@ def resumer_previsions(modeles, t, reglages):
                                 "probabilite_vent_est": round(100 * prevoir.probabilite_est(x)), "poids": round(100 * poids[m]),
                                 "erreur_vent_11_14_jours": round(float(notes["ecart"].abs().mean()), 1) if len(notes) else None,
                                 "cas_notes": ponderer.cas_independants(notes["calcul"].unique())}
-    return {"fin": f"{q.index[-1]:%Y-%m-%d}", "vent_synthese_fin": {"p10": round(float(q[0.1].iloc[-1]), 1), "mediane": round(float(q[0.5].iloc[-1]), 1), "p90": round(float(q[0.9].iloc[-1]), 1)},
+    det = {}
+    for m, nom in deterministes.SYNTHESE.items():
+        x = tout[tout["modele"] == f"{m}_det"].set_index("date")["vent"]
+        if len(x):
+            j10 = calculs[f"{m}_det"] + pd.Timedelta(days=10)
+            det[nom] = {"jour_10": f"{j10:%Y-%m-%d}", "vent_jour_10": round(float(x[j10]), 1), "vent_fin": round(float(x.iloc[-1]), 1)}
+    return {"deterministes": det, "fin": f"{q.index[-1]:%Y-%m-%d}", "vent_synthese_fin": {"p10": round(float(q[0.1].iloc[-1]), 1), "mediane": round(float(q[0.5].iloc[-1]), 1), "p90": round(float(q[0.9].iloc[-1]), 1)},
             "probabilite_vent_est": round(sum(100 * poids[m] * prevoir.probabilite_est(x) for m, (_, x) in modeles.items())), "modeles": r}
+
+
+def section_deterministes(d):
+    if not d:
+        return ""
+    jour = date_fr(pd.Timestamp(next(iter(d.values()))["jour_10"]), False)
+    liste = ", ".join(f"{n} {nombre(x['vent_jour_10'])} m/s" for n, x in d.items())
+    return f"<p>Modèles déterministes (un seul scénario, plus détaillé) pour le {jour} : {liste}. Ils entrent dans la synthèse jusqu’à 10 jours ; au-delà, ils n’améliorent plus la prévision.</p>"
 
 
 def section_prevision(p, jour, titre):
@@ -103,6 +117,7 @@ def section_prevision(p, jour, titre):
 {lignes}
 </tbody>
 </table></div>
+{section_deterministes(p["deterministes"])}
 <p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les modèles les plus précis pèsent plus dans la synthèse,
 mais prudemment, car un seul hiver a été noté, et le Canada sur décembre seulement. Un modèle peu noté est ramené vers le niveau moyen ; les poids changent selon l’indice et l’échéance. IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
 </section>"""
@@ -230,9 +245,13 @@ def main():
     titre_prevision = ""
     if modeles and len(bloc):
         titre_prevision = prevoir.titre(serie["vent"].iloc[-1], t)
-        reglages = ponderer.reglages_du_jour(modeles)
-        graphiques.creer_prevision(serie, bloc[:jour], modeles, t, reglages)
-        s["prevision"] = resumer_previsions(modeles, t, reglages)
+        calculs = {m: c for m, (c, _) in modeles.items()}
+        det = {m: x for m in deterministes.SYNTHESE if (x := deterministes.lire(m, max(calculs.values()))) is not None}
+        calculs |= {f"{m}_det": max(calculs.values()) for m in det}
+        tout = pd.concat([t, *det.values()], ignore_index=True)
+        reglages = ponderer.reglages_du_jour(list(calculs))
+        graphiques.creer_prevision(serie, bloc[:jour], modeles, t, reglages, tout, calculs)
+        s["prevision"] = resumer_previsions(modeles, reglages, tout, calculs)
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)

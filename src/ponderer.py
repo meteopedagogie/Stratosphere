@@ -39,10 +39,14 @@ def regler(e, modeles=None):
         niveau = sum(cas[m] * logs[m] for m in modeles) / total if total else 0.0
         scores = {m: np.exp((cas[m] * logs[m] + RAPPEL * niveau) / (cas[m] + RAPPEL)) for m in modeles}
         p = pd.Series(scores) ** -2.0
+        if t == noter.TRANCHES[-1]:  # au-delà de 10 jours, un scénario unique n'aide plus (vérifié hors échantillon)
+            p[[m for m in modeles if m.endswith("_det")]] = 0.0
         p /= p.sum()
         for _ in range(10):  # aucun modèle ne décide seul
             trop = p > PLAFOND
             if not trop.any() or trop.all():
+                break
+            if not p[~trop].sum():
                 break
             p[~trop] *= (1 - PLAFOND * trop.sum()) / p[~trop].sum()
             p[trop] = PLAFOND

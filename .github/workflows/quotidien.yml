@@ -46,6 +46,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: python src/prevoir.py
+      - name: Modèles déterministes
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python src/deterministes.py
       - name: Noter les prévisions
         continue-on-error: true
         run: python src/noter.py

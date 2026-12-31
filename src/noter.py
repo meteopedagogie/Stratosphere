@@ -8,6 +8,7 @@ import sys
 import numpy as np
 import pandas as pd
 
+import deterministes
 import indices
 import observer
 import prevoir
@@ -41,6 +42,16 @@ def erreurs():
                     o = obs.loc[d, i]
                     if np.isfinite(o):
                         lignes.append((modele, calcul, echeance, i, g[i].median() - o, crps(g[i], o)))
+    for modele in deterministes.SYNTHESE:
+        for fichier in sorted((deterministes.DOSSIER / modele).glob("*.csv")):
+            calcul = pd.Timestamp(fichier.stem)
+            for _, l in pd.read_csv(fichier, parse_dates=["date"]).iterrows():
+                echeance = (l["date"] - calcul).days
+                if l["date"] in obs.index and echeance >= 1:
+                    for i in INDICES:
+                        if np.isfinite(obs.loc[l["date"], i]):
+                            ecart = l[i] - obs.loc[l["date"], i]
+                            lignes.append((f"{modele}_det", calcul, echeance, i, ecart, abs(ecart)))
     return pd.DataFrame(lignes, columns=["modele", "calcul", "echeance", "indice", "ecart", "crps"])
 
 

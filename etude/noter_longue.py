@@ -66,7 +66,7 @@ def main():
         t["depart"] = pd.to_datetime(t["depart"])
         for n, bornes in SEMAINES.items():
             c = cas(t, obs, bornes)
-            if len(c) < 15:
+            if len(c) < 12:
                 continue
             h = np.array([x[1] for x in c])
             biais = np.array([x[2].mean() - x[3] for x in c])

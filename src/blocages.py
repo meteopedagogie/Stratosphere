@@ -13,6 +13,7 @@ import pandas as pd
 import cep
 import gem
 import gfs
+import indices
 from observer import CARTES, CYCLES, DEBUT, DONNEES, jusqu_au_complet, lire_table, noms_presents, premier_jour
 
 LECTEURS = {"cep": (cep.analyse, cep.Z500), "gfs": (gfs.analyse, gfs.Z500), "gem": (gem.analyse, gem.Z500)}
@@ -39,6 +40,13 @@ def ondes(z):
     return z - z.mean(axis=1, keepdims=True)
 
 
+def cretes(z, latitudes, longitudes):
+    """{crete_<zone>: écart moyen (m) à la moyenne du cercle de latitude, 50-70°N} : crête si positif, creux si négatif."""
+    zone = (latitudes >= 50) & (latitudes <= 70)
+    par_longitude = np.average(ondes(z)[zone], axis=0, weights=np.cos(np.radians(latitudes[zone])))
+    return {f"crete_{n}": float(par_longitude[(longitudes >= o) & (longitudes < e)].mean()) for n, (o, e) in indices.ZONES.items()}
+
+
 def part_bloquee(masque, latitudes, longitudes):
     """{secteur: % de la surface bloquée entre 50 et 75°N}."""
     poids = np.cos(np.radians(latitudes))[:, None] * np.ones(len(longitudes))
@@ -57,7 +65,7 @@ def un_jour(nom, jour):
     except (OSError, ValueError) as e:
         print(f"blocages {nom} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
         return None
-    return pd.Series(part_bloquee(points_bloques(z, cep.LATITUDES), cep.LATITUDES, cep.LONGITUDES)).round(1), z
+    return pd.Series(part_bloquee(points_bloques(z, cep.LATITUDES), cep.LATITUDES, cep.LONGITUDES) | cretes(z, cep.LATITUDES, cep.LONGITUDES)).round(1), z
 
 
 def lire_cartes(nom):
@@ -72,11 +80,12 @@ def mettre_a_jour(nom, debut, hier):
     fichier, cartes = CARTES / f"{nom}_blocages.csv", lire_cartes(nom)
     debut = premier_jour(nom, debut, hier)
     serie = lire_table(fichier)
-    manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index]
+    manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index or not np.isfinite(serie.loc[j].get("crete_oural", np.nan))]
     with ThreadPoolExecutor(6) as groupe:
         lus = {j: r for j, r in zip(manquants, groupe.map(lambda j: un_jour(nom, j), manquants)) if r}
     if lus:
-        serie = pd.concat([serie, pd.DataFrame({j: r for j, (r, _) in lus.items()}).T]).sort_index()
+        nouveaux = pd.DataFrame({j: r for j, (r, _) in lus.items()}).T
+        serie = pd.concat([serie.drop(index=nouveaux.index, errors="ignore"), nouveaux]).sort_index()
         serie.to_csv(fichier, date_format="%Y-%m-%d", index_label="date")
         cartes.update({j: z for j, (_, z) in lus.items()})
         gardes = sorted(cartes)[-JOURS_CARTE:]
@@ -114,7 +123,7 @@ def main(debut=DEBUT):
     tout = pd.concat(tables.values()).groupby(level=0)
     tout.mean().round(1).assign(sources=tout.size(), noms=noms_presents(tables)).to_csv(SERIE, date_format="%Y-%m-%d", index_label="date")
     for nom in [n for n in tables if n != "cep" and "cep" in tables]:
-        e = (tables[nom] - tables["cep"]).abs().mean()
+        e = (tables[nom] - tables["cep"]).abs().mean(numeric_only=True)
         print(f"écart {nom} - cep : " + ", ".join(f"{i} {e[i]:.1f}" for i in SECTEURS) + " points")
     return 0 if all(a_jour) else 1
 

@@ -8,12 +8,12 @@ import sys
 import numpy as np
 import pandas as pd
 
-import blocages
+import indices
 import observer
 import prevoir
 
 TRANCHES = ((1, 5), (6, 10), (11, 14))
-INDICES = ("vent", "flux", "oural")
+INDICES = ("vent", "flux", *indices.COLONNES_ZONES)
 SORTIE = observer.DONNEES / "notes.csv"
 
 
@@ -26,7 +26,7 @@ def crps(x, obs):
 
 def erreurs():
     """Une ligne par modèle, calcul, échéance et indice."""
-    obs = observer.lire_serie()[["vent", "flux"]].join(blocages.lire_serie()[["oural"]])
+    obs = observer.lire_serie().reindex(columns=INDICES)
     lignes = []
     for modele in prevoir.MODELES:
         for fichier in sorted((prevoir.DOSSIER / modele).glob("*.csv")):
@@ -36,6 +36,8 @@ def erreurs():
                 if d not in obs.index or echeance < 1:
                     continue
                 for i in INDICES:
+                    if i not in g:
+                        continue
                     o = obs.loc[d, i]
                     if np.isfinite(o):
                         lignes.append((modele, calcul, echeance, i, g[i].median() - o, crps(g[i], o)))

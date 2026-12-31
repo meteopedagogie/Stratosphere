@@ -42,11 +42,33 @@ def geometrie(z, latitudes, longitudes, bord=BORD):
     return float(centre), float(np.degrees(np.arctan2(yc, xc)) % 360), float(np.sqrt(grand / petit))
 
 
+ZONES = {"atlantique": (300, 360), "scandinavie": (0, 40), "oural": (40, 90), "siberie": (90, 150), "pacifique": (150, 220), "amerique": (220, 300)}  # degrés est
+COLONNES_ZONES = [f"energie_{n}" for n in ZONES]
+
+
+def energie_par_zone(v, t, z, latitudes, longitudes, sud=45, nord=75):
+    """Part de chaque zone dans le flux de chaleur moyen 45-75°N (K m/s) : la somme des zones redonne le flux total.
+
+    Composante verticale du flux d'activité d'ondes de Plumb (1985), sans son facteur de stabilité : le terme ajouté à
+    v*T* s'annule sur un tour complet et retire l'oscillation locale qui ne transporte pas d'énergie.
+    """
+    zone = (latitudes >= sud) & (latitudes <= nord)
+    phi = np.radians(latitudes[zone])
+    v, t, z = (c[zone] - c[zone].mean(axis=1, keepdims=True) for c in (v, t, z))
+    produit = t * z * 9.80665
+    pas = np.radians(longitudes[1] - longitudes[0])
+    derivee = (np.roll(produit, -1, axis=1) - np.roll(produit, 1, axis=1)) / (2 * pas)
+    w = v * t - derivee / (2 * 7.292e-5 * 6.371e6 * np.sin(2 * phi))[:, None]
+    par_longitude = np.average(w, axis=0, weights=np.cos(phi)) / len(longitudes)
+    return {f"energie_{n}": float(par_longitude[(longitudes >= o) & (longitudes < e)].sum()) for n, (o, e) in ZONES.items()}
+
+
 def calculer(c, latitudes, longitudes):
     """Indices d'une analyse : {nom: valeur}."""
     total, ondes = flux_chaleur(c["v100"], c["t100"], latitudes)
     return {"vent": moyenne_zonale(c["u10"], latitudes), "temperature": moyenne_calotte(c["t10"], latitudes) - 273.15,
-            "flux": total, "flux_onde1": ondes[0], "flux_onde2": ondes[1]}
+            "flux": total, "flux_onde1": ondes[0], "flux_onde2": ondes[1],
+            **(energie_par_zone(c["v100"], c["t100"], c["z100"], latitudes, longitudes) if "z100" in c else {})}
 
 
 def moyenne_glissante(serie, jours=40, minimum=35):

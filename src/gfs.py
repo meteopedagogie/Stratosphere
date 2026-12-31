@@ -4,7 +4,8 @@ import numpy as np
 from cep import lire
 
 BASE = "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{j:%Y%m%d}/{h:02d}/atmos/gfs.t{h:02d}z.pgrb2.1p00.anl"
-CHAMPS = {":UGRD:10 mb:": "u10", ":TMP:10 mb:": "t10", ":HGT:10 mb:": "z10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100"}
+CHAMPS = {":UGRD:10 mb:": "u10", ":TMP:10 mb:": "t10", ":HGT:10 mb:": "z10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100",
+          ":HGT:100 mb:": "z100"}
 Z500 = {":HGT:500 mb:": "z500"}
 
 

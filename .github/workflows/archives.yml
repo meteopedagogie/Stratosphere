@@ -1,5 +1,5 @@
 name: Archives de prévisions
-# Rejoue des prévisions passées pour noter les modèles.
+# Rejoue des prévisions passées pour noter les modèles, sur la branche choisie. Les fichiers déjà complets sont gardés.
 on:
   workflow_dispatch:
     inputs:
@@ -14,24 +14,31 @@ jobs:
   archives:
     runs-on: ubuntu-latest
     timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        modele: [cep, aifs, gefs, geps]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install -q -r requirements.txt
-      - run: python src/prevoir.py "$DEBUT" "$FIN" "$PAS"
+      - run: python src/prevoir.py "$DEBUT" "$FIN" "$PAS" "$MODELE"
         timeout-minutes: 180
         env:
           DEBUT: ${{ inputs.debut }}
           FIN: ${{ inputs.fin }}
           PAS: ${{ inputs.pas }}
+          MODELE: ${{ matrix.modele }}
       - name: Enregistrer
         if: always()
+        env:
+          BRANCHE: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/previsions
           git diff --cached --quiet && exit 0
-          git commit -m "Archives de prévisions"
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done; exit 1
+          git commit -m "Archives de prévisions (${{ matrix.modele }})"
+          for i in 1 2 3 4 5 6; do git pull --rebase origin "$BRANCHE" && git push origin "HEAD:$BRANCHE" && exit 0; sleep $((RANDOM % 10 + 3)); done; exit 1

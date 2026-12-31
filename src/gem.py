@@ -6,7 +6,7 @@ from cep import LATITUDES, LONGITUDES, lire
 URL = "https://dd.weather.gc.ca/{j:%Y%m%d}/WXO-DD/model_gdps/15km/{h:02d}/000/{j:%Y%m%d}T{h:02d}Z_MSC_GDPS_{c}_LatLon0.15_PT000H.grib2"
 CYCLES = (0, 12)
 CHAMPS = {"WindU_IsbL-0010": "u10", "AirTemp_IsbL-0010": "t10", "GeopotentialHeight_IsbL-0010": "z10",
-          "WindV_IsbL-0100": "v100", "AirTemp_IsbL-0100": "t100"}
+          "WindV_IsbL-0100": "v100", "AirTemp_IsbL-0100": "t100", "GeopotentialHeight_IsbL-0100": "z100"}
 Z500 = {"GeopotentialHeight_IsbL-0500": "z500"}
 
 

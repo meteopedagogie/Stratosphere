@@ -11,7 +11,7 @@ CHEMIN = "{j:%Y%m%d}/{h:02d}z/ifs/0p25/oper/{j:%Y%m%d}{h:02d}0000-0h-oper-fc"
 SERVEURS = ("https://storage.googleapis.com/ecmwf-open-data/", "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/",
             "https://data.ecmwf.int/forecasts/")
 CYCLES = (0, 6, 12, 18)
-CHAMPS = {("u", "10"): "u10", ("t", "10"): "t10", ("gh", "10"): "z10", ("v", "100"): "v100", ("t", "100"): "t100"}
+CHAMPS = {("u", "10"): "u10", ("t", "10"): "t10", ("gh", "10"): "z10", ("v", "100"): "v100", ("t", "100"): "t100", ("gh", "100"): "z100"}
 Z500 = {("gh", "500"): "z500"}
 LATITUDES, LONGITUDES = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
 

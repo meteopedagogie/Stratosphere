@@ -1,4 +1,4 @@
-"""Prévisions d'ensemble de la chaîne : blocages à 500 hPa, flux de chaleur à 100 hPa, vent à 10 hPa et 60°N.
+"""Prévisions d'ensemble de la chaîne : crêtes et creux à 500 hPa, énergie par zone et flux de chaleur à 100 hPa, vent à 10 hPa et 60°N.
 
 Un relevé par jour à 12 UTC, jusqu'à 14 jours, pour chaque scénario du CEPMMT (IFS, 50 ; AIFS,
 fondé sur l'intelligence artificielle, 50), de la NOAA (GEFS, 31) et du Canada (GEPS, 21).
@@ -20,11 +20,11 @@ from observer import DONNEES
 
 DOSSIER = DONNEES / "previsions"
 ECHEANCES = range(12, 349, 24)
-CHAMPS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("gh", "500"): "z500"}
-CHAMPS_AIFS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("z", "500"): "z500"}  # z : géopotentiel
-CHAMPS_GEPS = {"UGRD_ISBL_0010": "u10", "VGRD_ISBL_0100": "v100", "TMP_ISBL_0100": "t100", "HGT_ISBL_0500": "z500"}
+CHAMPS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("gh", "100"): "z100", ("gh", "500"): "z500"}
+CHAMPS_AIFS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("z", "100"): "z100", ("z", "500"): "z500"}  # z : géopotentiel
+CHAMPS_GEPS = {"UGRD_ISBL_0010": "u10", "VGRD_ISBL_0100": "v100", "TMP_ISBL_0100": "t100", "HGT_ISBL_0100": "z100", "HGT_ISBL_0500": "z500"}
 GEPS = "https://dd.weather.gc.ca/{j:%Y%m%d}/WXO-DD/ensemble/geps/grib2/raw/00/{e:03d}/CMC_geps-raw_{c}_latlon0p5x0p5_{j:%Y%m%d}00_P{e:03d}_allmbrs.grib2"
-CHAMPS_GEFS = {":UGRD:10 mb:": "u10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100", ":HGT:500 mb:": "z500"}
+CHAMPS_GEFS = {":UGRD:10 mb:": "u10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100", ":HGT:100 mb:": "z100", ":HGT:500 mb:": "z500"}
 GEFS = "https://noaa-gefs-pds.s3.amazonaws.com/gefs.{j:%Y%m%d}/00/atmos/pgrb2ap5/{m}.t00z.pgrb2a.0p50.f{e:03d}"
 MEMBRES_MIN = {"cep": 40, "aifs": 40, "gefs": 25, "geps": 17}  # en dessous, la prévision du jour n'est pas gardée
 
@@ -55,8 +55,9 @@ def regrouper(g):
 def resumer(c):
     """Indices d'un scénario à une échéance."""
     flux, ondes = indices.flux_chaleur(c["v100"], c["t100"], cep.LATITUDES)
-    bloc = blocages.part_bloquee(blocages.points_bloques(c["z500"], cep.LATITUDES), cep.LATITUDES, cep.LONGITUDES)
-    return {"vent": indices.moyenne_zonale(c["u10"], cep.LATITUDES), "flux": flux, "flux_onde1": ondes[0], "flux_onde2": ondes[1], **bloc}
+    crete = blocages.cretes(c["z500"], cep.LATITUDES, cep.LONGITUDES)
+    zones = indices.energie_par_zone(c["v100"], c["t100"], c["z100"], cep.LATITUDES, cep.LONGITUDES)
+    return {"vent": indices.moyenne_zonale(c["u10"], cep.LATITUDES), "flux": flux, "flux_onde1": ondes[0], "flux_onde2": ondes[1], **zones, **crete}
 
 
 def echeance_cep(jour, e, groupe, dossier="ifs", suffixe="ef", champs=CHAMPS):
@@ -75,7 +76,8 @@ def echeance_cep(jour, e, groupe, dossier="ifs", suffixe="ef", champs=CHAMPS):
                 membres[f"{int(n):02d}"][nom] = champ
             if ("z", "500") in champs:
                 for c in membres.values():
-                    c["z500"] = c["z500"] / 9.80665
+                    for nom in ("z100", "z500"):
+                        c[nom] = c[nom] / 9.80665
             return {n: resumer(c) for n, c in membres.items() if len(c) == len(champs)}
         except (OSError, ValueError, KeyError) as erreur:
             if i == len(cep.SERVEURS) - 1:
@@ -126,7 +128,7 @@ def echeance_geps(jour, e, groupe):
     return {n: resumer(c) for n, c in membres.items() if len(c) == len(CHAMPS_GEPS)}
 
 
-COURTS = {"cep": "CEPMMT", "aifs": "AIFS (IA)", "gefs": "NOAA", "geps": "Canada"}
+COURTS = {"cep": "IFS", "aifs": "AIFS", "gefs": "NOAA", "geps": "Canada"}
 MODELES = {"cep": echeance_cep, "aifs": echeance_aifs, "gefs": echeance_gefs, "geps": echeance_geps}
 
 
@@ -191,7 +193,7 @@ def garder(modele, jour):
     """Calcule et enregistre une prévision si elle n'existe pas ; vrai si elle est disponible."""
     (DOSSIER / modele).mkdir(parents=True, exist_ok=True)
     fichier = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
-    if fichier.exists():
+    if fichier.exists() and indices.COLONNES_ZONES[0] in pd.read_csv(fichier, nrows=1):
         return True
     try:
         t = calculer(modele, jour)
@@ -203,11 +205,11 @@ def garder(modele, jour):
     return True
 
 
-def main(debut=None, fin=None, pas=3):
-    """Sans argument : prévision du jour (à défaut, de la veille). Avec DEBUT FIN PAS : rattrapage des archives."""
+def main(debut=None, fin=None, pas=3, modeles=None):
+    """Sans argument : prévision du jour (à défaut, de la veille). Avec DEBUT FIN PAS [MODELE] : rattrapage des archives."""
     if debut:
         for jour in pd.date_range(debut, fin, freq=f"{pas}D"):
-            for modele in MODELES:
+            for modele in [modeles] if modeles else MODELES:
                 garder(modele, jour)
         return 0
     aujourdhui = pd.Timestamp(datetime.now(timezone.utc).date())

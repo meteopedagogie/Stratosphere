@@ -36,6 +36,21 @@ class TestIndices(unittest.TestCase):
         self.assertAlmostEqual(ondes[1], 10)
         self.assertAlmostEqual(total, 40)
 
+    def test_energie_par_zone(self):
+        rng = np.random.default_rng(0)
+        v, t, z = (np.real(np.fft.ifft(np.fft.fft(rng.normal(size=G.shape)) * (np.abs(np.fft.fftfreq(360, 1 / 360)) < 6))) for _ in range(3))
+        e = indices.energie_par_zone(10 * v, 5 * t, 200 * z, LAT, LON)
+        self.assertAlmostEqual(sum(e.values()), indices.flux_chaleur(10 * v, 5 * t, LAT)[0])
+        # onde 1 inclinée vers l'ouest avec l'altitude : sans oscillation locale, chaque degré contribue autant
+        phase = 2 * L
+        f, a = 2 * 7.292e-5 * np.sin(G), 6.371e6
+        zo = 300 * np.cos(phase)
+        vo = 9.80665 / np.maximum(f * a * np.cos(G), 1.0) * -2 * 300 * np.sin(phase)
+        to = 5 * np.cos(phase + 1)
+        e = indices.energie_par_zone(vo, to, zo, LAT, LON)
+        par_degre = [x / (est - ouest) for x, (ouest, est) in zip(e.values(), indices.ZONES.values())]
+        self.assertLess(np.ptp(par_degre), 0.02 * abs(np.mean(par_degre)))
+
     def test_vortex_centre_puis_decale(self):
         z = 28000 + 8000 * (1 - np.sin(G)) * 4
         lat, _, ratio = indices.geometrie(z, LAT, LON)

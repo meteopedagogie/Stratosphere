@@ -80,7 +80,8 @@ def mettre_a_jour(nom, debut, hier):
     fichier, cartes = CARTES / f"{nom}.csv", lire_cartes(nom)
     serie = lire_table(fichier)
     recents = set(pd.date_range(hier - pd.Timedelta(days=JOURS_CARTE - 1), hier))
-    manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index or (j in recents and j not in cartes)]
+    manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index or (j in recents and j not in cartes)
+                 or not np.isfinite(serie.loc[j].get(indices.COLONNES_ZONES[0], np.nan))]
     with ThreadPoolExecutor(6) as groupe:
         lus = {j: r for j, r in zip(manquants, groupe.map(lambda j: un_jour(nom, j), manquants)) if r}
     if lus:
@@ -102,6 +103,9 @@ def combiner(tables):
         return t.drop(columns=["centre_lat", "centre_lon"]).assign(x=r * np.cos(a), y=r * np.sin(a))
     tout = pd.concat([cartesien(t) for t in tables.values()])
     m = tout.groupby(level=0).mean()
+    zones = [c for c in indices.COLONNES_ZONES if c in m]
+    if zones:  # chaque source ne donne pas toujours les zones : les ramener au flux moyen affiché
+        m[zones] = m[zones].add((m["flux"] - m[zones].sum(axis=1, min_count=1)) / len(zones), axis=0)
     m["centre_lat"], m["centre_lon"] = 90 - np.hypot(m["x"], m["y"]), np.degrees(np.arctan2(m["y"], m["x"])) % 360
     m["vent_max"] = tout.groupby(level=0)["vent"].max()  # sous 0 seulement si toutes les sources sont à l'est
     m["sources"] = tout.groupby(level=0).size()

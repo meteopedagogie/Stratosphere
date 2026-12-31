@@ -1,7 +1,8 @@
 """Poids de chaque modèle, par indice et tranche d'échéance, d'après les prévisions déjà notées.
 
-Le score d'un modèle est son CRPS rapporté à celui de l'IFS sur leurs cas communs. Avec peu de cas, les poids
-restent proches de l'égalité (RAPPEL : nombre de calculs qui pèse autant que ce point de départ).
+Le score d'un modèle est son CRPS rapporté à celui de l'IFS sur leurs cas communs. Avec peu de cas, un modèle
+est ramené vers le niveau moyen des modèles, et non vers celui de l'IFS (RAPPEL : nombre de cas indépendants qui pèse autant
+que ce niveau moyen). Des calculs séparés de moins de 3 jours se ressemblent : ils comptent pour un seul cas.
 Corriger aussi les biais a été testé le 31 décembre 2026 et écarté : l'erreur sur l'Oural augmentait hors échantillon.
 """
 import numpy as np
@@ -18,20 +19,25 @@ def tranche(echeance):
     return next((t for t in noter.TRANCHES if t[0] <= echeance <= t[1]), noter.TRANCHES[0])
 
 
+def cas_independants(calculs, jours=3):
+    return len({(c - pd.Timestamp("2000-01-01")).days // jours for c in calculs})
+
+
 def regler(e, modeles=None):
     """{(indice, tranche): {modèle: poids}} à partir de noter.erreurs()."""
     modeles, r = list(modeles or prevoir.MODELES), {}
     e = e.assign(tranche=e["echeance"].map(tranche))
     for (indice, t), g in e.groupby(["indice", "tranche"]):
-        scores = {}
+        logs, cas = {}, {}
         ref = g[g["modele"] == "cep"].set_index(["calcul", "echeance"])["crps"]
         for m in modeles:
-            x = g[g["modele"] == m].set_index(["calcul", "echeance"])
+            x = g[g["modele"] == m].set_index(["calcul", "echeance"])["crps"]
             communs = x.index.intersection(ref.index)
-            n = communs.get_level_values(0).nunique() if len(communs) else 0
-            rapport = x.loc[communs, "crps"].mean() / ref.loc[communs].mean() if n else 1.0
-            confiance = n / (n + RAPPEL)
-            scores[m] = np.exp(confiance * np.log(rapport))
+            cas[m] = cas_independants(communs.get_level_values(0)) if len(communs) else 0
+            logs[m] = np.log(x.loc[communs].mean() / ref.loc[communs].mean()) if cas[m] else 0.0
+        total = sum(cas.values())
+        niveau = sum(cas[m] * logs[m] for m in modeles) / total if total else 0.0
+        scores = {m: np.exp((cas[m] * logs[m] + RAPPEL * niveau) / (cas[m] + RAPPEL)) for m in modeles}
         p = pd.Series(scores) ** -2.0
         p /= p.sum()
         for _ in range(10):  # aucun modèle ne décide seul
@@ -57,6 +63,10 @@ def appliquer(t, reglages, indice, calculs):
     x["poids"] = np.array(poids) / x.groupby(["date", "modele"])["valeur"].transform("size")
     x["poids"] /= x.groupby("date")["poids"].transform("sum")
     return x
+
+
+def moyenne(x):
+    return (x["valeur"] * x["poids"]).groupby(x["date"]).sum()
 
 
 def quantiles(x, niveaux=(0.1, 0.5, 0.9)):

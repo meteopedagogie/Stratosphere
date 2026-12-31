@@ -24,6 +24,8 @@ ENCRE, DISCRET, TRAIT = "#14202b", "#5b6873", "#c9d2d9"
 VENT, CHAUD, VENT_BLOC = "#0b6b8a", "#c2410c", "#6b4e9b"
 TIRETS = {"cep": (0, (4, 1.6))}
 TEINTES = {"cep": "#2563c9", "aifs": "#9a4bb8", "gefs": "#c2410c", "geps": "#3d7a34"}
+ZONES = {"atlantique": "Atlantique Nord", "scandinavie": "Europe du Nord", "oural": "Oural", "siberie": "Sibérie orientale", "pacifique": "Pacifique Nord", "amerique": "Amérique du Nord"}
+CHALEUR = matplotlib.colors.LinearSegmentedColormap.from_list("e", ["#5b8fc4", "#ffffff", "#f6b88f", "#c2410c", "#6d1f05"])
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (RACINE / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -190,71 +192,78 @@ def carte_blocages(serie, bloc, z, jour, sud=25):
         traits += ax.plot(*projeter(q[:, 0], q[:, 1]), color="#3f4b55", lw=0.7, zorder=3)
     for t in traits:
         t.set_clip_path(cercle)
-    d = bloc.loc[jour]
-    for nom, (ouest, est) in blocages.SECTEURS.items():
+    d = serie.loc[jour]
+    for nom, (ouest, est) in indices.ZONES.items():
         a = np.linspace(ouest, est, 40)
-        bas, haut = projeter(a, np.full(40, blocages.SUD)), projeter(a[::-1], np.full(40, blocages.NORD))
-        ax.fill(np.append(bas[0], haut[0]), np.append(bas[1], haut[1]), facecolor="none", edgecolor=VENT, lw=2, zorder=5)
-        ax.text(*projeter((ouest + est) / 2, blocages.SUD - 6), f"{blocages.COURTS[nom]}\n{etat.nombre(d[nom])} %", ha="center", va="center", fontsize=12,
-                weight="bold", color=VENT, zorder=9, linespacing=1.15).set_path_effects(HALO)
+        for lat in (45, 75):
+            ax.plot(*projeter(a, np.full(40, lat)), color=ENCRE, lw=1.2, zorder=5)
+        ax.plot(*projeter([ouest, ouest], [45, 75]), color=ENCRE, lw=1.2, zorder=5)
+        ax.text(*projeter((ouest + est) / 2, 38), f"{ZONES[nom]}\n{etat.nombre(d[f'energie_{nom}'])}", ha="center", va="center", fontsize=12.5,
+                weight="bold", color=CHAUD, zorder=9, linespacing=1.15).set_path_effects(HALO)
     ax.set(xlim=(-limite * 1.005, limite * 1.005), ylim=(-limite * 1.005, limite * 1.005), aspect="equal")
     ax.axis("off")
     b = fig.colorbar(c, cax=fig.add_axes([0.905, 0.27, 0.018, 0.44]), ticks=[-340, -180, 0, 180, 340])
     b.ax.set_yticklabels(["Creux", "−180 m", "0", "180 m", "Crête"])
     b.outline.set_visible(False)
     b.ax.tick_params(length=0, labelsize=10)
-    entete(fig, blocages.titre(bloc), f"Crêtes et creux à 500 hPa, le {etat.date_fr(jour)}. Hachures : zone bloquée", sources(bloc))
+    entete(fig, titre_zones(d), f"Le {etat.date_fr(jour, False)}. Chiffres : énergie montante par zone, en K·m/s (total {etat.nombre(d['flux'])})", sources(bloc))
     return fig
 
 
-def blocages_et_flux(serie, bloc):
-    """Part bloquée de chaque secteur, puis énergie montante, sur le même axe de temps."""
+def titre_zones(d):
+    e = d[indices.COLONNES_ZONES].astype(float).sort_values(ascending=False)
+    noms = [ZONES[n.removeprefix("energie_")] for n in e.index[:2]]
+    return f"L’énergie monte surtout ici : {noms[0]}" if e.iloc[1] < 0.6 * e.iloc[0] else f"L’énergie monte par : {noms[0]}, {noms[1]}"
+
+
+def bandes_zones(ax, x):
+    """Une ligne par zone, un carré par jour ; couleur : énergie montante."""
+    c = ax.pcolormesh(pd.date_range(x.index[0], periods=len(x) + 1) - pd.Timedelta(hours=12), np.arange(len(ZONES) + 1), x[indices.COLONNES_ZONES].T.values,
+                      cmap=CHALEUR, norm=matplotlib.colors.TwoSlopeNorm(0, -6, 18), zorder=2)
+    for k in range(1, len(ZONES)):
+        ax.axhline(k, color="white", lw=2, zorder=3)
+    ax.set_yticks(np.arange(len(ZONES)) + 0.5, ZONES.values())
+    ax.set_ylim(len(ZONES), 0)
+    return c
+
+
+def zones_saison(serie, bloc):
+    """D'où monte l'énergie depuis le 1er octobre, puis le total."""
     s = saison(serie)
-    b = bloc[list(blocages.SECTEURS)].asfreq("D").interpolate(limit=3).reindex(s.index)
-    fig = plt.figure(figsize=(8, 7.4))
-    haut = max(60, b[list(blocages.SECTEURS)].max().max() + 5)
-    axes = []
-    for i, nom in enumerate(blocages.SECTEURS):
-        ax = fig.add_axes([0.075, 0.71 - 0.155 * i, 0.8, 0.095])
-        ax.fill_between(b.index, b[nom], color=VENT, alpha=0.85, lw=0, zorder=2)
-        ax.set(ylim=(0, haut), yticks=[0, 50])
-        ax.set_yticklabels(["0", "50 %"])
-        ax.text(0.005, 1.1, blocages.NOMS[nom], transform=ax.transAxes, fontsize=12, weight="bold", color=VENT)
-        ax.annotate(f"{etat.nombre(b[nom].iloc[-1])} %", (b.index[-1], b[nom].iloc[-1]), xytext=(8, 0), textcoords="offset points", va="center",
-                    fontsize=13, weight="bold", color=VENT, annotation_clip=False)
-        axes.append(ax)
-    bas = fig.add_axes([0.075, 0.125, 0.8, 0.185])
+    fig = plt.figure(figsize=(8, 6.8))
+    haut, bas = fig.add_axes([0.2, 0.46, 0.68, 0.35]), fig.add_axes([0.2, 0.14, 0.68, 0.22])
+    c = bandes_zones(haut, s)
+    haut.text(0, 1.04, "D’où monte l’énergie (K·m/s)", transform=haut.transAxes, fontsize=12, weight="bold", color=CHAUD)
+    b = fig.colorbar(c, cax=fig.add_axes([0.9, 0.5, 0.016, 0.27]), ticks=[-5, 0, 5, 10, 15])
+    b.outline.set_visible(False)
+    b.ax.tick_params(length=0, labelsize=10)
     bas.fill_between(s.index, s["flux"], color="#e08a4e", alpha=0.75, lw=0, zorder=2)
     bas.set_ylim(0, max(35, s["flux"].max() + 3))
-    bas.annotate(etat.nombre(s["flux"].iloc[-1]), (s.index[-1], s["flux"].iloc[-1]), xytext=(8, 0), textcoords="offset points", va="center",
-                 fontsize=13, weight="bold", color=CHAUD, annotation_clip=False)
-    bas.text(0.005, 1.05, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", transform=bas.transAxes, fontsize=12, weight="bold", color=CHAUD)
-    for ax in axes:
-        axe_temps(ax, s.index, False)
+    bas.text(0, 1.05, "Total de toutes les zones", transform=bas.transAxes, fontsize=12, weight="bold", color=CHAUD)
+    axe_temps(haut, s.index, False)
     axe_temps(bas, s.index)
     for e in etat.rechauffements_majeurs(s["vent_max"]):
-        for ax in (*axes, bas):
-            ax.axvline(e, color=CHAUD, lw=1.3, zorder=3)
-        axes[0].text(e, haut * 1.07, " Réchauffement majeur", color=CHAUD, fontsize=10, weight="bold", va="bottom")
-    entete(fig, "Des blocages à l’énergie montante", f"Part de chaque secteur bloquée à 500 hPa, du 1er octobre au {etat.date_fr(s.index[-1])}", sources(bloc))
+        for ax in (haut, bas):
+            ax.axvline(e, color=ENCRE, lw=1.6, zorder=4)
+        bas.text(e, bas.get_ylim()[1] * 0.9, " Réchauffement majeur", color=ENCRE, fontsize=10.5, weight="bold", va="center").set_path_effects(HALO)
+    entete(fig, "D’où vient l’énergie qui perturbe le vortex", f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie))
     return fig
 
 
 def creer_blocages(serie, bloc, z, jour):
-    enregistrer({"blocages": lambda: carte_blocages(serie, bloc, z, jour), "blocages_flux": lambda: blocages_et_flux(serie, bloc)})
+    enregistrer({"blocages": lambda: carte_blocages(serie, bloc, z, jour), "zones": lambda: zones_saison(serie, bloc)})
 
 
 def prevision(serie, bloc, modeles, t, reglages):
     """Les trois maillons, observés puis prévus : blocage de l'Oural, énergie montante, vent du vortex."""
     debut = serie.index[-1] - pd.Timedelta(days=30)
     fig = plt.figure(figsize=(8, 8.6))
-    panneaux = (("oural", bloc["oural"], VENT_BLOC, "Oural : part du secteur bloquée (%)", (0, 50)),
-                ("flux", serie["flux"], CHAUD, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", (0, 50)),
+    panneaux = (("flux", serie["flux"], CHAUD, "Total de l’énergie montante (K·m/s)", (0, 50)),
                 ("vent", serie["vent"], VENT, "Vent à 10 hPa et 60°N, en m/s (sous 0 : vent d’est)", (-10, 60)))
     calculs = {m: c for m, (c, _) in modeles.items()}
-    cadres = ((0.715, 0.145), (0.5, 0.145), (0.125, 0.3))
+    cadres = ((0.475, 0.125), (0.115, 0.285))
     for i, (nom, obs, couleur, titre, limites) in enumerate(panneaux):
-        ax = fig.add_axes([0.075, cadres[i][0], 0.765, cadres[i][1]])
+        ax = fig.add_axes([0.195, cadres[i][0], 0.645, cadres[i][1]])
         obs, q = obs[debut:].asfreq("D").interpolate(limit=3), ponderer.quantiles(ponderer.appliquer(t, reglages, nom, calculs))
         q = q[q.index > obs.index[-1]]
         raccord = pd.DataFrame([[obs.iloc[-1]] * 3], index=[obs.index[-1]], columns=q.columns)
@@ -283,13 +292,23 @@ def prevision(serie, bloc, modeles, t, reglages):
         ax.set_ylim(min(limites[0], q[0.1].min() - 3), max(limites[1], q[0.9].max() + 3, obs.max() + 3))
         if nom == "vent":
             ax.axhline(0, color=ENCRE, lw=1.1, zorder=3)
-        ax.text(0.005, 1.05, titre, transform=ax.transAxes, fontsize=12, weight="bold", color=couleur)
-        axe_temps(ax, obs.index.append(q.index[1:]), i == 2)
+        ax.text(0, 1.05, titre, transform=ax.transAxes, fontsize=12, weight="bold", color=couleur)
+        axe_temps(ax, obs.index.append(q.index[1:]), i == 1)
         reperes = pd.date_range(obs.index[0], q.index[-1])
         reperes = [j for j in reperes if j.day in (1, 11, 21)]
-        ax.set_xticks(reperes, [etat.date_courte(j) if i == 2 else "" for j in reperes])
-        if i == 0:
-            ax.text(obs.index[-1] + pd.Timedelta(hours=10), ax.get_ylim()[1] * 0.93, "Prévu", fontsize=11, weight="bold", color=DISCRET, va="center")
+        ax.set_xticks(reperes, [etat.date_courte(j) if i == 1 else "" for j in reperes])
+    ax = fig.add_axes([0.195, 0.665, 0.645, 0.2])
+    z = pd.DataFrame({c: ponderer.moyenne(ponderer.appliquer(t, reglages, c, calculs)) for c in indices.COLONNES_ZONES})
+    z = pd.concat([serie[debut:][indices.COLONNES_ZONES], z[z.index > serie.index[-1]]]).asfreq("D").interpolate(limit=3)
+    c = bandes_zones(ax, z)
+    ax.axvline(serie.index[-1] + pd.Timedelta(hours=12), color=ENCRE, lw=1.6, zorder=4)
+    axe_temps(ax, z.index, False)
+    ax.set_xticks(reperes, [""] * len(reperes))
+    ax.text(0, 1.06, "D’où monte l’énergie (K·m/s)", transform=ax.transAxes, fontsize=12, weight="bold", color=CHAUD)
+    ax.text(1, 1.06, "prévu à droite du trait", transform=ax.transAxes, fontsize=11, color=DISCRET, ha="right")
+    b = fig.colorbar(c, cax=fig.add_axes([0.86, 0.685, 0.014, 0.16]), ticks=[-5, 0, 5, 10, 15])
+    b.outline.set_visible(False)
+    b.ax.tick_params(length=0, labelsize=10)
     noms = ", ".join(f"{prevoir.COURTS[m]} {r[1]['membre'].nunique()}" for m, r in modeles.items())
     calcul = max(d for d, _ in modeles.values())
     entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Tirets : synthèse pondérée. Bande : 8 scénarios sur 10", f"Scénarios : {noms}")

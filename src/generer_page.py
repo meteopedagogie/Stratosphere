@@ -45,16 +45,25 @@ def accord_sources(jour):
     return r
 
 
-def section_blocages(bloc, jour):
+def section_zones(bloc, jour, serie):
     if not len(bloc) or jour not in bloc.index:
         return ""
-    v = f"{jour:%Y%m%d}"
+    v, d, c = f"{jour:%Y%m%d}", serie.loc[jour], bloc.loc[jour]
+    lignes = "\n".join(f"<tr><td>{graphiques.ZONES[n]}</td><td>{'crête' if c[f'crete_{n}'] > 0 else 'creux'} ({nombre(c[f'crete_{n}'])} m)</td><td>{nombre(d[f'energie_{n}'])}</td></tr>"
+                       for n in sorted(indices.ZONES, key=lambda n: -d[f"energie_{n}"]))
     return f"""<section>
-<h2>D’où vient l’énergie : les blocages nordiques</h2>
-<a href="blocages.png"><img src="blocages.png?{v}" width="1600" height="1660" alt="Carte des crêtes et des creux à 500 hPa sur l’hémisphère Nord, avec les zones bloquées. {blocages.titre(bloc)}."></a>
-<a href="blocages_flux.png"><img src="blocages_flux.png?{v}" width="1600" height="1480" alt="Part bloquée de la Scandinavie, de l’Oural et de l’Alaska, et flux de chaleur à 100 hPa, depuis le 1er octobre."></a>
-<p class="discret">Un anticyclone de blocage ralentit la circulation et peut amplifier les grandes ondes qui montent vers la stratosphère. Le lien n’est pas automatique :
-un blocage peut rester sans effet, et l’énergie peut aussi venir d’un creux profond, comme celui des Aléoutiennes.</p>
+<h2>D’où vient l’énergie</h2>
+<p class="discret">On découpe l’hémisphère en six zones, entre 45 et 75°N, et on mesure l’énergie qui passe vers la stratosphère au-dessus de chacune. La somme des six donne le flux total.</p>
+<a href="blocages.png"><img src="blocages.png?{v}" width="1600" height="1660" alt="Carte des crêtes et des creux à 500 hPa, avec l’énergie montante de chaque zone. {graphiques.titre_zones(d)}."></a>
+<div class="tableau"><table>
+<thead><tr><th>Zone, le {date_fr(jour, False)}</th><th>Circulation à 500 hPa</th><th>Énergie montante (K·m/s)</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p class="discret">Rouge : crêtes, où dominent les anticyclones. Bleu : creux. Hachures : anticyclones de blocage. L’énergie ne monte pas toujours juste au-dessus de l’anticyclone :
+elle se décale souvent vers l’est, et ce sont les crêtes et les creux ensemble qui forment l’onde. Une valeur négative signale de l’énergie renvoyée vers le bas.</p>
+<a href="zones.png"><img src="zones.png?{v}" width="1600" height="1360" alt="Énergie montante de chaque zone et total, depuis le 1er octobre."></a>
 </section>"""
 
 
@@ -86,7 +95,7 @@ def section_prevision(p, jour, titre):
     fin, v = date_fr(pd.Timestamp(p["fin"]), False), p["vent_synthese_fin"]
     return f"""<section>
 <h2>Les deux prochaines semaines</h2>
-<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d%H}" width="1600" height="1720" alt="Blocage de l’Oural, flux de chaleur et vent du vortex, observés puis prévus. {titre}."></a>
+<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d%H}" width="1600" height="1720" alt="Énergie montante par zone, total et vent du vortex, observés puis prévus. {titre}."></a>
 <p>Synthèse pour le {fin} : un vent de {nombre(v["mediane"])} m/s, entre {nombre(v["p10"])} et {nombre(v["p90"])} dans 8 scénarios sur 10. Probabilité d’un passage en vent d’est d’ici là : {p["probabilite_vent_est"]} %.</p>
 <div class="tableau"><table>
 <thead><tr><th>Modèle</th><th>Vent médian le {fin}</th><th>Scénarios avec vent d’est</th><th>Erreur passée (cas notés)</th><th>Poids</th></tr></thead>
@@ -95,7 +104,7 @@ def section_prevision(p, jour, titre):
 </tbody>
 </table></div>
 <p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les modèles les plus précis pèsent plus dans la synthèse,
-mais prudemment, car un seul hiver a été noté ; les poids changent selon l’indice et l’échéance. AIFS (IA) : modèle du CEPMMT fondé sur l’intelligence artificielle.</p>
+mais prudemment, car un seul hiver a été noté ; les poids changent selon l’indice et l’échéance. IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
 </section>"""
 
 
@@ -180,11 +189,11 @@ et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
 Ce jour-là, l’onde 1, qui tend à déplacer le vortex, compte pour {nombre(flux["onde1"])}, et l’onde 2, qui tend à le scinder, pour {nombre(flux["onde2"])} ;
 les ondes plus petites ajoutent ou retirent le reste.</p>
 </section>
-{section_blocages(bloc[:jour], jour)}
+{section_zones(bloc[:jour], jour, serie)}
 {section_accord(s["accord_sources"])}
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0),
-de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Flux de chaleur moyen entre 45 et 75°N. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
+de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Flux de chaleur moyen entre 45 et 75°N. Énergie par zone : composante verticale du flux d’activité d’ondes de Plumb (1985), sans son facteur de stabilité. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
 Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
@@ -213,8 +222,8 @@ def main():
     s, bloc = synthese(serie, normales, maintenant), blocages.lire_serie()
     if len(bloc) and jour in bloc.index and (z500 := blocages.lire_carte(jour)) is not None:
         graphiques.creer_blocages(serie, bloc[:jour], z500, jour)
-        s["blocages_500hPa"] = {"titre": blocages.titre(bloc[:jour]), "mesure": "% du secteur bloqué, 50-75°N",
-                                "derniers_jours": [{"date": f"{d:%Y-%m-%d}", **{n: float(l[n]) for n in blocages.SECTEURS}} for d, l in bloc[:jour].tail(10).iterrows()]}
+        s["energie_par_zone"] = {"unite": "K·m/s à 100 hPa, 45-75°N ; la somme des zones est le flux total",
+                                 "derniers_jours": [{"date": f"{d:%Y-%m-%d}", **{n: float(l[f"energie_{n}"]) for n in indices.ZONES}} for d, l in serie.tail(10).iterrows()]}
     else:
         bloc = bloc[:0]
     modeles, t = prevoir.reunir()

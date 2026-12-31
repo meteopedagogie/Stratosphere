@@ -13,6 +13,7 @@ import blocages
 import cep
 import etat
 import indices
+from observer import NOMS
 from signature import signer
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -28,7 +29,8 @@ HALO = [patheffects.withStroke(linewidth=3, foreground="white")]
 
 
 def sources(serie, normale=None):
-    return ("Sources : CEPMMT (IFS), NOAA (GFS)" if serie["sources"].iloc[-1] > 1 else "Source : une seule disponible ce jour") + ("" if normale is None else "\nNormale : ERA5 (Copernicus)")
+    noms = [NOMS[n] for n in serie["noms"].iloc[-1].split("+")]
+    return f"Source{'s' if len(noms) > 1 else ''} : {', '.join(noms)}" + ("" if normale is None else "\nNormale : ERA5 (Copernicus)")
 
 
 def entete(fig, titre, sous_titre, source):
@@ -154,7 +156,7 @@ def flux_et_vent(serie, normales):
 def saison(serie):
     """Depuis le 1er octobre, un point par jour ; un jour manquant isolé est interpolé."""
     fin = serie.index[-1]
-    s = serie.asfreq("D").interpolate(limit=3)
+    s = serie.drop(columns="noms").asfreq("D").interpolate(limit=3).join(serie["noms"])
     return s[f"{fin.year if fin.month >= 7 else fin.year - 1}-10-01":]
 
 
@@ -204,7 +206,7 @@ def carte_blocages(serie, bloc, z, jour, sud=25):
 def blocages_et_flux(serie, bloc):
     """Part bloquée de chaque secteur, puis énergie montante, sur le même axe de temps."""
     s = saison(serie)
-    b = bloc.asfreq("D").interpolate(limit=3).reindex(s.index)
+    b = bloc[list(blocages.SECTEURS)].asfreq("D").interpolate(limit=3).reindex(s.index)
     fig = plt.figure(figsize=(8, 7.4))
     haut = max(60, b[list(blocages.SECTEURS)].max().max() + 5)
     axes = []

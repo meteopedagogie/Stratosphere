@@ -17,6 +17,7 @@ import indices
 DONNEES = Path(__file__).resolve().parent.parent / "data"
 SERIE, CARTES = DONNEES / "indices.csv", DONNEES / "sources"
 SOURCES = {"cep": cep.analyse, "gfs": gfs.analyse}
+NOMS = {"cep": "CEPMMT (IFS)", "gfs": "NOAA (GFS)"}
 DEBUT = "2026-09-01"
 JOURS_CARTE = 3  # cartes gardées par source
 
@@ -33,6 +34,12 @@ def jusqu_au_complet(s):
 
 def lire_serie():
     return jusqu_au_complet(lire_table(SERIE))
+
+
+def noms_presents(tables):
+    """Pour chaque jour, les sources présentes, par exemple « cep+gfs »."""
+    presence = pd.DataFrame({n: t.iloc[:, 0].notna() for n, t in tables.items()}).fillna(False).astype(bool)
+    return presence.apply(lambda l: "+".join(n for n in tables if l[n]), axis=1)
 
 
 def lire_sources():
@@ -90,7 +97,7 @@ def combiner(tables):
     m["centre_lat"], m["centre_lon"] = 90 - np.hypot(m["x"], m["y"]), np.degrees(np.arctan2(m["y"], m["x"])) % 360
     m["vent_max"] = tout.groupby(level=0)["vent"].max()  # sous 0 seulement si toutes les sources sont à l'est
     m["sources"] = tout.groupby(level=0).size()
-    return m.drop(columns=["x", "y"]).round(2)
+    return m.drop(columns=["x", "y"]).round(2).assign(noms=noms_presents(tables))
 
 
 def lire_carte(jour):

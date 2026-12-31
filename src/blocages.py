@@ -12,7 +12,7 @@ import pandas as pd
 
 import cep
 import gfs
-from observer import CARTES, DEBUT, DONNEES, jusqu_au_complet, lire_table
+from observer import CARTES, DEBUT, DONNEES, jusqu_au_complet, lire_table, noms_presents
 
 LECTEURS = {"cep": (cep.analyse, cep.Z500), "gfs": (gfs.analyse, gfs.Z500)}
 SERIE = DONNEES / "blocages.csv"
@@ -110,7 +110,7 @@ def main(debut=DEBUT):
     a_jour = [mettre_a_jour(nom, debut, hier) for nom in LECTEURS]
     tables = {n: t for n in LECTEURS if len(t := lire_table(CARTES / f"{n}_blocages.csv"))}
     tout = pd.concat(tables.values()).groupby(level=0)
-    tout.mean().round(1).assign(sources=tout.size()).to_csv(SERIE, date_format="%Y-%m-%d", index_label="date")
+    tout.mean().round(1).assign(sources=tout.size(), noms=noms_presents(tables)).to_csv(SERIE, date_format="%Y-%m-%d", index_label="date")
     if len(tables) == len(LECTEURS):
         c = pd.concat(tables, axis=1, join="inner")
         for s in SECTEURS:

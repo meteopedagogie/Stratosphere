@@ -66,6 +66,7 @@ class TestIndices(unittest.TestCase):
         self.assertEqual(list(m["vent"]), [31, 30])
         self.assertEqual(list(m["vent_max"]), [32, 30])
         self.assertEqual(list(m["sources"]), [2, 1])
+        self.assertEqual(list(m["noms"]), ["cep+gfs", "cep"])
         self.assertAlmostEqual(np.cos(np.radians(m["centre_lon"].iloc[0])), 1, places=5)
 
     def test_index_gfs(self):

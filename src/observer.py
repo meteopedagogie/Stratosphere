@@ -18,6 +18,7 @@ DONNEES = Path(__file__).resolve().parent.parent / "data"
 SERIE, CARTES = DONNEES / "indices.csv", DONNEES / "sources"
 SOURCES = {"cep": cep.analyse, "gfs": gfs.analyse}
 DEBUT = "2026-09-01"
+JOURS_CARTE = 3  # cartes gardées par source
 
 
 def lire_table(fichier):
@@ -25,7 +26,10 @@ def lire_table(fichier):
 
 
 def lire_serie():
-    return lire_table(SERIE)
+    """Moyenne des sources, arrêtée au dernier jour où toutes sont là, sauf si l'une manque depuis plus de 2 jours."""
+    s = lire_table(SERIE)
+    complet = s.index[s["sources"] == len(SOURCES)]
+    return s[:complet[-1]] if len(complet) and (s.index[-1] - complet[-1]).days < JOURS_CARTE else s
 
 
 def lire_sources():
@@ -45,21 +49,31 @@ def un_jour(nom, jour):
     return r.round(2), z
 
 
+def lire_cartes(nom):
+    """{date: altitude du niveau 10 hPa} des derniers jours d'une source."""
+    fichier = CARTES / f"{nom}_z10.npz"
+    if not fichier.exists():
+        return {}
+    with np.load(fichier) as f:
+        return {pd.Timestamp(d): z.astype(float) + 30000 for d, z in zip(f["dates"], f["ecarts"])} if "dates" in f else {}
+
+
 def mettre_a_jour(nom, debut, hier):
-    fichier, carte = CARTES / f"{nom}.csv", CARTES / f"{nom}_z10.npz"
+    fichier, cartes = CARTES / f"{nom}.csv", lire_cartes(nom)
     serie = lire_table(fichier)
-    manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index]
-    if not carte.exists() and len(serie):  # la carte du dernier jour connu manque : le relire
-        serie = serie.iloc[:-1]
-        manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index]
+    recents = set(pd.date_range(hier - pd.Timedelta(days=JOURS_CARTE - 1), hier))
+    manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index or (j in recents and j not in cartes)]
     with ThreadPoolExecutor(6) as groupe:
         lus = {j: r for j, r in zip(manquants, groupe.map(lambda j: un_jour(nom, j), manquants)) if r}
     if lus:
-        serie = pd.concat([serie, pd.DataFrame({j: r for j, (r, _) in lus.items()}).T]).sort_index()
+        nouveaux = pd.DataFrame({j: r for j, (r, _) in lus.items()}).T
+        serie = pd.concat([serie.drop(index=nouveaux.index, errors="ignore"), nouveaux]).sort_index()
         serie.to_csv(fichier, date_format="%Y-%m-%d", index_label="date")
-        if max(lus) == serie.index[-1]:
-            np.savez_compressed(carte, date=str(max(lus).date()), z=np.round(lus[max(lus)][1]).astype("int32"))
-    print(f"{nom} : {len(lus)} jours ajoutés, jusqu'au {serie.index[-1]:%Y-%m-%d}" if len(serie) else f"{nom} : aucune donnée")
+        cartes.update({j: z for j, (_, z) in lus.items()})
+        gardes = sorted(cartes)[-JOURS_CARTE:]
+        np.savez_compressed(CARTES / f"{nom}_z10.npz", dates=[f"{j:%Y-%m-%d}" for j in gardes],
+                            ecarts=np.round([cartes[j] - 30000 for j in gardes]).astype("int16"))
+    print(f"{nom} : {len(lus)} jours lus, jusqu'au {serie.index[-1]:%Y-%m-%d}" if len(serie) else f"{nom} : aucune donnée")
     return len(serie) > 0 and (hier - serie.index[-1]).days <= 1
 
 
@@ -77,14 +91,7 @@ def combiner(tables):
 
 def lire_carte(jour):
     """Altitude du niveau 10 hPa, moyenne des sources qui ont ce jour."""
-    champs = []
-    for nom in SOURCES:
-        fichier = CARTES / f"{nom}_z10.npz"
-        if fichier.exists():
-            with np.load(fichier) as f:
-                if str(f["date"]) == f"{jour:%Y-%m-%d}":
-                    champs.append(f["z"].astype(float))
-    return np.mean(champs, axis=0)
+    return np.mean([c[jour] for c in map(lire_cartes, SOURCES) if jour in c], axis=0)
 
 
 def main(debut=DEBUT):

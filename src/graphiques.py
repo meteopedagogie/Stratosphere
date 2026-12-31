@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from matplotlib import font_manager, patheffects
 
+import blocages
 import cep
 import etat
 import indices
@@ -157,10 +158,94 @@ def saison(serie):
     return s[f"{fin.year if fin.month >= 7 else fin.year - 1}-10-01":]
 
 
-def creer(serie, z, jour, normales):
+def carte_blocages(serie, bloc, z, jour, sud=25):
+    """Crêtes et creux à 500 hPa, zones bloquées et contour des trois secteurs."""
+    fig = plt.figure(figsize=(8, 8.3))
+    ax = fig.add_axes([0.03, 0.085, 0.85, 0.81])
+    limite = 2 * np.sin(np.radians(90 - sud) / 2)
+    cercle = plt.Circle((0, 0), limite, facecolor="none", edgecolor=TRAIT, lw=1.2, zorder=6)
+    ax.add_patch(cercle)
+    zone = (cep.LATITUDES >= sud - 4) & (cep.LATITUDES <= 89)
+    lon, lat = np.meshgrid(np.append(cep.LONGITUDES, 360), cep.LATITUDES[zone])
+    x, y = projeter(lon, lat)
+    boucler = lambda c: np.column_stack([c, c[:, 0]])[zone]
+    teintes = matplotlib.colors.LinearSegmentedColormap.from_list("o", ["#1e4f8a", "#6fa3d0", "#ffffff", "#f0a07a", "#a83210"])
+    niveaux = [-420, -340, -260, -180, -100, -40, 40, 100, 180, 260, 340, 420]
+    traits = [ax.contourf(x, y, boucler(blocages.ondes(z)), niveaux, cmap=teintes, extend="both", norm=matplotlib.colors.TwoSlopeNorm(0, -420, 420))]
+    c = traits[0]
+    bloque = boucler(blocages.points_bloques(z, cep.LATITUDES).astype(float))
+    if bloque.any():
+        with plt.rc_context({"hatch.linewidth": 1.1, "hatch.color": ENCRE}):
+            traits.append(ax.contourf(x, y, bloque, [0.5, 1.5], colors="none", hatches=["////"], zorder=4))
+        traits.append(ax.contour(x, y, bloque, [0.5], colors=ENCRE, linewidths=1.8, zorder=4))
+    for polygone in json.loads((RACINE / "carto" / "terres.json").read_text(encoding="utf-8")):
+        q = np.array(polygone, dtype=float)
+        q[q[:, 1] < sud - 3] = np.nan
+        traits += ax.plot(*projeter(q[:, 0], q[:, 1]), color="#3f4b55", lw=0.7, zorder=3)
+    for t in traits:
+        t.set_clip_path(cercle)
+    d = bloc.loc[jour]
+    for nom, (ouest, est) in blocages.SECTEURS.items():
+        a = np.linspace(ouest, est, 40)
+        bas, haut = projeter(a, np.full(40, blocages.SUD)), projeter(a[::-1], np.full(40, blocages.NORD))
+        ax.fill(np.append(bas[0], haut[0]), np.append(bas[1], haut[1]), facecolor="none", edgecolor=VENT, lw=2, zorder=5)
+        ax.text(*projeter((ouest + est) / 2, blocages.SUD - 6), f"{blocages.COURTS[nom]}\n{etat.nombre(d[nom])} %", ha="center", va="center", fontsize=12,
+                weight="bold", color=VENT, zorder=9, linespacing=1.15).set_path_effects(HALO)
+    ax.set(xlim=(-limite * 1.005, limite * 1.005), ylim=(-limite * 1.005, limite * 1.005), aspect="equal")
+    ax.axis("off")
+    b = fig.colorbar(c, cax=fig.add_axes([0.905, 0.27, 0.018, 0.44]), ticks=[-340, -180, 0, 180, 340])
+    b.ax.set_yticklabels(["Creux", "−180 m", "0", "180 m", "Crête"])
+    b.outline.set_visible(False)
+    b.ax.tick_params(length=0, labelsize=10)
+    entete(fig, blocages.titre(bloc), f"Crêtes et creux à 500 hPa, le {etat.date_fr(jour)}. Hachures : zone bloquée", sources(bloc))
+    return fig
+
+
+def blocages_et_flux(serie, bloc):
+    """Part bloquée de chaque secteur, puis énergie montante, sur le même axe de temps."""
+    s = saison(serie)
+    b = bloc.asfreq("D").interpolate(limit=3).reindex(s.index)
+    fig = plt.figure(figsize=(8, 7.4))
+    haut = max(60, b[list(blocages.SECTEURS)].max().max() + 5)
+    axes = []
+    for i, nom in enumerate(blocages.SECTEURS):
+        ax = fig.add_axes([0.075, 0.71 - 0.155 * i, 0.8, 0.095])
+        ax.fill_between(b.index, b[nom], color=VENT, alpha=0.85, lw=0, zorder=2)
+        ax.set(ylim=(0, haut), yticks=[0, 50])
+        ax.set_yticklabels(["0", "50 %"])
+        ax.text(0.005, 1.1, blocages.NOMS[nom], transform=ax.transAxes, fontsize=12, weight="bold", color=VENT)
+        ax.annotate(f"{etat.nombre(b[nom].iloc[-1])} %", (b.index[-1], b[nom].iloc[-1]), xytext=(8, 0), textcoords="offset points", va="center",
+                    fontsize=13, weight="bold", color=VENT, annotation_clip=False)
+        axes.append(ax)
+    bas = fig.add_axes([0.075, 0.125, 0.8, 0.185])
+    bas.fill_between(s.index, s["flux"], color="#e08a4e", alpha=0.75, lw=0, zorder=2)
+    bas.set_ylim(0, max(35, s["flux"].max() + 3))
+    bas.annotate(etat.nombre(s["flux"].iloc[-1]), (s.index[-1], s["flux"].iloc[-1]), xytext=(8, 0), textcoords="offset points", va="center",
+                 fontsize=13, weight="bold", color=CHAUD, annotation_clip=False)
+    bas.text(0.005, 1.05, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", transform=bas.transAxes, fontsize=12, weight="bold", color=CHAUD)
+    for ax in axes:
+        axe_temps(ax, s.index, False)
+    axe_temps(bas, s.index)
+    for e in etat.rechauffements_majeurs(s["vent_max"]):
+        for ax in (*axes, bas):
+            ax.axvline(e, color=CHAUD, lw=1.3, zorder=3)
+        axes[0].text(e, haut * 1.07, " Réchauffement majeur", color=CHAUD, fontsize=10, weight="bold", va="bottom")
+    entete(fig, "Des blocages à l’énergie montante", f"Part de chaque secteur bloquée à 500 hPa, du 1er octobre au {etat.date_fr(s.index[-1])}", sources(bloc))
+    return fig
+
+
+def creer_blocages(serie, bloc, z, jour):
+    enregistrer({"blocages": lambda: carte_blocages(serie, bloc, z, jour), "blocages_flux": lambda: blocages_et_flux(serie, bloc)})
+
+
+def enregistrer(figures):
     with plt.rc_context(STYLE):
-        for nom, dessiner in {"carte": lambda: carte(serie, z, jour), "vortex": lambda: etat_vortex(serie, normales),
-                              "flux": lambda: flux_et_vent(serie, normales)}.items():
+        for nom, dessiner in figures.items():
             fig = dessiner()
             fig.savefig(DOCS / f"{nom}.png", facecolor="white")
             plt.close(fig)
+
+
+def creer(serie, z, jour, normales):
+    enregistrer({"carte": lambda: carte(serie, z, jour), "vortex": lambda: etat_vortex(serie, normales),
+                 "flux": lambda: flux_et_vent(serie, normales)})

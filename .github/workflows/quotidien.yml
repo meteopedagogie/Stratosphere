@@ -22,6 +22,7 @@ jobs:
       contents: write
     outputs:
       observer: ${{ steps.observer.outcome }}
+      blocages: ${{ steps.blocages.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -35,6 +36,10 @@ jobs:
         id: observer
         continue-on-error: true
         run: python src/observer.py
+      - name: Suivre les blocages
+        id: blocages
+        continue-on-error: true
+        run: python src/blocages.py
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données
@@ -62,7 +67,7 @@ jobs:
 
   alerte:
     needs: donnees
-    if: always() && needs.donnees.outputs.observer == 'failure'
+    if: always() && (needs.donnees.outputs.observer == 'failure' || needs.donnees.outputs.blocages == 'failure')
     runs-on: ubuntu-latest
     steps:
       - run: |

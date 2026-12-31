@@ -16,10 +16,13 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Géométrie : centre et étirement publiés sans étiquette « déplacé » ou « scindé » ; seuils à calibrer sur l'historique.
 - « Fort » ou « faible » n'est pas employé tant que la normale manque : seule l'évolution sur 10 jours est décrite.
 
+- Blocage : critère absolu de Tibaldi et Molteni étendu à chaque latitude (sans normale). Annoncé net à 20 % du secteur, limité à 10 % : seuils choisis à l'œil, à calibrer sur l'historique.
+- Ne rien envoyer sur `main` pendant l'action « Normale ERA5 » lancée le 30 décembre 2026 : son enregistrement final échouerait (corrigé pour les suivantes).
+
 ## Paliers
 - [x] 1a. État du vortex : vent, température, carte, détection
 - [x] 1b. Flux de chaleur à 100 hPa, ondes 1 et 2, moyenne sur 40 jours
 - [ ] 1c. Normale ERA5 1991-2020 : code écrit, jamais exécuté ; attend le secret `CDSAPI_KEY`
-- [ ] 1d. Blocages nordiques à 500 hPa (Oural, Scandinavie, Alaska et nord-est du Pacifique)
+- [x] 1d. Blocages nordiques à 500 hPa : Scandinavie (0-40°E), Oural (40-90°E), Alaska et nord-est du Pacifique (180-120°O), entre 50 et 75°N. Restent à faire : anomalies par rapport à la normale (à ajouter à `src/normale.py`)
 - [ ] 2. Prévision de chaque maillon par les ensembles, NAM, vérification
 - [ ] 3. Impact en Europe : statistiques propres au vortex ; la combinaison avec la MJO ira dans le dépôt global

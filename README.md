@@ -21,6 +21,7 @@ Chaque jour, GitHub Actions lit les quatre analyses de la veille du CEPMMT (IFS)
 - `src/cep.py` et `src/gfs.py` : lecture des modèles
 - `src/indices.py` : vent, température, flux de chaleur, géométrie du vortex
 - `src/observer.py` : mise à jour quotidienne
+- `src/blocages.py` : blocages nordiques à 500 hPa (Scandinavie, Oural, Alaska)
 - `src/etat.py` : description en mots et détection des réchauffements majeurs
 - `src/graphiques.py`, `src/signature.py`, `src/generer_page.py` : visuels, page, `docs/synthese.json` et situation ci-dessus
 - `src/normale.py` : normale ERA5 1991-2020 (une seule fois, action « Normale ERA5 »)
@@ -29,7 +30,7 @@ Chaque jour, GitHub Actions lit les quatre analyses de la veille du CEPMMT (IFS)
 Lancer à la main (Python 3) :
 
     pip install -r requirements.txt
-    python src/observer.py && python src/generer_page.py
+    python src/observer.py && python src/blocages.py && python src/generer_page.py
     python -m unittest discover tests
 
 Données : CEPMMT (données ouvertes, CC-BY-4.0) ; NOAA (GFS). Police : Inter (licence OFL). Traits de côte : Natural Earth.

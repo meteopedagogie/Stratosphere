@@ -25,11 +25,14 @@ def lire_table(fichier):
     return pd.read_csv(fichier, parse_dates=["date"], index_col="date") if fichier.exists() else pd.DataFrame()
 
 
-def lire_serie():
-    """Moyenne des sources, arrêtée au dernier jour où toutes sont là, sauf si l'une manque depuis plus de 2 jours."""
-    s = lire_table(SERIE)
+def jusqu_au_complet(s):
+    """Série arrêtée au dernier jour où toutes les sources sont là, sauf si l'une manque depuis plus de 2 jours."""
     complet = s.index[s["sources"] == len(SOURCES)]
     return s[:complet[-1]] if len(complet) and (s.index[-1] - complet[-1]).days < JOURS_CARTE else s
+
+
+def lire_serie():
+    return jusqu_au_complet(lire_table(SERIE))
 
 
 def lire_sources():

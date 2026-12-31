@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import blocages
 import etat
 import gfs
 import indices
@@ -72,6 +73,14 @@ class TestIndices(unittest.TestCase):
         self.assertEqual(gfs.tranches("\n".join(lignes))["t10"], "100-199")
         with self.assertRaises(ValueError):
             gfs.tranches(lignes[0])
+
+    def test_blocages(self):
+        ouest = 5700 - 14 * (LAT[:, None] - 0) * np.ones(len(LON))  # courant d'ouest partout
+        self.assertFalse(blocages.points_bloques(ouest, LAT).any())
+        dome = ouest + 500 * np.exp(-((LAT[:, None] - 60) / 7) ** 2 - ((LON - 65) / 15) ** 2)
+        p = blocages.part_bloquee(blocages.points_bloques(dome, LAT), LAT, LON)
+        self.assertGreater(p["oural"], 10)
+        self.assertEqual(p["pacifique"], 0)
 
 
 if __name__ == "__main__":

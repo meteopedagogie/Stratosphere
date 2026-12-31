@@ -5,6 +5,7 @@ from cep import lire
 
 BASE = "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{j:%Y%m%d}/{h:02d}/atmos/gfs.t{h:02d}z.pgrb2.1p00.anl"
 CHAMPS = {":UGRD:10 mb:": "u10", ":TMP:10 mb:": "t10", ":HGT:10 mb:": "z10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100"}
+Z500 = {":HGT:500 mb:": "z500"}
 
 
 def decoder(grib):
@@ -18,19 +19,19 @@ def decoder(grib):
     return v.reshape(181, 360)[:91]
 
 
-def tranches(index):
+def tranches(index, champs=CHAMPS):
     """{champ: octets} d'après l'index du fichier."""
     lignes, r = index.splitlines(), {}
     for i, l in enumerate(lignes):
-        nom = next((n for motif, n in CHAMPS.items() if motif in l), None)
+        nom = next((n for motif, n in champs.items() if motif in l), None)
         if nom:
             fin = int(lignes[i + 1].split(":")[1]) - 1 if i + 1 < len(lignes) else ""
             r[nom] = f"{l.split(':')[1]}-{fin}"
-    if len(r) < len(CHAMPS):
-        raise ValueError(f"champs absents : {set(CHAMPS.values()) - set(r)}")
+    if len(r) < len(champs):
+        raise ValueError(f"champs absents : {set(champs.values()) - set(r)}")
     return r
 
 
-def analyse(jour, heure):
+def analyse(jour, heure, champs=CHAMPS):
     url = BASE.format(j=jour, h=heure)
-    return {nom: decoder(lire(url, octets)) for nom, octets in tranches(lire(url + ".idx").decode()).items()}
+    return {nom: decoder(lire(url, octets)) for nom, octets in tranches(lire(url + ".idx").decode(), champs).items()}

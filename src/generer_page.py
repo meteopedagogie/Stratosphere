@@ -81,7 +81,7 @@ def resumer_previsions(modeles, t, reglages):
                                 "vent_median_fin": round(float(x[x["date"] == q.index[-1]]["vent"].median()), 1),
                                 "probabilite_vent_est": round(100 * prevoir.probabilite_est(x)), "poids": round(100 * poids[m]),
                                 "erreur_vent_11_14_jours": round(float(notes["ecart"].abs().mean()), 1) if len(notes) else None,
-                                "calculs_notes": int(notes["calcul"].nunique())}
+                                "cas_notes": ponderer.cas_independants(notes["calcul"].unique())}
     return {"fin": f"{q.index[-1]:%Y-%m-%d}", "vent_synthese_fin": {"p10": round(float(q[0.1].iloc[-1]), 1), "mediane": round(float(q[0.5].iloc[-1]), 1), "p90": round(float(q[0.9].iloc[-1]), 1)},
             "probabilite_vent_est": round(sum(100 * poids[m] * prevoir.probabilite_est(x) for m, (_, x) in modeles.items())), "modeles": r}
 
@@ -90,7 +90,7 @@ def section_prevision(p, jour, titre):
     if not p:
         return ""
     lignes = "\n".join(f"<tr><td>{n}</td><td>{nombre(x['vent_median_fin'])} m/s</td><td>{x['probabilite_vent_est']} %</td>"
-                       f"<td>{nombre(x['erreur_vent_11_14_jours'], 1) + ' m/s' if x['calculs_notes'] else 'pas encore'} ({x['calculs_notes']})</td><td>{x['poids']} %</td></tr>"
+                       f"<td>{nombre(x['erreur_vent_11_14_jours'], 1) + ' m/s' if x['cas_notes'] else 'pas encore'} ({x['cas_notes']})</td><td>{x['poids']} %</td></tr>"
                        for n, x in p["modeles"].items())
     fin, v = date_fr(pd.Timestamp(p["fin"]), False), p["vent_synthese_fin"]
     return f"""<section>
@@ -104,7 +104,7 @@ def section_prevision(p, jour, titre):
 </tbody>
 </table></div>
 <p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les modèles les plus précis pèsent plus dans la synthèse,
-mais prudemment, car un seul hiver a été noté ; les poids changent selon l’indice et l’échéance. IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
+mais prudemment, car un seul hiver a été noté, et le Canada sur décembre seulement. Un modèle peu noté est ramené vers le niveau moyen ; les poids changent selon l’indice et l’échéance. IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
 </section>"""
 
 

@@ -25,7 +25,7 @@ VENT, CHAUD, VENT_BLOC = "#0b6b8a", "#c2410c", "#6b4e9b"
 TIRETS = {"cep": (0, (4, 1.6))}
 TEINTES = {"cep": "#2563c9", "aifs": "#9a4bb8", "gefs": "#c2410c", "geps": "#3d7a34"}
 ZONES = {"atlantique": "Atlantique Nord", "scandinavie": "Europe du Nord", "oural": "Oural", "siberie": "Sibérie orientale", "pacifique": "Pacifique Nord", "amerique": "Amérique du Nord"}
-CHALEUR = matplotlib.colors.LinearSegmentedColormap.from_list("e", ["#5b8fc4", "#ffffff", "#f6b88f", "#c2410c", "#6d1f05"])
+CHALEUR = matplotlib.colors.LinearSegmentedColormap.from_list("e", [(0, "#2f6fae"), (0.5, "#ffffff"), (0.68, "#f3a273"), (0.84, "#c2410c"), (1, "#6d1f05")])
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (RACINE / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -199,7 +199,7 @@ def carte_blocages(serie, bloc, z, jour, sud=25):
             ax.plot(*projeter(a, np.full(40, lat)), color=ENCRE, lw=1.2, zorder=5)
         ax.plot(*projeter([ouest, ouest], [45, 75]), color=ENCRE, lw=1.2, zorder=5)
         ax.text(*projeter((ouest + est) / 2, 38), f"{ZONES[nom]}\n{etat.nombre(d[f'energie_{nom}'])}", ha="center", va="center", fontsize=12.5,
-                weight="bold", color=CHAUD, zorder=9, linespacing=1.15).set_path_effects(HALO)
+                weight="bold", color=ENCRE, zorder=9, linespacing=1.15).set_path_effects(HALO)
     ax.set(xlim=(-limite * 1.005, limite * 1.005), ylim=(-limite * 1.005, limite * 1.005), aspect="equal")
     ax.axis("off")
     b = fig.colorbar(c, cax=fig.add_axes([0.905, 0.27, 0.018, 0.44]), ticks=[-340, -180, 0, 180, 340])
@@ -212,8 +212,7 @@ def carte_blocages(serie, bloc, z, jour, sud=25):
 
 def titre_zones(d):
     e = d[indices.COLONNES_ZONES].astype(float).sort_values(ascending=False)
-    noms = [ZONES[n.removeprefix("energie_")] for n in e.index[:2]]
-    return f"L’énergie monte surtout ici : {noms[0]}" if e.iloc[1] < 0.6 * e.iloc[0] else f"L’énergie monte par : {noms[0]}, {noms[1]}"
+    return f"Énergie montante : {ZONES[e.index[0].removeprefix('energie_')]} en tête"
 
 
 def bandes_zones(ax, x):

@@ -16,6 +16,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Géométrie : centre et étirement publiés sans étiquette « déplacé » ou « scindé » ; seuils à calibrer sur l'historique.
 - « Fort » ou « faible » n'est pas employé tant que la normale manque : seule l'évolution sur 10 jours est décrite.
 
+- Énergie par zone : six zones couvrant 360°, 45-75°N, dont la somme est le flux total (`indices.energie_par_zone`, Plumb 1985). Remplace la « part bloquée de l'Oural », jugée peu claire et incomplète par l'auteur. Accord entre sources : 0,1 à 0,6 K·m/s par zone.
 - Blocage : critère absolu de Tibaldi et Molteni étendu à chaque latitude (sans normale). Annoncé net à 20 % du secteur, limité à 10 % : seuils choisis à l'œil, à calibrer sur l'historique.
 - Normale ERA5 : l'essai du 30 décembre 2026 a échoué parce que le secret `CDSAPI_KEY` était vide. L'action s'arrête désormais aussitôt dans ce cas, et garde chaque année obtenue.
 
@@ -26,6 +27,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 1d. Blocages nordiques à 500 hPa : Scandinavie (0-40°E), Oural (40-90°E), Alaska et nord-est du Pacifique (180-120°O), entre 50 et 75°N. Restent à faire : anomalies par rapport à la normale (à ajouter à `src/normale.py`)
 - [x] 2a. Prévision à 14 jours du blocage de l'Oural, du flux et du vent (IFS 50 scénarios, AIFS 50, GEFS 31, GEPS 21), chaque modèle au même poids. IFS et AIFS partent des mêmes observations : ils ne sont pas indépendants, archivée chaque jour
 - [x] 2b. Vérification : 30 calculs rejoués (1er octobre au 27 décembre 2026, un tous les 3 jours). Vent à 11-14 jours, CRPS : IFS 1,74 ; AIFS 2,35 ; GEFS 2,88 (biais +2,4 m/s). GEPS 1,56 contre 1,63 pour l'IFS, sur 6 calculs de décembre seulement
-- [x] 2b bis. Pondération par indice et échéance (`src/ponderer.py`), notes affichées. Validation croisée (±14 jours exclus) : CRPS du vent à 11-14 jours 1,92 contre 2,02 à poids égaux ; l'IFS seul fait 1,74. Correction de biais testée et écartée (Oural dégradé). À revoir quand plus de cas GEPS seront notés
+- [x] 2b bis. Pondération par indice et échéance (`src/ponderer.py`). 49 calculs notés (tous les 3 jours en octobre-novembre, chaque jour en décembre), 28 pour GEPS. Validation croisée (±14 jours exclus), CRPS du vent à 11-14 jours : 1,83 contre 1,89 à poids égaux. En décembre, avec GEPS, la synthèse bat l'IFS seul (1,58 contre 1,69) ; pas en octobre-novembre sans lui (2,03 contre 1,76)
+- [ ] 2b ter. Fiabilité sur environ 20 hivers : rejeux S2S (https://ecds.ecmwf.int, même clé que Copernicus, licence S2S à accepter) pour l'IFS et GEPS (2001-2020) ; rejeux GEFSv12 (AWS, 2000-2019) pour GEFS. Rien d'équivalent connu pour l'AIFS
 - [ ] 2c. NAM par niveau, température à 10 hPa prévue
 - [ ] 3. Impact en Europe : statistiques propres au vortex ; la combinaison avec la MJO ira dans le dépôt global

@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       nombre: {description: "Nombre de dates de départ", default: "14"}
+      reference: {description: "Lire aussi le vent observé (oui/non)", default: "non"}
 concurrency:
   group: s2s
 permissions:
@@ -23,6 +24,11 @@ jobs:
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
           NOMBRE: ${{ inputs.nombre }}
+      - if: inputs.reference == 'oui'
+        run: python etude/reference.py
+        timeout-minutes: 300
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
       - name: Enregistrer ce qui est prêt
         if: always()
         run: |

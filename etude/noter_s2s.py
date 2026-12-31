@@ -16,7 +16,8 @@ TRANCHES = noter.TRANCHES
 
 
 def charger():
-    obs = pd.read_csv(DOSSIER / "era5_vent.csv", parse_dates=["date"], index_col="date")["vent"]
+    era5, reference = DOSSIER / "era5_vent.csv", DOSSIER / "reference.csv"
+    obs = pd.read_csv(era5 if era5.exists() else reference, parse_dates=["date"]).groupby("date")["vent"].first()
     r = []
     for date in DATES:
         fichiers = {c: DOSSIER / f"{c}_{date[5:]}.csv" for c in CENTRES}

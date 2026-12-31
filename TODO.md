@@ -7,6 +7,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Ordre de construction : état du vortex, puis flux de chaleur à 100 hPa, puis blocages. Ordre de lecture : du bas vers le haut.
 - Signature obligatoire sur tous les visuels : « Réalisation : @MeteoPedagogie » et le logo ; citer les sources réelles.
 - Le CEPMMT fournit 10 hPa en données ouvertes depuis le 13 mai 2026 (analyses, 50 scénarios de l'ENS et de l'AIFS-ENS). Rien avant.
+- Sources : CEPMMT et GFS à parts égales. À ajouter si le 10 hPa est fourni : ICON (DWD), GEM (Canada). Pondération par la qualité plus tard, indice par indice, après correction des biais ; ne pas noter contre ERA5 seul (produit par le CEPMMT) : prendre aussi JRA-3Q et MERRA-2 comme arbitres.
 - Moyenne quotidienne : analyses de 00, 06, 12 et 18 UTC.
 - Réchauffement majeur : vent à 10 hPa et 60°N à l'est, de novembre à mars ; deux événements séparés d'au moins 20 jours de vent d'ouest.
 - Contrôle : 11 novembre 2026, −2,2 m/s ici, vent d'est le même jour dans ERA5 selon deux suivis publics.

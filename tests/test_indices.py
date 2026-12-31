@@ -7,8 +7,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import etat
+import gfs
 import indices
 import normale
+import observer
 
 LAT, LON = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
 G, L = np.meshgrid(np.radians(LAT), np.radians(LON), indexing="ij")
@@ -54,6 +56,21 @@ class TestIndices(unittest.TestCase):
         n = normale.resumer(h)
         self.assertEqual(len(n), 3 * 366)
         self.assertFalse(n.isna().any().any())
+
+    def test_moyenne_des_sources(self):
+        j = pd.date_range("2026-12-01", periods=2, name="date")
+        def table(vent, lon, n):
+            return pd.DataFrame({"vent": vent, "centre_lat": 80.0, "centre_lon": lon}, index=j[:n])
+        m = observer.combiner({"cep": table(30.0, 350.0, 2), "gfs": table(32.0, 10.0, 1)})
+        self.assertEqual(list(m["vent"]), [31, 30])
+        self.assertEqual(list(m["sources"]), [2, 1])
+        self.assertAlmostEqual(np.cos(np.radians(m["centre_lon"].iloc[0])), 1, places=5)
+
+    def test_index_gfs(self):
+        lignes = [f"{i}:{100 * i}:d=2026123000{motif}anl:" for i, motif in enumerate([*gfs.CHAMPS, ":RH:1000 mb:"])]
+        self.assertEqual(gfs.tranches("\n".join(lignes))["t10"], "100-199")
+        with self.assertRaises(ValueError):
+            gfs.tranches(lignes[0])
 
 
 if __name__ == "__main__":

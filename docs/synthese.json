@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T00:13Z",
+ "genere_le": "2026-12-31T00:16Z",
  "observation": {
   "date": "2026-12-29",
   "titre": "Vortex polaire en net ralentissement",
@@ -25,7 +25,9 @@
   "2026-11-11"
  ],
  "prevision": null,
+ "accord_sources": null,
  "sources": [
-  "CEPMMT (analyses IFS)"
+  "CEPMMT (IFS)",
+  "NOAA (GFS)"
  ]
 }

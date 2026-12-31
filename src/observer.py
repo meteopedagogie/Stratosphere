@@ -1,4 +1,4 @@
-"""Met à jour data/indices.csv (moyennes quotidiennes) et la carte du dernier jour, à partir des analyses du CEPMMT.
+"""Met à jour les indices quotidiens de chaque source (data/sources/), leur moyenne (data/indices.csv) et la carte du dernier jour.
 
 Usage : observer.py [DEBUT]
 """
@@ -11,23 +11,33 @@ import numpy as np
 import pandas as pd
 
 import cep
+import gfs
 import indices
 
 DONNEES = Path(__file__).resolve().parent.parent / "data"
-SERIE, CARTE = DONNEES / "indices.csv", DONNEES / "carte_z10.npz"
+SERIE, CARTES = DONNEES / "indices.csv", DONNEES / "sources"
+SOURCES = {"cep": cep.analyse, "gfs": gfs.analyse}
 DEBUT = "2026-09-01"
 
 
+def lire_table(fichier):
+    return pd.read_csv(fichier, parse_dates=["date"], index_col="date") if fichier.exists() else pd.DataFrame()
+
+
 def lire_serie():
-    return pd.read_csv(SERIE, parse_dates=["date"], index_col="date") if SERIE.exists() else pd.DataFrame()
+    return lire_table(SERIE)
 
 
-def un_jour(jour):
+def lire_sources():
+    return {nom: t for nom in SOURCES if len(t := lire_table(CARTES / f"{nom}.csv"))}
+
+
+def un_jour(nom, jour):
     """(indices moyens des 4 analyses, hauteur moyenne à 10 hPa), ou None si une analyse manque."""
     try:
-        champs = [cep.analyse(jour, h) for h in cep.CYCLES]
+        champs = [SOURCES[nom](jour, h) for h in cep.CYCLES]
     except (OSError, ValueError) as e:
-        print(f"CEPMMT {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
+        print(f"{nom} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
         return None
     r = pd.DataFrame([indices.calculer(c, cep.LATITUDES, cep.LONGITUDES) for c in champs]).mean()
     z = np.mean([c["z10"] for c in champs], axis=0)
@@ -35,21 +45,60 @@ def un_jour(jour):
     return r.round(2), z
 
 
-def main(debut=DEBUT):
-    serie = lire_serie()
-    hier = pd.Timestamp(datetime.now(timezone.utc).date()) - pd.Timedelta(days=1)
+def mettre_a_jour(nom, debut, hier):
+    fichier, carte = CARTES / f"{nom}.csv", CARTES / f"{nom}_z10.npz"
+    serie = lire_table(fichier)
     manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index]
+    if not carte.exists() and len(serie):  # la carte du dernier jour connu manque : le relire
+        serie = serie.iloc[:-1]
+        manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index]
     with ThreadPoolExecutor(6) as groupe:
-        lus = {j: r for j, r in zip(manquants, groupe.map(un_jour, manquants)) if r}
+        lus = {j: r for j, r in zip(manquants, groupe.map(lambda j: un_jour(nom, j), manquants)) if r}
     if lus:
-        nouveaux = pd.DataFrame({j: r for j, (r, _) in lus.items()}).T.rename_axis("date")
-        serie = pd.concat([serie, nouveaux]).sort_index()
-        serie.to_csv(SERIE, date_format="%Y-%m-%d")
-        dernier = max(lus)
-        if dernier == serie.index[-1]:
-            np.savez_compressed(CARTE, date=np.datetime64(dernier, "D"), z=np.round(lus[dernier][1]).astype("int32"))
-    print(f"{len(lus)} jours ajoutés, série jusqu'au {serie.index[-1]:%Y-%m-%d}")
-    return 0 if (hier - serie.index[-1]).days <= 1 else 1
+        serie = pd.concat([serie, pd.DataFrame({j: r for j, (r, _) in lus.items()}).T]).sort_index()
+        serie.to_csv(fichier, date_format="%Y-%m-%d", index_label="date")
+        if max(lus) == serie.index[-1]:
+            np.savez_compressed(carte, date=str(max(lus).date()), z=np.round(lus[max(lus)][1]).astype("int32"))
+    print(f"{nom} : {len(lus)} jours ajoutés, jusqu'au {serie.index[-1]:%Y-%m-%d}" if len(serie) else f"{nom} : aucune donnée")
+    return len(serie) > 0 and (hier - serie.index[-1]).days <= 1
+
+
+def combiner(tables):
+    """Moyenne à parts égales des sources disponibles chaque jour ; `sources` donne leur nombre."""
+    def cartesien(t):
+        r, a = 90 - t["centre_lat"], np.radians(t["centre_lon"])
+        return t.drop(columns=["centre_lat", "centre_lon"]).assign(x=r * np.cos(a), y=r * np.sin(a))
+    tout = pd.concat([cartesien(t) for t in tables.values()])
+    m = tout.groupby(level=0).mean()
+    m["centre_lat"], m["centre_lon"] = 90 - np.hypot(m["x"], m["y"]), np.degrees(np.arctan2(m["y"], m["x"])) % 360
+    m["sources"] = tout.groupby(level=0).size()
+    return m.drop(columns=["x", "y"]).round(2)
+
+
+def lire_carte(jour):
+    """Altitude du niveau 10 hPa, moyenne des sources qui ont ce jour."""
+    champs = []
+    for nom in SOURCES:
+        fichier = CARTES / f"{nom}_z10.npz"
+        if fichier.exists():
+            with np.load(fichier) as f:
+                if str(f["date"]) == f"{jour:%Y-%m-%d}":
+                    champs.append(f["z"].astype(float))
+    return np.mean(champs, axis=0)
+
+
+def main(debut=DEBUT):
+    CARTES.mkdir(parents=True, exist_ok=True)
+    hier = pd.Timestamp(datetime.now(timezone.utc).date()) - pd.Timedelta(days=1)
+    a_jour = [mettre_a_jour(nom, debut, hier) for nom in SOURCES]
+    tables = lire_sources()
+    combiner(tables).to_csv(SERIE, date_format="%Y-%m-%d", index_label="date")
+    if len(tables) == len(SOURCES):
+        c = pd.concat(tables, axis=1, join="inner")
+        for i in ("vent", "temperature", "flux"):
+            e = c[("gfs", i)] - c[("cep", i)]
+            print(f"écart GFS - CEPMMT, {i} : moyen {e.mean():.2f}, absolu {e.abs().mean():.2f}, max {e.abs().max():.2f} ({len(e)} jours)")
+    return 0 if all(a_jour) else 1
 
 
 if __name__ == "__main__":

@@ -3,14 +3,13 @@ import json
 import sys
 from datetime import datetime, timezone
 
-import numpy as np
 import pandas as pd
 
 import etat
 import graphiques
 import indices
 from etat import date_fr, nombre
-from observer import CARTE, DONNEES, lire_serie
+from observer import DONNEES, lire_carte, lire_serie, lire_sources
 
 DOCS, README = graphiques.DOCS, graphiques.RACINE / "README.md"
 SITE = "https://meteopedagogie.github.io/Stratosphere/"
@@ -25,6 +24,37 @@ def lire_normales():
     return {nom: t.set_index("jour")[["moyenne", "p10", "p90"]] for nom, t in pd.read_csv(f, dtype={"jour": str}).groupby("indice")}
 
 
+NOMS = {"cep": "CEPMMT", "gfs": "NOAA"}
+MESURES = {"vent": ("Vent à 60°N", "m/s"), "temperature": ("Température du pôle", "°C"), "flux": ("Flux de chaleur", "K·m/s")}
+
+
+def accord_sources(jour):
+    """{indice: {source: valeur du jour, écart moyen sur les jours communs}}."""
+    t = lire_sources()
+    if len(t) < 2 or any(jour not in x.index for x in t.values()):
+        return None
+    c = pd.concat(t, axis=1, join="inner")
+    return {i: {**{NOMS[n]: float(c.loc[jour, (n, i)]) for n in t},
+                "ecart_habituel": round(float((c[("cep", i)] - c[("gfs", i)]).abs().mean()), 2)} for i in MESURES}
+
+
+def section_accord(accord):
+    if not accord:
+        return ""
+    lignes = "\n".join(f"<tr><td>{MESURES[i][0]} ({MESURES[i][1]})</td><td>{nombre(a['CEPMMT'], 1)}</td><td>{nombre(a['NOAA'], 1)}</td><td>{nombre(a['ecart_habituel'], 1)}</td></tr>"
+                       for i, a in accord.items())
+    return f"""<section>
+<h2>Accord entre les sources</h2>
+<div class="tableau"><table>
+<thead><tr><th>Indice du jour</th><th>CEPMMT</th><th>NOAA</th><th>Écart habituel</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p class="discret">Les graphiques montrent la moyenne à parts égales. Écart habituel : écart moyen entre les deux sources depuis le 1er septembre 2026.</p>
+</section>"""
+
+
 def synthese(serie, normales, maintenant):
     d, vent = serie.iloc[-1], serie["vent"]
     flux40 = indices.moyenne_glissante(serie["flux"]).iloc[-1]
@@ -36,7 +66,7 @@ def synthese(serie, normales, maintenant):
             "centre_vortex": {"latitude": float(d.centre_lat), "longitude": float(d.centre_lon)}, "etirement": float(d.etirement),
             "flux_chaleur_100hPa": {"jour": float(d.flux), "onde1": float(d.flux_onde1), "onde2": float(d.flux_onde2), "moyenne_40_jours": round(float(flux40), 1)}},
         "rechauffements_majeurs": [f"{j:%Y-%m-%d}" for j in etat.rechauffements_majeurs(vent)],
-        "prevision": None, "sources": ["CEPMMT (analyses IFS)"] + (["ERA5 (Copernicus)"] if normales else [])}
+        "prevision": None, "accord_sources": accord_sources(serie.index[-1]), "sources": ["CEPMMT (IFS)", "NOAA (GFS)"] + (["ERA5 (Copernicus)"] if normales else [])}
     if normales:
         jour = serie.index[-1].strftime("%m-%d")
         s["normale_du_jour"] = {n: {k: round(float(v), 1) for k, v in t.loc[jour].items()} for n, t in normales.items()}
@@ -85,9 +115,10 @@ et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
 {nombre(flux["moyenne_40_jours"])} K·m/s en moyenne sur 40 jours, {nombre(flux["jour"])} le {date_fr(jour, False)},
 dont {nombre(flux["onde1"])} pour l’onde 1, qui tend à déplacer le vortex, et {nombre(flux["onde2"])} pour l’onde 2, qui tend à le scinder.</p>
 </section>
+{section_accord(s["accord_sources"])}
 <footer>
-<p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (modèle IFS, données ouvertes, licence CC-BY-4.0),
-moyenne de 4 analyses par jour. Flux de chaleur moyen entre 45 et 75°N. Bord du vortex : altitude de 30,2 km à 10 hPa.
+<p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0)
+et de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS), à parts égales, 4 analyses par jour. Flux de chaleur moyen entre 45 et 75°N. Bord du vortex : altitude de 30,2 km à 10 hPa.
 Définition du réchauffement majeur : Charlton et Polvani (2007).{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
@@ -110,8 +141,8 @@ def ecrire_readme(serie, s):
 
 def main():
     serie, normales, maintenant = lire_serie(), lire_normales(), datetime.now(timezone.utc)
-    with np.load(CARTE) as f:
-        z, jour = f["z"].astype(float), pd.Timestamp(str(f["date"]))
+    jour = serie.index[-1]
+    z = lire_carte(jour)
     graphiques.creer(serie, z, jour, normales)
     s = synthese(serie, normales, maintenant)
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant), encoding="utf-8")

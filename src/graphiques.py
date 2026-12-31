@@ -26,8 +26,8 @@ STYLE = {"font.family": "Inter", "font.size": 12, "text.color": ENCRE, "axes.edg
 HALO = [patheffects.withStroke(linewidth=3, foreground="white")]
 
 
-def sources(normale=None):
-    return "Source : CEPMMT (analyses IFS)" + ("" if normale is None else "\nNormale : ERA5 (Copernicus)")
+def sources(serie, normale=None):
+    return ("Sources : CEPMMT (IFS), NOAA (GFS)" if serie["sources"].iloc[-1] > 1 else "Source : une seule disponible ce jour") + ("" if normale is None else "\nNormale : ERA5 (Copernicus)")
 
 
 def entete(fig, titre, sous_titre, source):
@@ -78,7 +78,7 @@ def carte(serie, z, jour, sud=25):
     b.outline.set_visible(False)
     b.ax.tick_params(length=0, labelsize=11)
     b.ax.set_title("km", fontsize=11, color=DISCRET, loc="left")
-    entete(fig, etat.titre(serie["vent"]), f"Altitude du niveau 10 hPa, le {etat.date_fr(jour)}. Trait noir : bord du vortex", sources())
+    entete(fig, etat.titre(serie["vent"]), f"Altitude du niveau 10 hPa, le {etat.date_fr(jour)}. Trait noir : bord du vortex", sources(serie))
     return fig
 
 
@@ -126,7 +126,7 @@ def etat_vortex(serie, normales):
     bas.margins(y=0.15)
     axe_temps(haut, s.index, False)
     axe_temps(bas, s.index)
-    entete(fig, etat.titre(serie["vent"]), f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(normales.get("vent")))
+    entete(fig, etat.titre(serie["vent"]), f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie, normales.get("vent")))
     return fig
 
 
@@ -145,7 +145,7 @@ def flux_et_vent(serie, normales):
     panneau_vent(bas, s["vent"], normales.get("vent"))
     axe_temps(haut, s.index, False)
     axe_temps(bas, s.index)
-    entete(fig, "L’énergie monte, le vortex répond", f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(normales.get("vent")))
+    entete(fig, "L’énergie monte, le vortex répond", f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie, normales.get("vent")))
     return fig
 
 

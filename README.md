@@ -10,15 +10,15 @@ Suivi quotidien du vortex polaire et de l'énergie qui le perturbe, par Météo 
 
 **[Tous les graphiques et le détail](https://meteopedagogie.github.io/Stratosphere/)**
 
-<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/carte.png?20261231T0013Z" width="49%" alt="Carte du vortex polaire"></a>
-<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/flux.png?20261231T0013Z" width="49%" alt="Flux de chaleur et vent du vortex"></a>
+<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/carte.png?20261231T0016Z" width="49%" alt="Carte du vortex polaire"></a>
+<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/flux.png?20261231T0016Z" width="49%" alt="Flux de chaleur et vent du vortex"></a>
 <!-- /situation -->
 
 ## Fonctionnement
 
-Chaque jour, GitHub Actions lit les quatre analyses de la veille du CEPMMT (IFS, données ouvertes), calcule les indices, met à jour `data/indices.csv` et publie https://meteopedagogie.github.io/Stratosphere/.
+Chaque jour, GitHub Actions lit les quatre analyses de la veille du CEPMMT (IFS) et de la NOAA (GFS), calcule les indices de chaque source (`data/sources/`), enregistre leur moyenne à parts égales dans `data/indices.csv` et publie https://meteopedagogie.github.io/Stratosphere/.
 
-- `src/cep.py` : lecture du modèle
+- `src/cep.py` et `src/gfs.py` : lecture des modèles
 - `src/indices.py` : vent, température, flux de chaleur, géométrie du vortex
 - `src/observer.py` : mise à jour quotidienne
 - `src/etat.py` : description en mots et détection des réchauffements majeurs
@@ -32,4 +32,4 @@ Lancer à la main (Python 3) :
     python src/observer.py && python src/generer_page.py
     python -m unittest discover tests
 
-Données : CEPMMT (données ouvertes, CC-BY-4.0). Police : Inter (licence OFL). Traits de côte : Natural Earth.
+Données : CEPMMT (données ouvertes, CC-BY-4.0) ; NOAA (GFS). Police : Inter (licence OFL). Traits de côte : Natural Earth.

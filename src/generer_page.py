@@ -56,16 +56,13 @@ un blocage peut rester sans effet, et l’énergie peut aussi venir d’un creux
 </section>"""
 
 
-COURTS = {"cep": "CEPMMT", "gefs": "NOAA"}
-
-
 def resumer_previsions(modeles):
     """{modèle: chiffres clés du vent prévu et du flux}."""
     r = {}
     for m, (calcul, t) in modeles.items():
         jours = t.groupby("date")
         vent, flux = jours["vent"].median(), jours["flux"].median()
-        r[COURTS[m]] = {"calcul": f"{calcul:%Y-%m-%d}", "scenarios": int(t["membre"].nunique()), "fin": f"{vent.index[-1]:%Y-%m-%d}",
+        r[prevoir.COURTS[m]] = {"calcul": f"{calcul:%Y-%m-%d}", "scenarios": int(t["membre"].nunique()), "fin": f"{vent.index[-1]:%Y-%m-%d}",
                         "vent_median_fin": round(float(vent.iloc[-1]), 1), "flux_median_maximal": round(float(flux.max()), 1),
                         "date_flux_maximal": f"{flux.idxmax():%Y-%m-%d}", "probabilite_vent_est": round(100 * prevoir.probabilite_est(t))}
     return r

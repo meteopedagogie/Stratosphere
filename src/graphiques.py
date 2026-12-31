@@ -21,6 +21,7 @@ RACINE = Path(__file__).resolve().parent.parent
 DOCS = RACINE / "docs"
 ENCRE, DISCRET, TRAIT = "#14202b", "#5b6873", "#c9d2d9"
 VENT, CHAUD, VENT_BLOC = "#0b6b8a", "#c2410c", "#6b4e9b"
+TIRETS = {"cep": (0, (4, 1.6)), "gefs": (0, (1, 1.2))}
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (RACINE / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -245,21 +246,31 @@ def prevision(serie, bloc, modeles, t):
     """Les trois maillons, observés puis prévus : blocage de l'Oural, énergie montante, vent du vortex."""
     debut = serie.index[-1] - pd.Timedelta(days=30)
     fig = plt.figure(figsize=(8, 8.6))
-    panneaux = (("oural", bloc["oural"], VENT_BLOC, "Oural : part du secteur bloquée (%)", "", (0, 50)),
-                ("flux", serie["flux"], CHAUD, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", "", (0, 50)),
-                ("vent", serie["vent"], VENT, "Vent à 10 hPa et 60°N (sous 0 : vent d’est)", " m/s", (-10, 60)))
-    for i, (nom, obs, couleur, titre, unite, limites) in enumerate(panneaux):
-        ax = fig.add_axes([0.075, 0.665 - 0.27 * i, 0.79, 0.195])
+    panneaux = (("oural", bloc["oural"], VENT_BLOC, "Oural : part du secteur bloquée (%)", (0, 50)),
+                ("flux", serie["flux"], CHAUD, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", (0, 50)),
+                ("vent", serie["vent"], VENT, "Vent à 10 hPa et 60°N, en m/s (sous 0 : vent d’est)", (-10, 60)))
+    for i, (nom, obs, couleur, titre, limites) in enumerate(panneaux):
+        ax = fig.add_axes([0.075, 0.665 - 0.27 * i, 0.765, 0.195])
         obs, q = obs[debut:].asfreq("D").interpolate(limit=3), prevoir.quantiles(t, nom)
         q = q[q.index > obs.index[-1]]
         raccord = pd.DataFrame([[obs.iloc[-1]] * 3], index=[obs.index[-1]], columns=q.columns)
         q = pd.concat([raccord, q])
         ax.axvspan(obs.index[-1], q.index[-1], color="#f3f6f8", lw=0, zorder=0)
         ax.fill_between(q.index, q[0.1], q[0.9], color=couleur, alpha=0.22, lw=0, zorder=2)
-        ax.plot(q.index, q[0.5], color=couleur, lw=2.4, ls=(0, (4, 1.6)), zorder=4)
         ax.plot(obs.index, obs, color=couleur, lw=2.6, zorder=4)
-        ax.annotate(f"{etat.nombre(q[0.5].iloc[-1])}{unite}", (q.index[-1], q[0.5].iloc[-1]), xytext=(8, 0), textcoords="offset points",
-                    va="center", fontsize=13, weight="bold", color=couleur, annotation_clip=False)
+        fins = []
+        for m, mediane in prevoir.medianes(t, nom).items():
+            mediane = pd.concat([obs.iloc[-1:], mediane[(mediane.index > obs.index[-1]) & (mediane.index <= q.index[-1])]])
+            ax.plot(mediane.index, mediane, color=couleur, lw=2.2, ls=TIRETS[m], zorder=4)
+            fins.append([float(mediane.iloc[-1]), m])
+        fins.sort()
+        ecart_min = 0.13 * (max(limites[1], q[0.9].max() + 3, obs.max() + 3) - min(limites[0], q[0.1].min() - 3))
+        hauteurs = [f for f, _ in fins]
+        if len(fins) == 2 and hauteurs[1] - hauteurs[0] < ecart_min:
+            milieu = sum(hauteurs) / 2
+            hauteurs = [milieu - ecart_min / 2, milieu + ecart_min / 2]
+        for (f, m), h in zip(fins, hauteurs):
+            ax.text(q.index[-1] + pd.Timedelta(hours=8), h, f"{prevoir.COURTS[m]} {etat.nombre(f)}", va="center", fontsize=12, weight="bold", color=couleur, clip_on=False)
         ax.set_ylim(min(limites[0], q[0.1].min() - 3), max(limites[1], q[0.9].max() + 3, obs.max() + 3))
         if nom == "vent":
             ax.axhline(0, color=ENCRE, lw=1.1, zorder=3)
@@ -272,7 +283,7 @@ def prevision(serie, bloc, modeles, t):
             ax.text(obs.index[-1] + pd.Timedelta(hours=10), ax.get_ylim()[1] * 0.93, "Prévu", fontsize=11, weight="bold", color=DISCRET, va="center")
     noms = " et ".join(prevoir.NOMS[m] for m in modeles)
     calcul = max(d for d, _ in modeles.values())
-    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Tirets : médiane. Bande : 8 scénarios sur 10", f"Source{'s' if len(modeles) > 1 else ''} : {noms}")
+    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Traits : médiane de chaque modèle. Bande : 8 scénarios sur 10", f"Source{'s' if len(modeles) > 1 else ''} : {noms}")
     return fig
 
 

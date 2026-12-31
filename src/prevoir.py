@@ -82,6 +82,7 @@ def echeance_gefs(jour, e, groupe):
 
 
 NOMS = {"cep": "CEPMMT (50 scénarios)", "gefs": "NOAA (31 scénarios)"}
+COURTS = {"cep": "CEPMMT", "gefs": "NOAA"}
 MODELES = {"cep": echeance_cep, "gefs": echeance_gefs}
 
 
@@ -132,15 +133,22 @@ def probabilite_est(t):
     return float((t.groupby("membre")["vent"].min() < 0).mean())
 
 
+def medianes(t, nom="vent"):
+    """{modèle: médiane par date}."""
+    return {m: g.groupby("date")[nom].median() for m, g in t.groupby("modele")}
+
+
 def titre(vent_actuel, t):
-    """Évolution prévue du vent entre aujourd'hui et la fin de l'échéance, d'après la médiane."""
-    fin = quantiles(t, "vent")[0.5].iloc[-1]
-    est = np.mean([probabilite_est(g) for _, g in t.groupby("modele")])
-    if est >= 0.5:
+    """Évolution prévue du vent d'ici la fin de l'échéance ; « net » seulement si tous les modèles sont d'accord."""
+    ecarts = [float(m.iloc[-1]) - vent_actuel for m in medianes(t).values()]
+    est = [probabilite_est(g) for _, g in t.groupby("modele")]
+    if min(est) >= 0.5:
         return "Rupture du vortex probable d’ici deux semaines"
-    if fin - vent_actuel <= -10:
+    if max(ecarts) <= -10:
         return "Vortex : net affaiblissement prévu"
-    if fin - vent_actuel >= 10:
+    if min(ecarts) <= -10:
+        return "Vortex : affaiblissement possible, modèles divisés"
+    if min(ecarts) >= 10:
         return "Vortex : renforcement prévu"
     return "Vortex : pas de grand changement prévu"
 

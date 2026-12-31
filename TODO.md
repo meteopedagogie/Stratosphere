@@ -34,3 +34,10 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Écartés : ICON (30 hPa), AIGEFS de la NOAA (sommet à 50 hPa), ensemble du Met Office (une semaine d'échéance)
 - [ ] 2c. NAM par niveau, température à 10 hPa prévue
 - [ ] 3. Impact en Europe : statistiques propres au vortex ; la combinaison avec la MJO ira dans le dépôt global
+
+## Semaines 1 à 5 (31 décembre 2026)
+- [x] Excès de confiance : le mélange des modèles le corrige déjà (fourchette 8/10 juste 77 à 80 % du temps, 264 prévisions, 16 hivers) ; écarter encore les scénarios donnerait 94 % : on n'y touche pas (`etude/dispersion.py`)
+- [x] Biais de la NOAA retiré : 1,0 m/s à 6-10 jours, 2,2 m/s à 11-14 jours (version 2020-2026)
+- [x] GEFS à 2-5 semaines, 335 prévisions, 20 hivers (`etude/noter_longue.py`, `data/longue/bilan.csv`) : gain sur la saison seule 69, 45, 29, 19 % pour les semaines 2, 3, 4, 5 ; biais +2 à +4 m/s ; ruptures : gain 62, 27, 16, 10 % (semaine 5 : non significatif)
+- [ ] Rejeux et temps réel des autres modèles S2S (`src/multimodele.py`, groupe `s2s`, une demande à la fois ; la clé sert aussi au dépôt MJO) : France, Corée, Royaume-Uni, Japon, Chine, Russie, IFS, NCEP
+- [ ] Puis poids par modèle et par semaine, et affichage des semaines 3 et 4 sur la page

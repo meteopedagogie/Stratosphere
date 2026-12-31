@@ -53,6 +53,10 @@ jobs:
       - name: Noter les prévisions
         continue-on-error: true
         run: python src/noter.py
+      - name: Prévisions à 3-5 semaines
+        run: python src/longue.py
+        continue-on-error: true
+        timeout-minutes: 15
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données

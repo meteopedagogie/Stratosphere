@@ -12,6 +12,7 @@ import gem
 import gfs
 import indices
 import normale
+import noter
 import observer
 import prevoir
 
@@ -100,6 +101,11 @@ class TestIndices(unittest.TestCase):
         self.assertAlmostEqual(q[0.1], -5)
         self.assertAlmostEqual(q[0.9], 20)
         self.assertEqual(prevoir.probabilite_est(table(10, -5.0)), 1)
+
+    def test_crps(self):
+        self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)
+        x = np.random.default_rng(1).normal(size=4000)
+        self.assertAlmostEqual(noter.crps(x, 0.0), 0.2337, delta=0.02)  # valeur théorique pour une loi normale
 
 
 if __name__ == "__main__":

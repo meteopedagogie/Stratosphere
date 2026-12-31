@@ -16,9 +16,9 @@ Suivi quotidien du vortex polaire et de l'énergie qui le perturbe, par Météo 
 
 ## Fonctionnement
 
-Chaque jour, GitHub Actions lit les quatre analyses de la veille du CEPMMT (IFS) et de la NOAA (GFS), calcule les indices de chaque source (`data/sources/`), enregistre leur moyenne à parts égales dans `data/indices.csv` et publie https://meteopedagogie.github.io/Stratosphere/.
+Chaque jour, GitHub Actions lit les analyses de la veille du CEPMMT (IFS), de la NOAA (GFS) et du Canada (GEM), calcule les indices de chaque source (`data/sources/`), enregistre leur moyenne à parts égales dans `data/indices.csv` et publie https://meteopedagogie.github.io/Stratosphere/.
 
-- `src/cep.py` et `src/gfs.py` : lecture des modèles
+- `src/cep.py`, `src/gfs.py` et `src/gem.py` : lecture des modèles
 - `src/indices.py` : vent, température, flux de chaleur, géométrie du vortex
 - `src/observer.py` : mise à jour quotidienne
 - `src/blocages.py` : blocages nordiques à 500 hPa (Scandinavie, Oural, Alaska)
@@ -33,4 +33,4 @@ Lancer à la main (Python 3) :
     python src/observer.py && python src/blocages.py && python src/generer_page.py
     python -m unittest discover tests
 
-Données : CEPMMT (données ouvertes, CC-BY-4.0) ; NOAA (GFS). Police : Inter (licence OFL). Traits de côte : Natural Earth.
+Données : CEPMMT (données ouvertes, CC-BY-4.0) ; NOAA (GFS) ; Service météorologique du Canada (GEM, licence d'utilisation finale d'ECCC). Police : Inter (licence OFL). Traits de côte : Natural Earth.

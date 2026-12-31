@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T19:00Z",
+ "genere_le": "2026-12-31T19:04Z",
  "observation": {
   "date": "2026-12-30",
   "titre": "Vortex polaire en net ralentissement",
@@ -25,41 +25,50 @@
   "2026-11-11"
  ],
  "prevision": {
-  "CEPMMT": {
-   "calcul": "2026-12-31",
-   "scenarios": 50,
-   "fin": "2027-01-14",
-   "vent_median_fin": 12.1,
-   "flux_median_maximal": 40.0,
-   "date_flux_maximal": "2027-01-10",
-   "probabilite_vent_est": 2
+  "fin": "2027-01-14",
+  "vent_synthese_fin": {
+   "p10": 4.9,
+   "mediane": 14.8,
+   "p90": 30.9
   },
-  "AIFS (IA)": {
-   "calcul": "2026-12-31",
-   "scenarios": 50,
-   "fin": "2027-01-14",
-   "vent_median_fin": 23.9,
-   "flux_median_maximal": 42.7,
-   "date_flux_maximal": "2027-01-09",
-   "probabilite_vent_est": 0
-  },
-  "NOAA": {
-   "calcul": "2026-12-31",
-   "scenarios": 31,
-   "fin": "2027-01-14",
-   "vent_median_fin": 29.6,
-   "flux_median_maximal": 37.9,
-   "date_flux_maximal": "2027-01-10",
-   "probabilite_vent_est": 0
-  },
-  "Canada": {
-   "calcul": "2026-12-31",
-   "scenarios": 21,
-   "fin": "2027-01-14",
-   "vent_median_fin": 12.6,
-   "flux_median_maximal": 41.5,
-   "date_flux_maximal": "2027-01-11",
-   "probabilite_vent_est": 10
+  "probabilite_vent_est": 4,
+  "modeles": {
+   "CEPMMT": {
+    "calcul": "2026-12-31",
+    "scenarios": 50,
+    "vent_median_fin": 12.1,
+    "probabilite_vent_est": 2,
+    "poids": 32,
+    "erreur_vent_11_14_jours": 2.3,
+    "calculs_notes": 27
+   },
+   "AIFS (IA)": {
+    "calcul": "2026-12-31",
+    "scenarios": 50,
+    "vent_median_fin": 23.9,
+    "probabilite_vent_est": 0,
+    "poids": 20,
+    "erreur_vent_11_14_jours": 3.3,
+    "calculs_notes": 27
+   },
+   "NOAA": {
+    "calcul": "2026-12-31",
+    "scenarios": 31,
+    "vent_median_fin": 29.6,
+    "probabilite_vent_est": 0,
+    "poids": 15,
+    "erreur_vent_11_14_jours": 3.9,
+    "calculs_notes": 27
+   },
+   "Canada": {
+    "calcul": "2026-12-31",
+    "scenarios": 21,
+    "vent_median_fin": 12.6,
+    "probabilite_vent_est": 10,
+    "poids": 33,
+    "erreur_vent_11_14_jours": 2.2,
+    "calculs_notes": 6
+   }
   }
  },
  "accord_sources": {

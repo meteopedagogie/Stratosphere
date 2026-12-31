@@ -1,6 +1,7 @@
 """Prévisions d'ensemble de la chaîne : blocages à 500 hPa, flux de chaleur à 100 hPa, vent à 10 hPa et 60°N.
 
-Un relevé par jour à 12 UTC, jusqu'à 14 jours, pour chaque scénario du CEPMMT (50) et de la NOAA (GEFS, 31).
+Un relevé par jour à 12 UTC, jusqu'à 14 jours, pour chaque scénario du CEPMMT (IFS, 50 ; AIFS,
+fondé sur l'intelligence artificielle, 50), de la NOAA (GEFS, 31) et du Canada (GEPS, 21).
 Écrit data/previsions/<modèle>/<date du calcul>.csv ; ces fichiers sont gardés pour noter les prévisions.
 """
 import json
@@ -20,22 +21,34 @@ from observer import DONNEES
 DOSSIER = DONNEES / "previsions"
 ECHEANCES = range(12, 349, 24)
 CHAMPS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("gh", "500"): "z500"}
+CHAMPS_AIFS = {("u", "10"): "u10", ("v", "100"): "v100", ("t", "100"): "t100", ("z", "500"): "z500"}  # z : géopotentiel
+CHAMPS_GEPS = {"UGRD_ISBL_0010": "u10", "VGRD_ISBL_0100": "v100", "TMP_ISBL_0100": "t100", "HGT_ISBL_0500": "z500"}
+GEPS = "https://dd.weather.gc.ca/{j:%Y%m%d}/WXO-DD/ensemble/geps/grib2/raw/00/{e:03d}/CMC_geps-raw_{c}_latlon0p5x0p5_{j:%Y%m%d}00_P{e:03d}_allmbrs.grib2"
 CHAMPS_GEFS = {":UGRD:10 mb:": "u10", ":VGRD:100 mb:": "v100", ":TMP:100 mb:": "t100", ":HGT:500 mb:": "z500"}
 GEFS = "https://noaa-gefs-pds.s3.amazonaws.com/gefs.{j:%Y%m%d}/00/atmos/pgrb2ap5/{m}.t00z.pgrb2a.0p50.f{e:03d}"
-MEMBRES_MIN = {"cep": 40, "gefs": 25}  # en dessous, la prévision du jour n'est pas gardée
+MEMBRES_MIN = {"cep": 40, "aifs": 40, "gefs": 25, "geps": 17}  # en dessous, la prévision du jour n'est pas gardée
 
 
 def decoder(grib):
     """Champ 91 x 360 (90°N à l'équateur, 0° à 359°E), depuis une grille de 0,25° ou 0,5°."""
     import eccodes
     g = eccodes.codes_new_from_message(grib)
+    try:
+        return regrouper(g)
+    finally:
+        eccodes.codes_release(g)
+
+
+def regrouper(g):
+    import eccodes
     ni, nj = eccodes.codes_get(g, "Ni"), eccodes.codes_get(g, "Nj")
     lat, lon = (eccodes.codes_get(g, f"{c}OfFirstGridPointInDegrees") for c in ("latitude", "longitude"))
     v = eccodes.codes_get_values(g).reshape(nj, ni)
-    eccodes.codes_release(g)
     pas = ni // 360
-    if lat != 90 or ni % 360:
+    if abs(lat) != 90 or ni % 360 or nj != 180 * pas + 1:
         raise ValueError(f"grille inattendue : {ni} x {nj}, départ {lat}")
+    if lat < 0:
+        v = v[::-1]
     return np.roll(v, int(round((lon % 360) * pas)), axis=1)[:90 * pas + 1:pas, ::pas]
 
 
@@ -46,13 +59,13 @@ def resumer(c):
     return {"vent": indices.moyenne_zonale(c["u10"], cep.LATITUDES), "flux": flux, "flux_onde1": ondes[0], "flux_onde2": ondes[1], **bloc}
 
 
-def echeance_cep(jour, e, groupe):
+def echeance_cep(jour, e, groupe, dossier="ifs", suffixe="ef", champs=CHAMPS):
     """{membre: indices}, sur le premier serveur qui répond."""
     for i, serveur in enumerate(cep.SERVEURS):
         try:
-            base = f"{serveur}{jour:%Y%m%d}/00z/ifs/0p25/enfo/{jour:%Y%m%d}000000-{e}h-enfo-ef"
+            base = f"{serveur}{jour:%Y%m%d}/00z/{dossier}/0p25/enfo/{jour:%Y%m%d}000000-{e}h-enfo-{suffixe}"
             index = [json.loads(l) for l in cep.lire(base + ".index", essais=3).decode().splitlines()]
-            voulus = [(m["number"], CHAMPS[c], m) for m in index if (c := (m["param"], m.get("levelist"))) in CHAMPS and m["type"] == "pf"]
+            voulus = [(m["number"], champs[c], m) for m in index if (c := (m["param"], m.get("levelist"))) in champs and m["type"] == "pf"]
 
             def un(x):
                 n, nom, m = x
@@ -60,10 +73,13 @@ def echeance_cep(jour, e, groupe):
             membres = defaultdict(dict)
             for n, nom, champ in groupe.map(un, voulus):
                 membres[f"{int(n):02d}"][nom] = champ
-            return {n: resumer(c) for n, c in membres.items() if len(c) == len(CHAMPS)}
-        except (OSError, ValueError) as erreur:
+            if ("z", "500") in champs:
+                for c in membres.values():
+                    c["z500"] = c["z500"] / 9.80665
+            return {n: resumer(c) for n, c in membres.items() if len(c) == len(champs)}
+        except (OSError, ValueError, KeyError) as erreur:
             if i == len(cep.SERVEURS) - 1:
-                print(f"cep, échéance {e} h : {type(erreur).__name__} {erreur}", file=sys.stderr)
+                print(f"{dossier}, échéance {e} h : {type(erreur).__name__} {erreur}", file=sys.stderr)
     return {}
 
 
@@ -81,9 +97,37 @@ def echeance_gefs(jour, e, groupe):
     return {m[-2:]: r for m, r in groupe.map(un, ["gec00", *(f"gep{n:02d}" for n in range(1, 31))]) if r}
 
 
-NOMS = {"cep": "CEPMMT (50 scénarios)", "gefs": "NOAA (31 scénarios)"}
-COURTS = {"cep": "CEPMMT", "gefs": "NOAA"}
-MODELES = {"cep": echeance_cep, "gefs": echeance_gefs}
+def echeance_aifs(jour, e, groupe):
+    return echeance_cep(jour, e, groupe, "aifs-ens", "pf", CHAMPS_AIFS)
+
+
+def echeance_geps(jour, e, groupe):
+    """Un fichier par champ, tous les scénarios à la suite."""
+    import eccodes
+
+    def un(x):
+        c, nom = x
+        grib, r, debut = cep.lire(GEPS.format(j=jour, e=e, c=c), essais=4), [], 0
+        while (debut := grib.find(b"GRIB", debut)) >= 0:
+            longueur = int.from_bytes(grib[debut + 8:debut + 16], "big")
+            g = eccodes.codes_new_from_message(grib[debut:debut + longueur])
+            r.append((f"{eccodes.codes_get(g, 'perturbationNumber'):02d}", nom, regrouper(g)))
+            eccodes.codes_release(g)
+            debut += longueur
+        return r
+    membres = defaultdict(dict)
+    try:
+        for liste in groupe.map(un, CHAMPS_GEPS.items()):
+            for n, nom, champ in liste:
+                membres[n][nom] = champ
+    except (OSError, ValueError) as erreur:
+        print(f"geps, échéance {e} h : {type(erreur).__name__} {erreur}", file=sys.stderr)
+        return {}
+    return {n: resumer(c) for n, c in membres.items() if len(c) == len(CHAMPS_GEPS)}
+
+
+COURTS = {"cep": "CEPMMT", "aifs": "AIFS (IA)", "gefs": "NOAA", "geps": "Canada"}
+MODELES = {"cep": echeance_cep, "aifs": echeance_aifs, "gefs": echeance_gefs, "geps": echeance_geps}
 
 
 def calculer(modele, jour):
@@ -144,10 +188,11 @@ def titre(vent_actuel, t):
     est = [probabilite_est(g) for _, g in t.groupby("modele")]
     if min(est) >= 0.5:
         return "Rupture du vortex probable d’ici deux semaines"
-    if max(ecarts) <= -10:
+    baisse = sum(x <= -10 for x in ecarts)
+    if baisse == len(ecarts):
         return "Vortex : net affaiblissement prévu"
-    if min(ecarts) <= -10:
-        return "Vortex : affaiblissement possible, modèles divisés"
+    if baisse:
+        return f"Vortex : affaiblissement net pour {baisse} modèle{'s' if baisse > 1 else ''} sur {len(ecarts)}"
     if min(ecarts) >= 10:
         return "Vortex : renforcement prévu"
     return "Vortex : pas de grand changement prévu"

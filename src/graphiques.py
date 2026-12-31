@@ -21,7 +21,8 @@ RACINE = Path(__file__).resolve().parent.parent
 DOCS = RACINE / "docs"
 ENCRE, DISCRET, TRAIT = "#14202b", "#5b6873", "#c9d2d9"
 VENT, CHAUD, VENT_BLOC = "#0b6b8a", "#c2410c", "#6b4e9b"
-TIRETS = {"cep": (0, (4, 1.6)), "gefs": (0, (1, 1.2))}
+TIRETS = {"cep": (0, (4, 1.6))}
+TEINTES = {"cep": "#0b6b8a", "aifs": "#7a3e9d", "gefs": "#c2410c", "geps": "#3d7a34"}
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (RACINE / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -258,19 +259,26 @@ def prevision(serie, bloc, modeles, t):
         ax.axvspan(obs.index[-1], q.index[-1], color="#f3f6f8", lw=0, zorder=0)
         ax.fill_between(q.index, q[0.1], q[0.9], color=couleur, alpha=0.22, lw=0, zorder=2)
         ax.plot(obs.index, obs, color=couleur, lw=2.6, zorder=4)
-        fins = []
-        for m, mediane in prevoir.medianes(t, nom).items():
-            mediane = pd.concat([obs.iloc[-1:], mediane[(mediane.index > obs.index[-1]) & (mediane.index <= q.index[-1])]])
-            ax.plot(mediane.index, mediane, color=couleur, lw=2.2, ls=TIRETS[m], zorder=4)
-            fins.append([float(mediane.iloc[-1]), m])
-        fins.sort()
-        ecart_min = 0.13 * (max(limites[1], q[0.9].max() + 3, obs.max() + 3) - min(limites[0], q[0.1].min() - 3))
-        hauteurs = [f for f, _ in fins]
-        if len(fins) == 2 and hauteurs[1] - hauteurs[0] < ecart_min:
-            milieu = sum(hauteurs) / 2
-            hauteurs = [milieu - ecart_min / 2, milieu + ecart_min / 2]
-        for (f, m), h in zip(fins, hauteurs):
-            ax.text(q.index[-1] + pd.Timedelta(hours=8), h, f"{prevoir.COURTS[m]} {etat.nombre(f)}", va="center", fontsize=12, weight="bold", color=couleur, clip_on=False)
+        if nom != "vent":  # un seul trait : le détail par modèle est réservé au vent
+            ax.plot(q.index, q[0.5], color=couleur, lw=2.4, ls=TIRETS["cep"], zorder=4)
+            etiquettes = [(q[0.5].iloc[-1], etat.nombre(q[0.5].iloc[-1]), couleur)]
+        else:
+            etiquettes = []
+            for m, mediane in prevoir.medianes(t, nom).items():
+                mediane = pd.concat([obs.iloc[-1:], mediane[(mediane.index > obs.index[-1]) & (mediane.index <= q.index[-1])]])
+                ax.plot(mediane.index, mediane, color=TEINTES[m], lw=2.3, zorder=4)
+                etiquettes.append((float(mediane.iloc[-1]), f"{prevoir.COURTS[m]} {etat.nombre(mediane.iloc[-1])}", TEINTES[m]))
+        ecart = 0.13 * (max(limites[1], q[0.9].max() + 3, obs.max() + 3) - min(limites[0], q[0.1].min() - 3))
+        etiquettes.sort()
+        hauteurs = [e[0] for e in etiquettes]
+        for _ in range(60):  # écarter les étiquettes trop proches
+            for k in range(len(hauteurs) - 1):
+                manque = ecart - (hauteurs[k + 1] - hauteurs[k])
+                if manque > 0:
+                    hauteurs[k] -= manque / 2
+                    hauteurs[k + 1] += manque / 2
+        for (_, texte, teinte), h in zip(etiquettes, hauteurs):
+            ax.text(q.index[-1] + pd.Timedelta(hours=10), h, texte, va="center", fontsize=12, weight="bold", color=teinte, clip_on=False)
         ax.set_ylim(min(limites[0], q[0.1].min() - 3), max(limites[1], q[0.9].max() + 3, obs.max() + 3))
         if nom == "vent":
             ax.axhline(0, color=ENCRE, lw=1.1, zorder=3)
@@ -281,9 +289,9 @@ def prevision(serie, bloc, modeles, t):
         ax.set_xticks(reperes, [etat.date_courte(j) if i == 2 else "" for j in reperes])
         if i == 0:
             ax.text(obs.index[-1] + pd.Timedelta(hours=10), ax.get_ylim()[1] * 0.93, "Prévu", fontsize=11, weight="bold", color=DISCRET, va="center")
-    noms = " et ".join(prevoir.NOMS[m] for m in modeles)
+    noms = ", ".join(f"{prevoir.COURTS[m]} {r[1]['membre'].nunique()}" for m, r in modeles.items())
     calcul = max(d for d, _ in modeles.values())
-    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Traits : médiane de chaque modèle. Bande : 8 scénarios sur 10", f"Source{'s' if len(modeles) > 1 else ''} : {noms}")
+    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Traits : médianes. Bande : 8 scénarios sur 10", f"Scénarios : {noms}")
     return fig
 
 

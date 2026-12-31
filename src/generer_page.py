@@ -83,7 +83,7 @@ def section_prevision(p, jour, titre):
 {lignes}
 </tbody>
 </table></div>
-<p class="discret">Dernière colonne : part des scénarios où le vent passe à l’est au moins un jour d’ici le {date_fr(fin, False)}. Prévisions brutes : leur fiabilité sera notée ici quand assez de cas auront été vérifiés.</p>
+<p class="discret">Dernière colonne : part des scénarios où le vent passe à l’est au moins un jour d’ici le {date_fr(fin, False)}. AIFS (IA) : modèle du CEPMMT fondé sur l’intelligence artificielle. Prévisions brutes : leur fiabilité sera notée ici quand assez de cas auront été vérifiés.</p>
 </section>"""
 
 
@@ -172,7 +172,7 @@ les ondes plus petites ajoutent ou retirent le reste.</p>
 {section_accord(s["accord_sources"])}
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0),
-de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Flux de chaleur moyen entre 45 et 75°N. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
+de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Flux de chaleur moyen entre 45 et 75°N. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
 Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>

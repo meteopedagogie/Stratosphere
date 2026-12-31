@@ -2,9 +2,14 @@ name: Études de fiabilité
 on:
   workflow_dispatch:
     inputs:
+      groupe: {description: "Les études d'un même groupe passent l'une après l'autre", default: 'etudes'}
       commandes: {description: "Liste JSON de commandes Python", default: '["src/longue.py", "src/longue.py rejeux"]'}
 permissions:
   contents: write
+concurrency:
+  group: ${{ inputs.groupe }}
+  cancel-in-progress: false
+
 jobs:
   etude:
     runs-on: ubuntu-latest

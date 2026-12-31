@@ -8,6 +8,7 @@ import itertools
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -41,9 +42,15 @@ def echeances(p):
 
 def demander(jeu, choix, fichier):
     import cdsapi
-    cdsapi.Client(url=API, key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=5, sleep_max=30).retrieve(
-        jeu, {**BASE, **choix, "data_format": "grib", "area": [61.5, -180, 58.5, 180]}, fichier)
-    return lire(fichier)
+    for essai in range(8):
+        try:
+            cdsapi.Client(url=API, key=os.environ["CDSAPI_KEY"].strip(), quiet=True, progress=False, retry_max=5, sleep_max=30).retrieve(
+                jeu, {**BASE, **choix, "data_format": "grib", "area": [61.5, -180, 58.5, 180]}, fichier)
+            return lire(fichier)
+        except Exception as e:  # file pleine : on laisse passer la demande précédente
+            if "queued requests" not in str(e) or essai == 7:
+                raise
+            time.sleep(180)
 
 
 def lire(fichier):

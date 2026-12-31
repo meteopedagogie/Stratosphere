@@ -14,6 +14,7 @@ import indices
 import normale
 import noter
 import observer
+import ponderer
 import prevoir
 
 LAT, LON = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
@@ -93,14 +94,19 @@ class TestIndices(unittest.TestCase):
             r = gem.regrouper(champ(lat[:, None], lon[None, :]), lat, lon)
             self.assertLess(np.abs(r - champ(LAT[:, None], LON[None, :])).max(), 0.001)
 
-    def test_ensembles_a_poids_egal(self):
-        def table(n, vent):
-            return pd.DataFrame({"date": pd.Timestamp("2027-01-14"), "membre": [str(i) for i in range(n)], "vent": vent})
-        t = pd.concat([table(50, 20.0).assign(modele="cep", poids=1 / 50), table(10, -5.0).assign(modele="gefs", poids=1 / 10)])
-        q = prevoir.quantiles(t, "vent").iloc[0]
-        self.assertAlmostEqual(q[0.1], -5)
-        self.assertAlmostEqual(q[0.9], 20)
-        self.assertEqual(prevoir.probabilite_est(table(10, -5.0)), 1)
+    def test_poids(self):
+        jours = pd.date_range("2026-10-01", periods=30, freq="3D")
+        def notes(m, crps, n):
+            return pd.DataFrame({"modele": m, "calcul": jours[:n], "echeance": 12, "indice": "vent", "ecart": 0.0, "crps": crps})
+        r = ponderer.regler(pd.concat([notes("cep", 1.0, 30), notes("gefs", 2.0, 30), notes("geps", 2.0, 3)]), ["cep", "gefs", "geps"])[("vent", (11, 14))]
+        self.assertAlmostEqual(sum(r.values()), 1)
+        self.assertLess(r["gefs"], r["geps"])  # même score, mais jugé sur plus de cas
+        self.assertLessEqual(max(r.values()), 0.45 + 1e-9)
+        t = pd.concat([pd.DataFrame({"date": pd.Timestamp("2027-01-14"), "membre": [str(i) for i in range(n)], "vent": v, "modele": m})
+                       for m, n, v in (("cep", 50, 20.0), ("gefs", 10, -5.0))])
+        x = ponderer.appliquer(t, {}, "vent", dict.fromkeys(("cep", "gefs"), pd.Timestamp("2027-01-02")))
+        self.assertAlmostEqual(x[x["modele"] == "gefs"]["poids"].sum(), 0.5)
+        self.assertAlmostEqual(ponderer.quantiles(x)[0.1].iloc[0], -5)
 
     def test_crps(self):
         self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)

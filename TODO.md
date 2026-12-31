@@ -26,6 +26,6 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 1d. Blocages nordiques à 500 hPa : Scandinavie (0-40°E), Oural (40-90°E), Alaska et nord-est du Pacifique (180-120°O), entre 50 et 75°N. Restent à faire : anomalies par rapport à la normale (à ajouter à `src/normale.py`)
 - [x] 2a. Prévision à 14 jours du blocage de l'Oural, du flux et du vent (IFS 50 scénarios, AIFS 50, GEFS 31, GEPS 21), chaque modèle au même poids. IFS et AIFS partent des mêmes observations : ils ne sont pas indépendants, archivée chaque jour
 - [x] 2b. Vérification : 30 calculs rejoués (1er octobre au 27 décembre 2026, un tous les 3 jours). Vent à 11-14 jours, CRPS : IFS 1,74 ; AIFS 2,35 ; GEFS 2,88 (biais +2,4 m/s). GEPS 1,56 contre 1,63 pour l'IFS, sur 6 calculs de décembre seulement
-- [ ] 2b bis. Pondérer les modèles par indice et échéance d'après `data/notes.csv`, et afficher les notes sur la page
+- [x] 2b bis. Pondération par indice et échéance (`src/ponderer.py`), notes affichées. Validation croisée (±14 jours exclus) : CRPS du vent à 11-14 jours 1,92 contre 2,02 à poids égaux ; l'IFS seul fait 1,74. Correction de biais testée et écartée (Oural dégradé). À revoir quand plus de cas GEPS seront notés
 - [ ] 2c. NAM par niveau, température à 10 hPa prévue
 - [ ] 3. Impact en Europe : statistiques propres au vortex ; la combinaison avec la MJO ira dans le dépôt global

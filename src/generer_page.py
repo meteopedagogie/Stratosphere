@@ -9,7 +9,9 @@ import blocages
 import etat
 import graphiques
 import indices
+import noter
 import observer
+import ponderer
 import prevoir
 from etat import date_fr, nombre
 from observer import DONNEES, lire_carte, lire_serie, lire_sources
@@ -56,34 +58,44 @@ un blocage peut rester sans effet, et l’énergie peut aussi venir d’un creux
 </section>"""
 
 
-def resumer_previsions(modeles):
-    """{modèle: chiffres clés du vent prévu et du flux}."""
+def resumer_previsions(modeles, t, reglages):
+    """Chiffres clés du vent prévu : synthèse pondérée, puis chaque modèle avec son erreur passée et son poids."""
+    e, longue = noter.erreurs(), noter.TRANCHES[-1]
+    e = e[(e["indice"] == "vent") & e["echeance"].between(*longue)]
+    calculs = {m: c for m, (c, _) in modeles.items()}
+    q = ponderer.quantiles(ponderer.appliquer(t, reglages, "vent", calculs))
+    poids = reglages.get(("vent", longue), {m: 1 / len(modeles) for m in modeles})
     r = {}
-    for m, (calcul, t) in modeles.items():
-        jours = t.groupby("date")
-        vent, flux = jours["vent"].median(), jours["flux"].median()
-        r[prevoir.COURTS[m]] = {"calcul": f"{calcul:%Y-%m-%d}", "scenarios": int(t["membre"].nunique()), "fin": f"{vent.index[-1]:%Y-%m-%d}",
-                        "vent_median_fin": round(float(vent.iloc[-1]), 1), "flux_median_maximal": round(float(flux.max()), 1),
-                        "date_flux_maximal": f"{flux.idxmax():%Y-%m-%d}", "probabilite_vent_est": round(100 * prevoir.probabilite_est(t))}
-    return r
+    for m, (calcul, x) in modeles.items():
+        notes = e[e["modele"] == m]
+        r[prevoir.COURTS[m]] = {"calcul": f"{calcul:%Y-%m-%d}", "scenarios": int(x["membre"].nunique()),
+                                "vent_median_fin": round(float(x[x["date"] == q.index[-1]]["vent"].median()), 1),
+                                "probabilite_vent_est": round(100 * prevoir.probabilite_est(x)), "poids": round(100 * poids[m]),
+                                "erreur_vent_11_14_jours": round(float(notes["ecart"].abs().mean()), 1) if len(notes) else None,
+                                "calculs_notes": int(notes["calcul"].nunique())}
+    return {"fin": f"{q.index[-1]:%Y-%m-%d}", "vent_synthese_fin": {"p10": round(float(q[0.1].iloc[-1]), 1), "mediane": round(float(q[0.5].iloc[-1]), 1), "p90": round(float(q[0.9].iloc[-1]), 1)},
+            "probabilite_vent_est": round(sum(100 * poids[m] * prevoir.probabilite_est(x) for m, (_, x) in modeles.items())), "modeles": r}
 
 
 def section_prevision(p, jour, titre):
     if not p:
         return ""
-    lignes = "\n".join(f"<tr><td>{n}</td><td>{nombre(x['vent_median_fin'])} m/s</td><td>{nombre(x['flux_median_maximal'])}, le {date_fr(pd.Timestamp(x['date_flux_maximal']), False)}</td><td>{x['probabilite_vent_est']} %</td></tr>"
-                       for n, x in p.items())
-    fin = max(pd.Timestamp(x["fin"]) for x in p.values())
+    lignes = "\n".join(f"<tr><td>{n}</td><td>{nombre(x['vent_median_fin'])} m/s</td><td>{x['probabilite_vent_est']} %</td>"
+                       f"<td>{nombre(x['erreur_vent_11_14_jours'], 1) + ' m/s' if x['calculs_notes'] else 'pas encore'} ({x['calculs_notes']})</td><td>{x['poids']} %</td></tr>"
+                       for n, x in p["modeles"].items())
+    fin, v = date_fr(pd.Timestamp(p["fin"]), False), p["vent_synthese_fin"]
     return f"""<section>
 <h2>Les deux prochaines semaines</h2>
-<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d}" width="1600" height="1720" alt="Blocage de l’Oural, flux de chaleur et vent du vortex, observés puis prévus. {titre}."></a>
+<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d%H}" width="1600" height="1720" alt="Blocage de l’Oural, flux de chaleur et vent du vortex, observés puis prévus. {titre}."></a>
+<p>Synthèse pour le {fin} : un vent de {nombre(v["mediane"])} m/s, entre {nombre(v["p10"])} et {nombre(v["p90"])} dans 8 scénarios sur 10. Probabilité d’un passage en vent d’est d’ici là : {p["probabilite_vent_est"]} %.</p>
 <div class="tableau"><table>
-<thead><tr><th>Modèle</th><th>Vent médian le {date_fr(fin, False)}</th><th>Pic de flux médian (K·m/s)</th><th>Scénarios avec vent d’est</th></tr></thead>
+<thead><tr><th>Modèle</th><th>Vent médian le {fin}</th><th>Scénarios avec vent d’est</th><th>Erreur passée (cas notés)</th><th>Poids</th></tr></thead>
 <tbody>
 {lignes}
 </tbody>
 </table></div>
-<p class="discret">Dernière colonne : part des scénarios où le vent passe à l’est au moins un jour d’ici le {date_fr(fin, False)}. AIFS (IA) : modèle du CEPMMT fondé sur l’intelligence artificielle. Prévisions brutes : leur fiabilité sera notée ici quand assez de cas auront été vérifiés.</p>
+<p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les modèles les plus précis pèsent plus dans la synthèse,
+mais prudemment, car un seul hiver a été noté ; les poids changent selon l’indice et l’échéance. AIFS (IA) : modèle du CEPMMT fondé sur l’intelligence artificielle.</p>
 </section>"""
 
 
@@ -209,8 +221,9 @@ def main():
     titre_prevision = ""
     if modeles and len(bloc):
         titre_prevision = prevoir.titre(serie["vent"].iloc[-1], t)
-        graphiques.creer_prevision(serie, bloc[:jour], modeles, t)
-        s["prevision"] = resumer_previsions(modeles)
+        reglages = ponderer.reglages_du_jour(modeles)
+        graphiques.creer_prevision(serie, bloc[:jour], modeles, t, reglages)
+        s["prevision"] = resumer_previsions(modeles, t, reglages)
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)

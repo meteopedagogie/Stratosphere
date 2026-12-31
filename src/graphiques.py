@@ -13,6 +13,7 @@ import blocages
 import cep
 import etat
 import indices
+import ponderer
 import prevoir
 from observer import NOMS
 from signature import signer
@@ -22,7 +23,7 @@ DOCS = RACINE / "docs"
 ENCRE, DISCRET, TRAIT = "#14202b", "#5b6873", "#c9d2d9"
 VENT, CHAUD, VENT_BLOC = "#0b6b8a", "#c2410c", "#6b4e9b"
 TIRETS = {"cep": (0, (4, 1.6))}
-TEINTES = {"cep": "#0b6b8a", "aifs": "#7a3e9d", "gefs": "#c2410c", "geps": "#3d7a34"}
+TEINTES = {"cep": "#2563c9", "aifs": "#9a4bb8", "gefs": "#c2410c", "geps": "#3d7a34"}
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (RACINE / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -243,32 +244,32 @@ def creer_blocages(serie, bloc, z, jour):
     enregistrer({"blocages": lambda: carte_blocages(serie, bloc, z, jour), "blocages_flux": lambda: blocages_et_flux(serie, bloc)})
 
 
-def prevision(serie, bloc, modeles, t):
+def prevision(serie, bloc, modeles, t, reglages):
     """Les trois maillons, observés puis prévus : blocage de l'Oural, énergie montante, vent du vortex."""
     debut = serie.index[-1] - pd.Timedelta(days=30)
     fig = plt.figure(figsize=(8, 8.6))
     panneaux = (("oural", bloc["oural"], VENT_BLOC, "Oural : part du secteur bloquée (%)", (0, 50)),
                 ("flux", serie["flux"], CHAUD, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", (0, 50)),
                 ("vent", serie["vent"], VENT, "Vent à 10 hPa et 60°N, en m/s (sous 0 : vent d’est)", (-10, 60)))
+    calculs = {m: c for m, (c, _) in modeles.items()}
+    cadres = ((0.715, 0.145), (0.5, 0.145), (0.125, 0.3))
     for i, (nom, obs, couleur, titre, limites) in enumerate(panneaux):
-        ax = fig.add_axes([0.075, 0.665 - 0.27 * i, 0.765, 0.195])
-        obs, q = obs[debut:].asfreq("D").interpolate(limit=3), prevoir.quantiles(t, nom)
+        ax = fig.add_axes([0.075, cadres[i][0], 0.765, cadres[i][1]])
+        obs, q = obs[debut:].asfreq("D").interpolate(limit=3), ponderer.quantiles(ponderer.appliquer(t, reglages, nom, calculs))
         q = q[q.index > obs.index[-1]]
         raccord = pd.DataFrame([[obs.iloc[-1]] * 3], index=[obs.index[-1]], columns=q.columns)
         q = pd.concat([raccord, q])
         ax.axvspan(obs.index[-1], q.index[-1], color="#f3f6f8", lw=0, zorder=0)
         ax.fill_between(q.index, q[0.1], q[0.9], color=couleur, alpha=0.22, lw=0, zorder=2)
         ax.plot(obs.index, obs, color=couleur, lw=2.6, zorder=4)
-        if nom != "vent":  # un seul trait : le détail par modèle est réservé au vent
-            ax.plot(q.index, q[0.5], color=couleur, lw=2.4, ls=TIRETS["cep"], zorder=4)
-            etiquettes = [(q[0.5].iloc[-1], etat.nombre(q[0.5].iloc[-1]), couleur)]
-        else:
-            etiquettes = []
+        ax.plot(q.index, q[0.5], color=couleur, lw=3, ls=TIRETS["cep"], zorder=5)
+        etiquettes = [(q[0.5].iloc[-1], ("Synthèse " if nom == "vent" else "") + etat.nombre(q[0.5].iloc[-1]), couleur)]
+        if nom == "vent":  # le détail par modèle est réservé au vent
             for m, mediane in prevoir.medianes(t, nom).items():
                 mediane = pd.concat([obs.iloc[-1:], mediane[(mediane.index > obs.index[-1]) & (mediane.index <= q.index[-1])]])
-                ax.plot(mediane.index, mediane, color=TEINTES[m], lw=2.3, zorder=4)
+                ax.plot(mediane.index, mediane, color=TEINTES[m], lw=1.5, zorder=4)
                 etiquettes.append((float(mediane.iloc[-1]), f"{prevoir.COURTS[m]} {etat.nombre(mediane.iloc[-1])}", TEINTES[m]))
-        ecart = 0.13 * (max(limites[1], q[0.9].max() + 3, obs.max() + 3) - min(limites[0], q[0.1].min() - 3))
+        ecart = 0.095 * (max(limites[1], q[0.9].max() + 3, obs.max() + 3) - min(limites[0], q[0.1].min() - 3))
         etiquettes.sort()
         hauteurs = [e[0] for e in etiquettes]
         for _ in range(60):  # écarter les étiquettes trop proches
@@ -291,12 +292,12 @@ def prevision(serie, bloc, modeles, t):
             ax.text(obs.index[-1] + pd.Timedelta(hours=10), ax.get_ylim()[1] * 0.93, "Prévu", fontsize=11, weight="bold", color=DISCRET, va="center")
     noms = ", ".join(f"{prevoir.COURTS[m]} {r[1]['membre'].nunique()}" for m, r in modeles.items())
     calcul = max(d for d, _ in modeles.values())
-    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Traits : médianes. Bande : 8 scénarios sur 10", f"Scénarios : {noms}")
+    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Tirets : synthèse pondérée. Bande : 8 scénarios sur 10", f"Scénarios : {noms}")
     return fig
 
 
-def creer_prevision(serie, bloc, modeles, t):
-    enregistrer({"prevision": lambda: prevision(serie, bloc, modeles, t)})
+def creer_prevision(serie, bloc, modeles, t, reglages):
+    enregistrer({"prevision": lambda: prevision(serie, bloc, modeles, t, reglages)})
 
 
 def enregistrer(figures):

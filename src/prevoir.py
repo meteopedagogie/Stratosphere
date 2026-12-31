@@ -155,21 +155,10 @@ def lire_derniere(modele, retard_max=2, reference=None):
 
 
 def reunir(reference=None):
-    """({modèle: (date du calcul, table)}, table commune avec un poids par ligne : chaque modèle pèse autant)."""
+    """({modèle: (date du calcul, table)}, table commune)."""
     modeles = {m: r for m in MODELES if (r := lire_derniere(m, reference=reference))}
-    tables = [t.assign(modele=m, poids=1 / t["membre"].nunique()) for m, (_, t) in modeles.items()]
+    tables = [t.assign(modele=m) for m, (_, t) in modeles.items()]
     return modeles, pd.concat(tables, ignore_index=True) if tables else None
-
-
-def quantiles(t, nom, niveaux=(0.1, 0.5, 0.9)):
-    """Quantiles pondérés par date ; seulement les dates communes à tous les modèles."""
-    communes = t.groupby("date")["modele"].nunique()
-    t, r = t[t["date"].isin(communes.index[communes == t["modele"].nunique()])], {}
-    for d, g in t.groupby("date"):
-        g = g.sort_values(nom)
-        rang = (g["poids"].cumsum() - g["poids"] / 2) / g["poids"].sum()
-        r[d] = np.interp(niveaux, rang, g[nom])
-    return pd.DataFrame(r, index=niveaux).T
 
 
 def probabilite_est(t):

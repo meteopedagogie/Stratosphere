@@ -3,6 +3,7 @@
 Seul le vent est lu. Écrit data/longue/<modèle>/<date du calcul>.csv (date, membre, vent).
 Usage : longue.py                      calcul du jour, sinon le dernier disponible
         longue.py rejeux               rejeux GEFSv12 du mercredi (11 scénarios), 2000-2019, novembre à février
+        longue.py reference            vent de chaque jour de novembre à mars, 2000-2019, pour juger ces rejeux
 """
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -76,6 +77,16 @@ def rejeu(x):
         return []
 
 
+def etat(jour):
+    """Vent observé d'après l'état de départ (3 h) du rejeu du jour."""
+    try:
+        url = REJEU.format(j=jour, m="c00", p="1-10", v="ugrd_pres_abv700mb")
+        return f"{jour:%Y-%m-%d}", moyennes(cep.lire(url, octets(url, {3})[3], 4))[0][1]
+    except (OSError, ValueError, KeyError, IndexError) as e:
+        print(f"{jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr, flush=True)
+        return None
+
+
 def garder(modele, jour):
     fichier = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
     if fichier.exists():
@@ -94,6 +105,14 @@ def garder(modele, jour):
 
 def main(mode=None):
     aujourdhui = pd.Timestamp(datetime.now(timezone.utc).date())
+    if mode == "reference":
+        jours = [j for j in pd.date_range("2000-11-01", "2019-12-31") if j.month in (11, 12, 1, 2, 3)]
+        with ThreadPoolExecutor(24) as groupe:
+            t = pd.DataFrame([x for x in groupe.map(etat, jours) if x], columns=["date", "vent"])
+        DOSSIER.mkdir(parents=True, exist_ok=True)
+        t.to_csv(DOSSIER / "reference.csv", index=False)
+        print("référence", len(t), "jours sur", len(jours))
+        return 0
     if mode == "rejeux":
         sortie = DOSSIER / "gefs_rejeux.csv"
         # les calculs longs ont lieu une fois par semaine : on demande tous les jours de semaine et on garde ceux qui existent

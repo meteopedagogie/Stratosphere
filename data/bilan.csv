@@ -29,18 +29,18 @@ hiver 2026-27,tous,6-10,ifs-det,44,6,1.54,1.47,1.68,-0.63,1.72
 hiver 2026-27,fortes baisses,6-10,ifs-det,6,2,1.48,1.15,1.72,0.09,1.52
 hiver 2026-27,tous,11-14,ifs-det,39,6,1.95,1.52,2.46,-0.82,3.38
 hiver 2026-27,fortes baisses,11-14,ifs-det,6,2,0.96,0.78,1.72,1.02,2.69
-hivers 2006-2025,tous,1-5,gefs-ens,183,16,1.84,1.66,2.03,0.52,1.0
-hivers 2006-2025,fortes baisses,1-5,gefs-ens,13,10,2.47,1.68,3.6,1.7,2.11
-hivers 2006-2025,tous,6-10,gefs-ens,183,16,1.61,1.46,1.78,2.02,3.2
-hivers 2006-2025,fortes baisses,6-10,gefs-ens,30,15,2.01,1.78,2.34,5.38,5.9
-hivers 2006-2025,tous,11-14,gefs-ens,183,16,1.18,1.09,1.28,3.06,5.7
-hivers 2006-2025,fortes baisses,11-14,gefs-ens,37,15,1.27,1.09,1.47,9.47,10.2
-hivers 2006-2025,tous,1-5,geps-ens,210,16,1.03,0.97,1.09,-0.06,0.85
-hivers 2006-2025,fortes baisses,1-5,geps-ens,14,10,1.35,1.14,1.6,-0.46,1.51
-hivers 2006-2025,tous,6-10,geps-ens,210,16,0.92,0.86,0.97,0.23,2.51
-hivers 2006-2025,fortes baisses,6-10,geps-ens,32,16,0.92,0.78,1.11,2.07,3.45
-hivers 2006-2025,tous,11-14,geps-ens,210,16,0.88,0.83,0.93,0.45,5.07
-hivers 2006-2025,fortes baisses,11-14,geps-ens,41,16,1.07,0.94,1.19,5.66,8.71
+hivers 2006-2025,tous,1-5,gefs-ens,284,17,1.81,1.67,1.94,0.52,0.96
+hivers 2006-2025,fortes baisses,1-5,gefs-ens,15,12,2.38,1.78,3.29,1.84,2.19
+hivers 2006-2025,tous,6-10,gefs-ens,283,17,1.55,1.42,1.71,1.91,3.03
+hivers 2006-2025,fortes baisses,6-10,gefs-ens,37,15,1.87,1.62,2.22,4.94,5.8
+hivers 2006-2025,tous,11-14,gefs-ens,282,17,1.25,1.18,1.33,2.9,5.5
+hivers 2006-2025,fortes baisses,11-14,gefs-ens,49,15,1.37,1.22,1.55,9.28,10.19
+hivers 2006-2025,tous,1-5,geps-ens,300,16,1.06,1.01,1.12,-0.02,0.83
+hivers 2006-2025,fortes baisses,1-5,geps-ens,15,11,1.36,1.15,1.62,-0.4,1.45
+hivers 2006-2025,tous,6-10,geps-ens,300,16,0.94,0.89,0.99,0.32,2.43
+hivers 2006-2025,fortes baisses,6-10,geps-ens,38,16,0.9,0.76,1.08,1.98,3.37
+hivers 2006-2025,tous,11-14,geps-ens,300,16,0.89,0.84,0.94,0.19,4.82
+hivers 2006-2025,fortes baisses,11-14,geps-ens,53,16,1.01,0.88,1.13,4.87,7.91
 hémisphère Sud 2026,tous,1-5,aifs-det,66,14,2.6,2.37,2.91,0.01,1.17
 hémisphère Sud 2026,tous,6-10,aifs-det,66,14,1.8,1.62,2.0,0.25,2.07
 hémisphère Sud 2026,fortes baisses,6-10,aifs-det,11,5,2.38,1.75,3.39,1.85,2.22

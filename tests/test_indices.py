@@ -110,6 +110,8 @@ class TestIndices(unittest.TestCase):
             self.assertLess(np.abs(r - champ(LAT[:, None], LON[None, :])).max(), 0.001)
 
     def test_poids(self):
+        self.addCleanup(setattr, ponderer, "BILAN", ponderer.BILAN)
+        ponderer.BILAN = Path("absent.csv")
         jours = pd.date_range("2026-10-01", periods=30, freq="3D")
         def notes(m, crps, n):
             return pd.DataFrame({"modele": m, "calcul": jours[:n], "echeance": 12, "indice": "vent", "ecart": 0.0, "crps": crps})

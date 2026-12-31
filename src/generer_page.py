@@ -118,8 +118,9 @@ def section_prevision(p, jour, titre):
 </tbody>
 </table></div>
 {section_deterministes(p["deterministes"])}
-<p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les modèles les plus précis pèsent plus dans la synthèse,
-mais prudemment, car un seul hiver a été noté, et le Canada sur décembre seulement. Un modèle peu noté est ramené vers le niveau moyen ; les poids changent selon l’indice et l’échéance. IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
+<p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les poids s’appuient aussi sur 15 à 17 hivers
+de prévisions rejouées (IFS, Canada, NOAA) et sur l’hiver austral 2026 (IFS, AIFS, NOAA). Ils changent selon l’indice et l’échéance. Pour la NOAA, un biais de 3 m/s vers un vortex trop fort est retiré dans la synthèse.
+IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
 </section>"""
 
 
@@ -208,7 +209,7 @@ les ondes plus petites ajoutent ou retirent le reste.</p>
 {section_accord(s["accord_sources"])}
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0),
-de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Flux de chaleur moyen entre 45 et 75°N. Énergie par zone : composante verticale du flux d’activité d’ondes de Plumb (1985), sans son facteur de stabilité. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
+de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Fiabilité : prévisions rejouées de la base S2S et de la NOAA (GEFSv12). Flux de chaleur moyen entre 45 et 75°N. Énergie par zone : composante verticale du flux d’activité d’ondes de Plumb (1985), sans son facteur de stabilité. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
 Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>

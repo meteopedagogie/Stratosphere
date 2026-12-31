@@ -46,6 +46,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: python src/prevoir.py
+      - name: Noter les prévisions
+        continue-on-error: true
+        run: python src/noter.py
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données

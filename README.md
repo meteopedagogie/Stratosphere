@@ -23,6 +23,7 @@ Chaque jour, GitHub Actions lit les analyses de la veille du CEPMMT (IFS), de la
 - `src/observer.py` : mise à jour quotidienne
 - `src/blocages.py` : blocages nordiques à 500 hPa (Scandinavie, Oural, Alaska)
 - `src/prevoir.py` : prévisions d'ensemble (CEPMMT IFS et AIFS, NOAA GEFS, Canada GEPS), archivées dans `data/previsions/`
+- `src/noter.py` : erreur de chaque modèle selon l'échéance (`data/notes.csv`)
 - `src/etat.py` : description en mots et détection des réchauffements majeurs
 - `src/graphiques.py`, `src/signature.py`, `src/generer_page.py` : visuels, page, `docs/synthese.json` et situation ci-dessus
 - `src/normale.py` : normale ERA5 1991-2020 (une seule fois, action « Normale ERA5 »)

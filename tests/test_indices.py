@@ -1,0 +1,60 @@
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import etat
+import indices
+import normale
+
+LAT, LON = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
+G, L = np.meshgrid(np.radians(LAT), np.radians(LON), indexing="ij")
+
+
+class TestIndices(unittest.TestCase):
+    def test_vent(self):
+        self.assertAlmostEqual(indices.moyenne_zonale(np.cos(G) * 40, LAT), 20)
+
+    def test_calotte_constante(self):
+        self.assertAlmostEqual(indices.moyenne_calotte(np.full(G.shape, 205.0), LAT), 205)
+
+    def test_flux_separe_les_ondes(self):
+        v = 10 * np.cos(L) + 4 * np.cos(2 * L + 1)
+        t = 6 * np.cos(L) + 5 * np.cos(2 * L + 1)
+        total, ondes = indices.flux_chaleur(v, t, LAT)
+        self.assertAlmostEqual(ondes[0], 30)
+        self.assertAlmostEqual(ondes[1], 10)
+        self.assertAlmostEqual(total, 40)
+
+    def test_vortex_centre_puis_decale(self):
+        z = 28000 + 8000 * (1 - np.sin(G)) * 4
+        lat, _, ratio = indices.geometrie(z, LAT, LON)
+        self.assertGreater(lat, 89.9)
+        self.assertAlmostEqual(ratio, 1, places=2)
+        pole = np.radians(70), np.radians(60)
+        cosd = np.sin(G) * np.sin(pole[0]) + np.cos(G) * np.cos(pole[0]) * np.cos(L - pole[1])
+        lat, lon, _ = indices.geometrie(28000 + 32000 * (1 - cosd), LAT, LON)
+        self.assertAlmostEqual(lat, 70, delta=1.5)
+        self.assertAlmostEqual(lon, 60, delta=1)
+
+    def test_rechauffement_majeur(self):
+        j = pd.date_range("2026-10-01", "2027-02-28")
+        vent = pd.Series(20.0, j)
+        vent["2026-11-11":"2026-11-12"] = -2
+        vent["2026-11-20"] = -1  # moins de 20 jours après : même événement
+        vent["2027-01-25":"2027-01-30"] = -5
+        self.assertEqual([f"{d:%m-%d}" for d in etat.rechauffements_majeurs(vent)], ["11-11", "01-25"])
+
+    def test_normale(self):
+        j = pd.date_range("1990-01-01", "2021-12-31")
+        h = pd.DataFrame({"vent": 30.0, "temperature": -60.0, "flux": 10.0}, index=j)
+        n = normale.resumer(h)
+        self.assertEqual(len(n), 3 * 366)
+        self.assertFalse(n.isna().any().any())
+
+
+if __name__ == "__main__":
+    unittest.main()

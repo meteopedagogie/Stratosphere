@@ -1,0 +1,124 @@
+"""Construit docs/index.html, docs/synthese.json, les graphiques et la situation du README."""
+import json
+import sys
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+import etat
+import graphiques
+import indices
+from etat import date_fr, nombre
+from observer import CARTE, DONNEES, lire_serie
+
+DOCS, README = graphiques.DOCS, graphiques.RACINE / "README.md"
+SITE = "https://meteopedagogie.github.io/Stratosphere/"
+RETARD_MAX = 2
+
+
+def lire_normales():
+    """{indice: table mois-jour (moyenne, p10, p90)} ; vide tant que la normale ERA5 n'est pas calculée."""
+    f = DONNEES / "normale.csv"
+    if not f.exists():
+        return {}
+    return {nom: t.set_index("jour")[["moyenne", "p10", "p90"]] for nom, t in pd.read_csv(f, dtype={"jour": str}).groupby("indice")}
+
+
+def synthese(serie, normales, maintenant):
+    d, vent = serie.iloc[-1], serie["vent"]
+    flux40 = indices.moyenne_glissante(serie["flux"]).iloc[-1]
+    s = {
+        "indice": "Stratosphère", "auteur": "Météo Pédagogie (@MeteoPedagogie)", "page": SITE, "genere_le": f"{maintenant:%Y-%m-%dT%H:%MZ}",
+        "observation": {
+            "date": f"{serie.index[-1]:%Y-%m-%d}", "titre": etat.titre(vent), "vent_10hPa_60N": float(d.vent),
+            "variation_vent_10_jours": round(etat.variation(vent), 1), "temperature_10hPa_60_90N": float(d.temperature),
+            "centre_vortex": {"latitude": float(d.centre_lat), "longitude": float(d.centre_lon)}, "etirement": float(d.etirement),
+            "flux_chaleur_100hPa": {"jour": float(d.flux), "onde1": float(d.flux_onde1), "onde2": float(d.flux_onde2), "moyenne_40_jours": round(float(flux40), 1)}},
+        "rechauffements_majeurs": [f"{j:%Y-%m-%d}" for j in etat.rechauffements_majeurs(vent)],
+        "prevision": None, "sources": ["CEPMMT (analyses IFS)"] + (["ERA5 (Copernicus)"] if normales else [])}
+    if normales:
+        jour = serie.index[-1].strftime("%m-%d")
+        s["normale_du_jour"] = {n: {k: round(float(v), 1) for k, v in t.loc[jour].items()} for n, t in normales.items()}
+    return s
+
+
+def construire(serie, s, normales, maintenant):
+    jour, d = serie.index[-1], serie.iloc[-1]
+    retard, v = (pd.Timestamp(maintenant.date()) - jour).days, f"{jour:%Y%m%d}"
+    alerte = f'<p class="alerte">Dernière donnée disponible il y a {retard} jours : la source n’a pas été mise à jour.</p>' if retard > RETARD_MAX else ""
+    evenements = [pd.Timestamp(e) for e in s["rechauffements_majeurs"]]
+    rappel = (f"<p>Réchauffement majeur cet hiver : {', '.join(date_fr(e) for e in evenements)}.</p>") if evenements else ""
+    flux = s["observation"]["flux_chaleur_100hPa"]
+    normale = ("Bande grise : 8 années sur 10 entre 1991 et 2020 ; trait gris : moyenne (ERA5)." if normales else
+               "La comparaison à la normale 1991-2020 (ERA5) sera ajoutée prochainement.")
+    style = (graphiques.RACINE / "src" / "style.html").read_text(encoding="utf-8")
+    return f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de la stratosphère | Météo Pédagogie</title>
+{style}</head>
+<body>
+<main>
+<header><img src="logo.png" width="48" height="48" alt="Logo Météo Pédagogie"><div><h1>Suivi de la stratosphère et du vortex polaire</h1><p>Réalisation : <a href="https://x.com/MeteoPedagogie">@MeteoPedagogie</a></p></div></header>
+{alerte}
+<section>
+<p class="titre">{etat.titre(serie["vent"])}</p>
+<p>{etat.detail(serie["vent"])}</p>
+{rappel}
+<p class="discret">Observation du {date_fr(jour)}.</p>
+</section>
+<section>
+<h2>L’état du vortex</h2>
+<a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
+<p class="discret">Un vortex solide est rond et proche du pôle. Son centre est aujourd’hui à {nombre(90 - d.centre_lat)}° du pôle, côté {etat.secteur(d.centre_lon)},
+et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
+<a href="vortex.png"><img src="vortex.png?{v}" width="1600" height="1320" alt="Vent à 10 hPa et 60°N, et température du pôle à 10 hPa, depuis le 1er octobre."></a>
+<p class="discret">On parle de réchauffement majeur quand ce vent passe à l’est entre novembre et mars. {normale}</p>
+</section>
+<section>
+<h2>L’énergie qui monte de la troposphère</h2>
+<a href="flux.png"><img src="flux.png?{v}" width="1600" height="1320" alt="Flux de chaleur à 100 hPa et vent du vortex, depuis le 1er octobre."></a>
+<p class="discret">Les grandes ondes de la troposphère apportent de l’énergie à la stratosphère et freinent le vortex. C’est surtout l’accumulation qui compte :
+{nombre(flux["moyenne_40_jours"])} K·m/s en moyenne sur 40 jours, {nombre(flux["jour"])} le {date_fr(jour, False)},
+dont {nombre(flux["onde1"])} pour l’onde 1, qui tend à déplacer le vortex, et {nombre(flux["onde2"])} pour l’onde 2, qui tend à le scinder.</p>
+</section>
+<footer>
+<p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (modèle IFS, données ouvertes, licence CC-BY-4.0),
+moyenne de 4 analyses par jour. Flux de chaleur moyen entre 45 et 75°N. Bord du vortex : altitude de 30,2 km à 10 hPa.
+Définition du réchauffement majeur : Charlton et Polvani (2007).{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
+<p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
+</footer>
+</main>
+</body>
+</html>
+"""
+
+
+def ecrire_readme(serie, s):
+    debut, fin, v = "<!-- situation -->", "<!-- /situation -->", s["genere_le"].replace("-", "").replace(":", "")
+    evenements = ", ".join(date_fr(pd.Timestamp(e)) for e in s["rechauffements_majeurs"]) or "aucun"
+    images = "\n".join(f'<a href="{SITE}"><img src="{SITE}{n}.png?{v}" width="49%" alt="{a}"></a>'
+                       for n, a in (("carte", "Carte du vortex polaire"), ("flux", "Flux de chaleur et vent du vortex")))
+    texte = (f"- **Le {date_fr(serie.index[-1])}** : {etat.titre(serie['vent'])}. {etat.detail(serie['vent'])}\n"
+             f"- **Réchauffement majeur cet hiver** : {evenements}\n\n**[Tous les graphiques et le détail]({SITE})**\n\n{images}")
+    avant, reste = README.read_text(encoding="utf-8").split(debut)
+    README.write_text(f"{avant}{debut}\n{texte}\n{fin}{reste.split(fin)[1]}", encoding="utf-8")
+
+
+def main():
+    serie, normales, maintenant = lire_serie(), lire_normales(), datetime.now(timezone.utc)
+    with np.load(CARTE) as f:
+        z, jour = f["z"].astype(float), pd.Timestamp(str(f["date"]))
+    graphiques.creer(serie, z, jour, normales)
+    s = synthese(serie, normales, maintenant)
+    (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant), encoding="utf-8")
+    (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    ecrire_readme(serie, s)
+    print("Page écrite,", "avec" if normales else "sans", "normale")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

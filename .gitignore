@@ -1,0 +1,5 @@
+__pycache__/
+*.tmp
+docs/*.png
+
+!docs/logo.png

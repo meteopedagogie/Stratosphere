@@ -1,0 +1,35 @@
+# Stratosphère
+
+Suivi quotidien du vortex polaire et de l'énergie qui le perturbe, par Météo Pédagogie ([@MeteoPedagogie](https://x.com/MeteoPedagogie)).
+
+## Situation actuelle
+
+<!-- situation -->
+- **Le 29 décembre 2026** : Vortex polaire en net ralentissement. Vent moyen de 31 m/s à 10 hPa et 60°N, soit 18 m/s de moins qu’il y a 10 jours.
+- **Réchauffement majeur cet hiver** : 11 novembre 2026
+
+**[Tous les graphiques et le détail](https://meteopedagogie.github.io/Stratosphere/)**
+
+<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/carte.png?20261231T0003Z" width="49%" alt="Carte du vortex polaire"></a>
+<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/flux.png?20261231T0003Z" width="49%" alt="Flux de chaleur et vent du vortex"></a>
+<!-- /situation -->
+
+## Fonctionnement
+
+Chaque jour, GitHub Actions lit les quatre analyses de la veille du CEPMMT (IFS, données ouvertes), calcule les indices, met à jour `data/indices.csv` et publie https://meteopedagogie.github.io/Stratosphere/.
+
+- `src/cep.py` : lecture du modèle
+- `src/indices.py` : vent, température, flux de chaleur, géométrie du vortex
+- `src/observer.py` : mise à jour quotidienne
+- `src/etat.py` : description en mots et détection des réchauffements majeurs
+- `src/graphiques.py`, `src/signature.py`, `src/generer_page.py` : visuels, page, `docs/synthese.json` et situation ci-dessus
+- `src/normale.py` : normale ERA5 1991-2020 (une seule fois, action « Normale ERA5 »)
+- `TODO.md` : décisions et prochaines étapes
+
+Lancer à la main (Python 3) :
+
+    pip install -r requirements.txt
+    python src/observer.py && python src/generer_page.py
+    python -m unittest discover tests
+
+Données : CEPMMT (données ouvertes, CC-BY-4.0). Police : Inter (licence OFL). Traits de côte : Natural Earth.

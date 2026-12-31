@@ -1,0 +1,70 @@
+name: Suivi quotidien
+
+on:
+  schedule:
+    - cron: "41 10 * * *" # 10 h 41 UTC, 5 h 41 à Lima
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/**", "tests/**", "requirements.txt", ".github/workflows/quotidien.yml"]
+
+concurrency:
+  group: suivi-quotidien
+
+permissions:
+  contents: read
+
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    outputs:
+      observer: ${{ steps.observer.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Tests
+        run: python -m unittest discover tests
+      - name: Observer
+        id: observer
+        continue-on-error: true
+        run: python src/observer.py
+      - name: Générer la page
+        run: python src/generer_page.py
+      - name: Enregistrer les données
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs README.md
+          git diff --cached --quiet || { git commit -m "Mise à jour quotidienne" && git push; }
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  publication:
+    needs: donnees
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
+
+  alerte:
+    needs: donnees
+    if: always() && needs.donnees.outputs.observer == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Observations incomplètes : les données précédentes sont conservées."
+          exit 1

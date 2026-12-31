@@ -1,0 +1,31 @@
+{
+ "indice": "Stratosphère",
+ "auteur": "Météo Pédagogie (@MeteoPedagogie)",
+ "page": "https://meteopedagogie.github.io/Stratosphere/",
+ "genere_le": "2026-12-31T00:03Z",
+ "observation": {
+  "date": "2026-12-29",
+  "titre": "Vortex polaire en net ralentissement",
+  "vent_10hPa_60N": 30.97,
+  "variation_vent_10_jours": -18.4,
+  "temperature_10hPa_60_90N": -65.28,
+  "centre_vortex": {
+   "latitude": 75.88,
+   "longitude": 6.81
+  },
+  "etirement": 1.44,
+  "flux_chaleur_100hPa": {
+   "jour": 17.7,
+   "onde1": 12.05,
+   "onde2": 8.27,
+   "moyenne_40_jours": 17.0
+  }
+ },
+ "rechauffements_majeurs": [
+  "2026-11-11"
+ ],
+ "prevision": null,
+ "sources": [
+  "CEPMMT (analyses IFS)"
+ ]
+}

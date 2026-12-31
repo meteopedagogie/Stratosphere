@@ -123,7 +123,7 @@ class TestIndices(unittest.TestCase):
                        for m, n, v in (("cep", 50, 20.0), ("gefs", 10, -5.0))])
         x = ponderer.appliquer(t, {}, "vent", dict.fromkeys(("cep", "gefs"), pd.Timestamp("2027-01-02")))
         self.assertAlmostEqual(x[x["modele"] == "gefs"]["poids"].sum(), 0.5)
-        self.assertAlmostEqual(ponderer.quantiles(x)[0.1].iloc[0], -5)
+        self.assertAlmostEqual(ponderer.quantiles(x)[0.1].iloc[0], -5 - 2.2)  # biais de la NOAA retiré à 11-14 jours
 
     def test_crps(self):
         self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)

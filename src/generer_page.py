@@ -119,7 +119,7 @@ def section_prevision(p, jour, titre):
 </table></div>
 {section_deterministes(p["deterministes"])}
 <p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les poids s’appuient aussi sur 15 à 17 hivers
-de prévisions rejouées (IFS, Canada, NOAA) et sur l’hiver austral 2026 (IFS, AIFS, NOAA). Ils changent selon l’indice et l’échéance. Pour la NOAA, un biais de 3 m/s vers un vortex trop fort est retiré dans la synthèse.
+de prévisions rejouées (IFS, Canada, NOAA) et sur l’hiver austral 2026 (IFS, AIFS, NOAA). Ils changent selon l’indice et l’échéance. La NOAA voit un vortex un peu trop fort : la synthèse lui retire 1 m/s à 6-10 jours et 2,2 m/s à 11-14 jours.
 IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
 </section>"""
 

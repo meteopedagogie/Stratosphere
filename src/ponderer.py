@@ -4,7 +4,7 @@ Le score d'un modèle est son CRPS rapporté à celui de l'IFS sur leurs cas com
 est ramené vers le niveau moyen des modèles, et non vers celui de l'IFS (RAPPEL : nombre de cas indépendants qui pèse autant
 que ce niveau moyen). Pour le vent s'ajoute data/bilan.csv (etude/bilan.py) : 15 à 20 hivers rejoués pour l'IFS, GEPS et GEFS,
 et l'hiver austral 2026, compté pour moitié. Des calculs séparés de moins de 3 jours se ressemblent : ils comptent pour un seul cas.
-Une seule correction de biais : GEFS voit le vortex trop fort de 3 m/s à 11-14 jours sur 17 hivers. Les autres corrections
+Une seule correction de biais : GEFS voit le vortex trop fort au-delà de 5 jours (biais_noaa). Les autres corrections
 testées le 31 décembre 2026 dégradaient la prévision hors échantillon.
 """
 from pathlib import Path
@@ -42,8 +42,9 @@ def lire_bilan():
 
 
 def biais_noaa():
-    """{11-14 jours: biais du vent de GEFS sur les hivers rejoués}. Plus tôt, le retirer n'aide pas cet hiver."""
-    return {t: b for (m, t), x in lire_bilan().items() if m == "gefs-ens" and t == noter.TRANCHES[-1] for _, _, b, terrain in x if terrain.startswith("hivers")}
+    """Excès de vent de GEFS à retirer (m/s) : version actuelle, 2020-2026, hivers et hémisphère Sud. Positif à chaque hiver depuis 2006.
+    Plus tôt que 6 jours, le retirer n'aide pas."""
+    return {(6, 10): 1.0, (11, 14): 2.2}
 
 
 def regler(e, modeles=None):

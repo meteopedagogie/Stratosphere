@@ -1,0 +1,31 @@
+name: Études de fiabilité
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  etude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        commande: ["etude/gefs.py 0 4", "etude/gefs.py 1 4", "etude/gefs.py 2 4", "etude/gefs.py 3 4", "etude/sud.py ifs-ens", "etude/sud.py aifs-ens", "etude/sud.py gefs-ens",
+                   "etude/sud.py ifs-det", "etude/sud.py aifs-det", "etude/sud.py gfs-det", "etude/sud.py observe", "src/deterministes.py archives"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r requirements.txt
+      - run: python ${{ matrix.commande }}
+        timeout-minutes: 330
+      - name: Enregistrer
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Études : ${{ matrix.commande }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep $((RANDOM % 15 + 3)); done; exit 1

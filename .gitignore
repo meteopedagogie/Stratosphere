@@ -3,3 +3,4 @@ __pycache__/
 docs/*.png
 
 !docs/logo.png
+__pycache__/

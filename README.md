@@ -5,13 +5,13 @@ Suivi quotidien du vortex polaire et de l'énergie qui le perturbe, par Météo 
 ## Situation actuelle
 
 <!-- situation -->
-- **Le 29 décembre 2026** : Vortex polaire en net ralentissement. Vent moyen de 31 m/s à 10 hPa et 60°N, soit 18 m/s de moins qu’il y a 10 jours.
-- **Réchauffement majeur cet hiver** : 11 novembre 2026
+- **Le 30 décembre 2026** : Vortex polaire en net ralentissement. Vent moyen de 32 m/s à 10 hPa et 60°N, soit 14 m/s de moins qu’il y a 10 jours.
+- **Réchauffement majeur cet hiver** : 10 novembre 2026
 
 **[Tous les graphiques et le détail](https://meteopedagogie.github.io/Stratosphere/)**
 
-<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/carte.png?20261231T0016Z" width="49%" alt="Carte du vortex polaire"></a>
-<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/flux.png?20261231T0016Z" width="49%" alt="Flux de chaleur et vent du vortex"></a>
+<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/carte.png?20261231T0018Z" width="49%" alt="Carte du vortex polaire"></a>
+<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/flux.png?20261231T0018Z" width="49%" alt="Flux de chaleur et vent du vortex"></a>
 <!-- /situation -->
 
 ## Fonctionnement

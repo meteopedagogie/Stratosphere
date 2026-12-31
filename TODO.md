@@ -17,7 +17,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - « Fort » ou « faible » n'est pas employé tant que la normale manque : seule l'évolution sur 10 jours est décrite.
 
 - Blocage : critère absolu de Tibaldi et Molteni étendu à chaque latitude (sans normale). Annoncé net à 20 % du secteur, limité à 10 % : seuils choisis à l'œil, à calibrer sur l'historique.
-- Ne rien envoyer sur `main` pendant l'action « Normale ERA5 » lancée le 30 décembre 2026 : son enregistrement final échouerait (corrigé pour les suivantes).
+- Normale ERA5 : l'essai du 30 décembre 2026 a échoué parce que le secret `CDSAPI_KEY` était vide. L'action s'arrête désormais aussitôt dans ce cas, et garde chaque année obtenue.
 
 ## Paliers
 - [x] 1a. État du vortex : vent, température, carte, détection

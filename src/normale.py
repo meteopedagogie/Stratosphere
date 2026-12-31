@@ -1,6 +1,7 @@
 """Normale 1991-2020 des indices, calculée une fois à partir d'ERA5 (Copernicus CDS, clé dans CDSAPI_KEY).
 
-Un relevé par jour à 12 UTC, grille de 2,5°. Écrit data/historique_era5.csv et data/normale.csv.
+Un relevé par jour à 12 UTC, grille de 2,5°. Chaque année est enregistrée dans data/era5/ dès qu'elle est prête :
+une relance ne reprend que les années manquantes. Écrit ensuite data/normale.csv.
 """
 import os
 import sys
@@ -13,7 +14,7 @@ import pandas as pd
 import indices
 from observer import DONNEES
 
-HISTORIQUE, NORMALE = DONNEES / "historique_era5.csv", DONNEES / "normale.csv"
+HISTORIQUE, NORMALE = DONNEES / "era5", DONNEES / "normale.csv"
 LATITUDES, LONGITUDES = np.arange(90, -0.1, -2.5), np.arange(0, 360, 2.5)
 NOMS = {("u", 10): "u10", ("t", 10): "t10", ("v", 100): "v100", ("t", 100): "t100"}
 
@@ -22,7 +23,7 @@ def annee(a):
     import cdsapi
     import eccodes
     fichier = f"/tmp/era5_{a}.grib"
-    cdsapi.Client(url="https://cds.climate.copernicus.eu/api", key=os.environ["CDSAPI_KEY"], quiet=True).retrieve(
+    cdsapi.Client(url="https://cds.climate.copernicus.eu/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=5, sleep_max=30).retrieve(
         "reanalysis-era5-pressure-levels",
         {"product_type": ["reanalysis"], "variable": ["u_component_of_wind", "v_component_of_wind", "temperature"],
          "pressure_level": ["10", "100"], "year": [str(a)], "month": [f"{m:02d}" for m in range(1, 13)],
@@ -56,10 +57,33 @@ def resumer(h, fenetre=7):
     return pd.DataFrame(lignes, columns=["indice", "jour", "moyenne", "p10", "p90"]).round(2)
 
 
+def enregistrer(a):
+    """Vrai si l'année est disponible ; une erreur sur une année n'arrête pas les autres."""
+    fichier = HISTORIQUE / f"{a}.csv"
+    if not fichier.exists():
+        try:
+            t = annee(a)
+            if len(t) < 365:
+                raise ValueError(f"{len(t)} jours seulement")
+            t.sort_index().round(2).to_csv(fichier, index_label="date", date_format="%Y-%m-%d")
+        except Exception as e:
+            print(f"{a} : {type(e).__name__} {str(e)[:300]}", file=sys.stderr, flush=True)
+            return False
+    return True
+
+
 def main(debut=1979, fin=2025):
+    if not os.environ.get("CDSAPI_KEY", "").strip():
+        sys.exit("Le secret CDSAPI_KEY est vide ou absent : rien n'est demandé à Copernicus.")
+    HISTORIQUE.mkdir(parents=True, exist_ok=True)
+    annees = list(range(int(debut), int(fin) + 1))
+    if not enregistrer(annees[-1]):  # essai sur une année avant de lancer toutes les autres
+        sys.exit("Première année refusée : arrêt.")
     with ThreadPoolExecutor(3) as groupe:
-        h = pd.concat(groupe.map(annee, range(int(debut), int(fin) + 1))).sort_index().round(2)
-    h.to_csv(HISTORIQUE, index_label="date", date_format="%Y-%m-%d")
+        pretes = list(groupe.map(enregistrer, annees))
+    if not all(pretes):
+        sys.exit(f"{pretes.count(False)} années manquantes : relancer l'action.")
+    h = pd.concat(pd.read_csv(HISTORIQUE / f"{a}.csv", parse_dates=["date"], index_col="date") for a in annees)
     resumer(h).to_csv(NORMALE, index=False)
 
 

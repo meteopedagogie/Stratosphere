@@ -198,26 +198,32 @@ def titre(vent_actuel, t):
     return "Vortex : pas de grand changement prévu"
 
 
-def main():
-    aujourdhui, manques = pd.Timestamp(datetime.now(timezone.utc).date()), 0
-    for modele in MODELES:
-        (DOSSIER / modele).mkdir(parents=True, exist_ok=True)
-        for jour in (aujourdhui, aujourdhui - pd.Timedelta(days=1)):  # la veille si le calcul du jour n'est pas complet
-            fichier = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
-            if fichier.exists():
-                break
-            try:
-                t = calculer(modele, jour)
-            except (OSError, ValueError) as e:
-                print(f"{modele} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
-                continue
-            t.to_csv(fichier, index=False)
-            print(f"{modele} : prévision du {jour:%Y-%m-%d}, {t['membre'].nunique()} scénarios", flush=True)
-            break
-        else:
-            manques += 1
-    return 1 if manques else 0
+def garder(modele, jour):
+    """Calcule et enregistre une prévision si elle n'existe pas ; vrai si elle est disponible."""
+    (DOSSIER / modele).mkdir(parents=True, exist_ok=True)
+    fichier = DOSSIER / modele / f"{jour:%Y-%m-%d}.csv"
+    if fichier.exists():
+        return True
+    try:
+        t = calculer(modele, jour)
+    except (OSError, ValueError) as e:
+        print(f"{modele} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
+        return False
+    t.to_csv(fichier, index=False)
+    print(f"{modele} : prévision du {jour:%Y-%m-%d}, {t['membre'].nunique()} scénarios", flush=True)
+    return True
+
+
+def main(debut=None, fin=None, pas=3):
+    """Sans argument : prévision du jour (à défaut, de la veille). Avec DEBUT FIN PAS : rattrapage des archives."""
+    if debut:
+        for jour in pd.date_range(debut, fin, freq=f"{pas}D"):
+            for modele in MODELES:
+                garder(modele, jour)
+        return 0
+    aujourdhui = pd.Timestamp(datetime.now(timezone.utc).date())
+    return 0 if all([garder(m, aujourdhui) or garder(m, aujourdhui - pd.Timedelta(days=1)) for m in MODELES]) else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:]))

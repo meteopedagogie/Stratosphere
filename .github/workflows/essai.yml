@@ -1,0 +1,15 @@
+name: Essai sources
+on:
+  push:
+    branches: [essai-sources]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 essai/reel.py
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}

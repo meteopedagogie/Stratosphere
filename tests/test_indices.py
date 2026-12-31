@@ -8,6 +8,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import blocages
 import etat
+import gem
 import gfs
 import indices
 import normale
@@ -82,6 +83,13 @@ class TestIndices(unittest.TestCase):
         p = blocages.part_bloquee(blocages.points_bloques(dome, LAT), LAT, LON)
         self.assertGreater(p["oural"], 10)
         self.assertEqual(p["pacifique"], 0)
+
+    def test_grille_gem(self):
+        champ = lambda la, lo: 3 * la + 10 * np.cos(np.radians(lo))
+        for lat in (np.linspace(-90, 90, 1201), np.linspace(90, -90, 1201)):
+            lon = -180 + 0.15 * np.arange(2400)
+            r = gem.regrouper(champ(lat[:, None], lon[None, :]), lat, lon)
+            self.assertLess(np.abs(r - champ(LAT[:, None], LON[None, :])).max(), 0.001)
 
 
 if __name__ == "__main__":

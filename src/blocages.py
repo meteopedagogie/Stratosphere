@@ -11,10 +11,11 @@ import numpy as np
 import pandas as pd
 
 import cep
+import gem
 import gfs
-from observer import CARTES, DEBUT, DONNEES, jusqu_au_complet, lire_table, noms_presents
+from observer import CARTES, CYCLES, DEBUT, DONNEES, jusqu_au_complet, lire_table, noms_presents, premier_jour
 
-LECTEURS = {"cep": (cep.analyse, cep.Z500), "gfs": (gfs.analyse, gfs.Z500)}
+LECTEURS = {"cep": (cep.analyse, cep.Z500), "gfs": (gfs.analyse, gfs.Z500), "gem": (gem.analyse, gem.Z500)}
 SERIE = DONNEES / "blocages.csv"
 SECTEURS = {"scandinavie": (0, 40), "oural": (40, 90), "pacifique": (180, 240)}  # degrés est
 NOMS = {"scandinavie": "Scandinavie", "oural": "Oural", "pacifique": "Alaska et Pacifique Nord-Est"}
@@ -52,7 +53,7 @@ def part_bloquee(masque, latitudes, longitudes):
 def un_jour(nom, jour):
     analyse, champs = LECTEURS[nom]
     try:
-        z = np.mean([analyse(jour, h, champs)["z500"] for h in cep.CYCLES], axis=0)
+        z = np.mean([analyse(jour, h, champs)["z500"] for h in CYCLES[nom]], axis=0)
     except (OSError, ValueError) as e:
         print(f"blocages {nom} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
         return None
@@ -69,6 +70,7 @@ def lire_cartes(nom):
 
 def mettre_a_jour(nom, debut, hier):
     fichier, cartes = CARTES / f"{nom}_blocages.csv", lire_cartes(nom)
+    debut = premier_jour(nom, debut, hier)
     serie = lire_table(fichier)
     manquants = [j for j in pd.date_range(debut, hier) if j not in serie.index]
     with ThreadPoolExecutor(6) as groupe:
@@ -111,10 +113,9 @@ def main(debut=DEBUT):
     tables = {n: t for n in LECTEURS if len(t := lire_table(CARTES / f"{n}_blocages.csv"))}
     tout = pd.concat(tables.values()).groupby(level=0)
     tout.mean().round(1).assign(sources=tout.size(), noms=noms_presents(tables)).to_csv(SERIE, date_format="%Y-%m-%d", index_label="date")
-    if len(tables) == len(LECTEURS):
-        c = pd.concat(tables, axis=1, join="inner")
-        for s in SECTEURS:
-            print(f"écart GFS - CEPMMT, {s} : absolu {(c[('gfs', s)] - c[('cep', s)]).abs().mean():.1f} points")
+    for nom in [n for n in tables if n != "cep" and "cep" in tables]:
+        e = (tables[nom] - tables["cep"]).abs().mean()
+        print(f"écart {nom} - cep : " + ", ".join(f"{i} {e[i]:.1f}" for i in SECTEURS) + " points")
     return 0 if all(a_jour) else 1
 
 

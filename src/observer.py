@@ -11,13 +11,16 @@ import numpy as np
 import pandas as pd
 
 import cep
+import gem
 import gfs
 import indices
 
 DONNEES = Path(__file__).resolve().parent.parent / "data"
 SERIE, CARTES = DONNEES / "indices.csv", DONNEES / "sources"
-SOURCES = {"cep": cep.analyse, "gfs": gfs.analyse}
-NOMS = {"cep": "CEPMMT (IFS)", "gfs": "NOAA (GFS)"}
+SOURCES = {"cep": cep.analyse, "gfs": gfs.analyse, "gem": gem.analyse}
+CYCLES = {"cep": cep.CYCLES, "gfs": cep.CYCLES, "gem": gem.CYCLES}
+ARCHIVE = {"gem": 29}  # jours gardés par le serveur
+NOMS = {"cep": "CEPMMT (IFS)", "gfs": "NOAA (GFS)", "gem": "Canada (GEM)"}
 DEBUT = "2026-09-01"
 JOURS_CARTE = 3  # cartes gardées par source
 
@@ -47,9 +50,9 @@ def lire_sources():
 
 
 def un_jour(nom, jour):
-    """(indices moyens des 4 analyses, hauteur moyenne à 10 hPa), ou None si une analyse manque."""
+    """(indices moyens des analyses du jour, hauteur moyenne à 10 hPa), ou None si une analyse manque."""
     try:
-        champs = [SOURCES[nom](jour, h) for h in cep.CYCLES]
+        champs = [SOURCES[nom](jour, h) for h in CYCLES[nom]]
     except (OSError, ValueError) as e:
         print(f"{nom} {jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr)
         return None
@@ -68,7 +71,12 @@ def lire_cartes(nom):
         return {pd.Timestamp(str(d)): z.astype(float) + 30000 for d, z in zip(f["dates"], f["ecarts"])} if "dates" in f else {}
 
 
+def premier_jour(nom, debut, hier):
+    return max(pd.Timestamp(debut), hier - pd.Timedelta(days=ARCHIVE.get(nom, 10000)))
+
+
 def mettre_a_jour(nom, debut, hier):
+    debut = premier_jour(nom, debut, hier)
     fichier, cartes = CARTES / f"{nom}.csv", lire_cartes(nom)
     serie = lire_table(fichier)
     recents = set(pd.date_range(hier - pd.Timedelta(days=JOURS_CARTE - 1), hier))
@@ -111,11 +119,10 @@ def main(debut=DEBUT):
     a_jour = [mettre_a_jour(nom, debut, hier) for nom in SOURCES]
     tables = lire_sources()
     combiner(tables).to_csv(SERIE, date_format="%Y-%m-%d", index_label="date")
-    if len(tables) == len(SOURCES):
-        c = pd.concat(tables, axis=1, join="inner")
+    for nom in [n for n in tables if n != "cep" and "cep" in tables]:
         for i in ("vent", "temperature", "flux"):
-            e = c[("gfs", i)] - c[("cep", i)]
-            print(f"écart GFS - CEPMMT, {i} : moyen {e.mean():.2f}, absolu {e.abs().mean():.2f}, max {e.abs().max():.2f} ({len(e)} jours)")
+            e = (tables[nom][i] - tables["cep"][i]).dropna()
+            print(f"écart {nom} - cep, {i} : moyen {e.mean():.2f}, absolu {e.abs().mean():.2f}, max {e.abs().max():.2f} ({len(e)} jours)")
     return 0 if all(a_jour) else 1
 
 

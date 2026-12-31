@@ -2,30 +2,46 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2026-12-31T00:18Z",
+ "genere_le": "2026-12-31T00:22Z",
  "observation": {
-  "date": "2026-12-30",
+  "date": "2026-12-29",
   "titre": "Vortex polaire en net ralentissement",
-  "vent_10hPa_60N": 32.14,
-  "variation_vent_10_jours": -14.2,
-  "temperature_10hPa_60_90N": -65.8,
+  "vent_10hPa_60N": 31.08,
+  "variation_vent_10_jours": -18.3,
+  "temperature_10hPa_60_90N": -65.22,
   "centre_vortex": {
-   "latitude": 75.72,
-   "longitude": 9.54
+   "latitude": 75.88,
+   "longitude": 6.71
   },
   "etirement": 1.44,
   "flux_chaleur_100hPa": {
-   "jour": 23.87,
-   "onde1": 9.98,
-   "onde2": 10.68,
-   "moyenne_40_jours": 17.2
+   "jour": 17.5,
+   "onde1": 11.96,
+   "onde2": 8.2,
+   "moyenne_40_jours": 17.1
   }
  },
  "rechauffements_majeurs": [
   "2026-11-10"
  ],
  "prevision": null,
- "accord_sources": null,
+ "accord_sources": {
+  "vent": {
+   "CEPMMT": 30.97,
+   "NOAA": 31.19,
+   "ecart_habituel": 0.29
+  },
+  "temperature": {
+   "CEPMMT": -65.28,
+   "NOAA": -65.16,
+   "ecart_habituel": 0.23
+  },
+  "flux": {
+   "CEPMMT": 17.7,
+   "NOAA": 17.3,
+   "ecart_habituel": 0.27
+  }
+ },
  "sources": [
   "CEPMMT (IFS)",
   "NOAA (GFS)"

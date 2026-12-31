@@ -5,7 +5,6 @@ une relance ne reprend que les années manquantes. Écrit ensuite data/normale.c
 """
 import os
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -18,16 +17,18 @@ HISTORIQUE, NORMALE = DONNEES / "era5", DONNEES / "normale.csv"
 LATITUDES, LONGITUDES = np.arange(90, -0.1, -2.5), np.arange(0, 360, 2.5)
 NOMS = {("u", 10): "u10", ("t", 10): "t10", ("v", 100): "v100", ("t", 100): "t100"}
 REFERENCE = range(1991, 2021)
+BLOCS = (range(1991, 2001), range(2001, 2011), range(2011, 2021), range(2021, 2026), range(1979, 1991))
 
 
-def annee(a):
+def telecharger(annees):
+    """{année: indices quotidiens}, en une seule demande : Copernicus limite le nombre de demandes en attente."""
     import cdsapi
     import eccodes
-    fichier = f"/tmp/era5_{a}.grib"
+    fichier = f"/tmp/era5_{annees[0]}.grib"
     cdsapi.Client(url="https://cds.climate.copernicus.eu/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=5, sleep_max=30).retrieve(
         "reanalysis-era5-pressure-levels",
         {"product_type": ["reanalysis"], "variable": ["u_component_of_wind", "v_component_of_wind", "temperature"],
-         "pressure_level": ["10", "100"], "year": [str(a)], "month": [f"{m:02d}" for m in range(1, 13)],
+         "pressure_level": ["10", "100"], "year": [str(a) for a in annees], "month": [f"{m:02d}" for m in range(1, 13)],
          "day": [f"{d:02d}" for d in range(1, 32)], "time": ["12:00"], "grid": [2.5, 2.5], "area": [90, -180, 0, 177.5],
          "data_format": "grib", "download_format": "unarchived"}, fichier)
     champs = {}
@@ -39,8 +40,9 @@ def annee(a):
                 champs.setdefault(str(eccodes.codes_get(g, "dataDate")), {})[nom] = v
             eccodes.codes_release(g)
     Path(fichier).unlink()
-    print(a, len(champs), "jours", flush=True)
-    return pd.DataFrame({pd.Timestamp(j): indices.calculer(c, LATITUDES, LONGITUDES) for j, c in champs.items() if len(c) == 4}).T
+    t = pd.DataFrame({pd.Timestamp(j): indices.calculer(c, LATITUDES, LONGITUDES) for j, c in champs.items() if len(c) == 4}).T.sort_index()
+    print(f"{annees[0]}-{annees[-1]} : {len(t)} jours", flush=True)
+    return {a: t[t.index.year == a] for a in annees}
 
 
 def resumer(h, fenetre=7):
@@ -58,38 +60,34 @@ def resumer(h, fenetre=7):
     return pd.DataFrame(lignes, columns=["indice", "jour", "moyenne", "p10", "p90"]).round(2)
 
 
-def enregistrer(a):
-    """Vrai si l'année est disponible ; une erreur sur une année n'arrête pas les autres."""
-    fichier = HISTORIQUE / f"{a}.csv"
-    if not fichier.exists():
-        try:
-            t = annee(a)
+def enregistrer(annees):
+    """Télécharge les années absentes de data/era5/ ; une erreur sur un bloc n'arrête pas les suivants."""
+    absentes = [a for a in annees if not (HISTORIQUE / f"{a}.csv").exists()]
+    if not absentes:
+        return
+    try:
+        for a, t in telecharger(absentes).items():
             if len(t) < 365:
-                raise ValueError(f"{len(t)} jours seulement")
-            t.sort_index().round(2).to_csv(fichier, index_label="date", date_format="%Y-%m-%d")
-        except Exception as e:
-            print(f"{a} : {type(e).__name__} {str(e)[:300]}", file=sys.stderr, flush=True)
-            return False
-    return True
+                raise ValueError(f"{a} : {len(t)} jours seulement")
+            t.round(2).to_csv(HISTORIQUE / f"{a}.csv", index_label="date", date_format="%Y-%m-%d")
+    except Exception as e:
+        print(f"{absentes[0]}-{absentes[-1]} : {type(e).__name__} {str(e)[:300]}", file=sys.stderr, flush=True)
 
 
-def main(debut=1979, fin=2025):
+def main():
     if not os.environ.get("CDSAPI_KEY", "").strip():
         sys.exit("Le secret CDSAPI_KEY est vide ou absent : rien n'est demandé à Copernicus.")
     HISTORIQUE.mkdir(parents=True, exist_ok=True)
-    annees = sorted(range(int(debut), int(fin) + 1), key=lambda a: (a not in REFERENCE, a))  # la période de la normale d'abord
-    if not enregistrer(int(fin)):  # essai sur une année avant de lancer toutes les autres
-        sys.exit("Première année refusée : arrêt.")
-    with ThreadPoolExecutor(24) as groupe:  # demandes déposées ensemble : elles attendent en même temps chez Copernicus
-        futurs = {a: groupe.submit(enregistrer, a) for a in annees}
-        if all(futurs[a].result() for a in REFERENCE):
+    for bloc in BLOCS:  # une demande à la fois, la période de la normale d'abord
+        enregistrer(bloc)
+        if not NORMALE.exists() and all((HISTORIQUE / f"{a}.csv").exists() for a in REFERENCE):
             h = pd.concat(pd.read_csv(HISTORIQUE / f"{a}.csv", parse_dates=["date"], index_col="date") for a in REFERENCE)
             resumer(h).to_csv(NORMALE, index=False)
             print("Normale 1991-2020 écrite", flush=True)
-    manquantes = [a for a in annees if not futurs[a].result()]
+    manquantes = [a for bloc in BLOCS for a in bloc if not (HISTORIQUE / f"{a}.csv").exists()]
     if manquantes:
         sys.exit(f"Années manquantes : {sorted(manquantes)}. Relancer l'action.")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main()

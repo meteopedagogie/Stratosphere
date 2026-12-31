@@ -112,8 +112,9 @@ et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
 <h2>L’énergie qui monte de la troposphère</h2>
 <a href="flux.png"><img src="flux.png?{v}" width="1600" height="1320" alt="Flux de chaleur à 100 hPa et vent du vortex, depuis le 1er octobre."></a>
 <p class="discret">Les grandes ondes de la troposphère apportent de l’énergie à la stratosphère et freinent le vortex. C’est surtout l’accumulation qui compte :
-{nombre(flux["moyenne_40_jours"])} K·m/s en moyenne sur 40 jours, {nombre(flux["jour"])} le {date_fr(jour, False)},
-dont {nombre(flux["onde1"])} pour l’onde 1, qui tend à déplacer le vortex, et {nombre(flux["onde2"])} pour l’onde 2, qui tend à le scinder.</p>
+{nombre(flux["moyenne_40_jours"])} K·m/s en moyenne sur 40 jours, {nombre(flux["jour"])} le {date_fr(jour, False)}.
+Ce jour-là, l’onde 1, qui tend à déplacer le vortex, compte pour {nombre(flux["onde1"])}, et l’onde 2, qui tend à le scinder, pour {nombre(flux["onde2"])} ;
+les ondes plus petites ajoutent ou retirent le reste.</p>
 </section>
 {section_accord(s["accord_sources"])}
 <footer>

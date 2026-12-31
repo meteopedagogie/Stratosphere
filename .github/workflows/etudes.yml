@@ -1,6 +1,8 @@
 name: Études de fiabilité
 on:
   workflow_dispatch:
+    inputs:
+      commandes: {description: "Liste JSON de commandes Python", default: '["src/longue.py", "src/longue.py rejeux"]'}
 permissions:
   contents: write
 jobs:
@@ -10,8 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        commande: ["etude/gefs.py 0 4", "etude/gefs.py 1 4", "etude/gefs.py 2 4", "etude/gefs.py 3 4", "etude/sud.py ifs-ens", "etude/sud.py aifs-ens", "etude/sud.py gefs-ens",
-                   "etude/sud.py ifs-det", "etude/sud.py aifs-det", "etude/sud.py gfs-det", "etude/sud.py observe", "src/deterministes.py archives"]
+        commande: ${{ fromJSON(inputs.commandes) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

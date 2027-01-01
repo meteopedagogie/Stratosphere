@@ -24,7 +24,7 @@ RETARD_MAX = 2
 
 
 def lire_normales():
-    """{indice: table mois-jour (moyenne, p10, p90)} ; vide tant que la normale ERA5 n'est pas calculée."""
+    """{indice: table mois-jour (moyenne, p10, p90)} ; vide tant que la normale n'est pas calculée."""
     f = DONNEES / "normale.csv"
     if not f.exists():
         return {}
@@ -177,7 +177,7 @@ def synthese(serie, normales, maintenant):
             "centre_vortex": {"latitude": float(d.centre_lat), "longitude": float(d.centre_lon)}, "etirement": float(d.etirement),
             "flux_chaleur_100hPa": {"jour": float(d.flux), "onde1": float(d.flux_onde1), "onde2": float(d.flux_onde2), "moyenne_40_jours": round(float(flux40), 1)}},
         "rechauffements_majeurs": [f"{j:%Y-%m-%d}" for j in etat.rechauffements_majeurs(serie["vent_max"])],
-        "prevision": None, "accord_sources": accord_sources(serie.index[-1]), "sources": [observer.NOMS[n] for n in serie["noms"].iloc[-1].split("+")] + (["ERA5 (Copernicus)"] if normales else [])}
+        "prevision": None, "accord_sources": accord_sources(serie.index[-1]), "sources": [observer.NOMS[n] for n in serie["noms"].iloc[-1].split("+")] + (["GEFSv12 (NOAA), normale 2000-2019"] if normales else [])}
     if normales:
         jour = serie.index[-1].strftime("%m-%d")
         s["normale_du_jour"] = {n: {k: round(float(v), 1) for k, v in t.loc[jour].items()} for n, t in normales.items()}
@@ -191,8 +191,8 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
     evenements = [pd.Timestamp(e) for e in s["rechauffements_majeurs"]]
     rappel = (f"<p>Réchauffement majeur cet hiver : {', '.join(date_fr(e) for e in evenements)}.</p>") if evenements else ""
     flux = s["observation"]["flux_chaleur_100hPa"]
-    normale = ("Bande grise : 8 années sur 10 entre 1991 et 2020 ; trait gris : moyenne (ERA5)." if normales else
-               "La comparaison à la normale 1991-2020 (ERA5) sera ajoutée prochainement.")
+    normale = ("Bande grise : 8 années sur 10 entre 2000 et 2019 ; trait gris : moyenne." if normales else
+               "La comparaison à la normale sera ajoutée prochainement.")
     style = (graphiques.RACINE / "src" / "style.html").read_text(encoding="utf-8")
     return f"""<!DOCTYPE html>
 <html lang="fr">
@@ -234,7 +234,7 @@ les ondes plus petites ajoutent ou retirent le reste.</p>
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0),
 de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Fiabilité : prévisions rejouées de la base S2S et de la NOAA (GEFSv12). Flux de chaleur moyen entre 45 et 75°N. Énergie par zone : composante verticale du flux d’activité d’ondes de Plumb (1985), sans son facteur de stabilité. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
-Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : ERA5, contient des informations modifiées du service Copernicus Climate Change." if normales else ""}</p>
+Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : années 2000 à 2019, archives GEFSv12 de la NOAA." if normales else ""}</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>

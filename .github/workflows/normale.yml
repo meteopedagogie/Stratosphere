@@ -1,35 +1,26 @@
-name: Normale ERA5
-# À lancer une fois à la main, quand la clé Copernicus est dans le secret CDSAPI_KEY.
+name: Normale
+# À lancer une fois à la main : archives libres de la NOAA, sans clé.
 on:
   workflow_dispatch:
-
 concurrency:
   group: normale
-
 permissions:
   contents: write
-
 jobs:
   normale:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -q -r requirements.txt cdsapi
+      - run: pip install -q -r requirements.txt
       - run: python src/normale.py
-        timeout-minutes: 325 # laisse le temps d'enregistrer les années obtenues
-        env:
-          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
-      - name: Enregistrer ce qui est prêt
-        if: always()
-        run: |
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet && exit 0
-          git commit -m "Normale ERA5 1991-2020"
-          git pull --rebase origin main
-          git push
+          git commit -m "Normale 2000-2019"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 7; done; exit 1

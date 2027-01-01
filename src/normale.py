@@ -1,56 +1,51 @@
-"""Normale 1991-2020 des indices, calculée une fois à partir d'ERA5 (Copernicus CDS, clé dans CDSAPI_KEY).
+"""Normale des indices, calculée une fois : chaque jour de 2000 à 2019 d'après l'état de départ (3 h) des rejeux GEFSv12 de la NOAA.
 
-Un relevé par jour à 12 UTC, grille de 2,5°. Chaque année est enregistrée dans data/era5/ dès qu'elle est prête :
-une relance ne reprend que les années manquantes. Écrit ensuite data/normale.csv.
+Données libres sur AWS, sans clé. Écrit data/historique.csv (vent, température, flux de chaque jour) et data/normale.csv.
 """
-import os
 import sys
-from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
 
+import cep
 import indices
+import longue
 from observer import DONNEES
 
-HISTORIQUE, NORMALE = DONNEES / "era5", DONNEES / "normale.csv"
-LATITUDES, LONGITUDES = np.arange(90, -0.1, -2.5), np.arange(0, 360, 2.5)
-NOMS = {("u", 10): "u10", ("t", 10): "t10", ("v", 100): "v100", ("t", 100): "t100"}
-REFERENCE = range(1991, 2021)
-BLOCS = (range(1991, 2001), range(2001, 2011), range(2011, 2021), range(2021, 2026), range(1979, 1991))
+NORMALE = DONNEES / "normale.csv"
+CHAMPS = {"u10": ("ugrd", "UGRD", "10 mb"), "t10": ("tmp", "TMP", "10 mb"), "v100": ("vgrd", "VGRD", "100 mb"), "t100": ("tmp", "TMP", "100 mb")}
+LATITUDES, LONGITUDES = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
 
 
-def telecharger(annees):
-    """{année: indices quotidiens}, en une seule demande : Copernicus limite le nombre de demandes en attente."""
-    import cdsapi
+def lire(jour):
     import eccodes
-    fichier = f"/tmp/era5_{annees[0]}.grib"
-    cdsapi.Client(url="https://cds.climate.copernicus.eu/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=5, sleep_max=30).retrieve(
-        "reanalysis-era5-pressure-levels",
-        {"product_type": ["reanalysis"], "variable": ["u_component_of_wind", "v_component_of_wind", "temperature"],
-         "pressure_level": ["10", "100"], "year": [str(a) for a in annees], "month": [f"{m:02d}" for m in range(1, 13)],
-         "day": [f"{d:02d}" for d in range(1, 32)], "time": ["12:00"], "grid": [2.5, 2.5], "area": [90, -180, 0, 177.5],
-         "data_format": "grib", "download_format": "unarchived"}, fichier)
-    champs = {}
-    with open(fichier, "rb") as f:
-        while (g := eccodes.codes_grib_new_from_file(f)) is not None:
-            nom = NOMS.get((eccodes.codes_get(g, "shortName"), eccodes.codes_get(g, "level")))
-            if nom:
-                v = eccodes.codes_get_values(g).reshape(len(LATITUDES), len(LONGITUDES))
-                champs.setdefault(str(eccodes.codes_get(g, "dataDate")), {})[nom] = v
+    try:
+        champs, index = {}, {}
+        for nom, (variable, court, niveau) in CHAMPS.items():
+            url = longue.REJEU.format(j=jour, m="c00", p="1-10", v=f"{variable}_pres_abv700mb")
+            if url not in index:
+                index[url] = cep.lire(url + ".idx", essais=4).decode().splitlines()
+            l = index[url]
+            i = next(i for i, x in enumerate(l) if x.split(":")[3:6] == [court, niveau, "3 hour fcst"])
+            g = eccodes.codes_new_from_message(cep.lire(url, f"{l[i].split(':')[1]}-{int(l[i + 1].split(':')[1]) - 1 if i + 1 < len(l) else ''}", 4))
+            cle = lambda k: eccodes.codes_get(g, k)
+            if cle("latitudeOfFirstGridPointInDegrees") != 90 or cle("longitudeOfFirstGridPointInDegrees") != 0:
+                raise ValueError("grille inattendue")
+            pas = round(cle("Ni") / 360)
+            champs[nom] = eccodes.codes_get_values(g).reshape(cle("Nj"), cle("Ni"))[::pas, ::pas][:91]
             eccodes.codes_release(g)
-    Path(fichier).unlink()
-    t = pd.DataFrame({pd.Timestamp(j): indices.calculer(c, LATITUDES, LONGITUDES) for j, c in champs.items() if len(c) == 4}).T.sort_index()
-    print(f"{annees[0]}-{annees[-1]} : {len(t)} jours", flush=True)
-    return {a: t[t.index.year == a] for a in annees}
+        return f"{jour:%Y-%m-%d}", indices.calculer(champs, LATITUDES, LONGITUDES)
+    except (OSError, ValueError, StopIteration) as e:
+        print(f"{jour:%Y-%m-%d} : {type(e).__name__} {e}", file=sys.stderr, flush=True)
+        return None
 
 
 def resumer(h, fenetre=7):
     """Moyenne et centiles 10 et 90 par jour de l'année, sur une fenêtre de ± `fenetre` jours."""
-    h = h.sort_index().asfreq("D")
+    h = h.sort_index().asfreq("D").interpolate(limit=3)
     h["flux40"] = indices.moyenne_glissante(h["flux"])
-    h, lignes = h["1991":"2020"], []
-    rang = h.index.dayofyear.values
+    lignes, rang = [], h.index.dayofyear.values
     for j in pd.date_range("2020-01-01", "2020-12-31"):  # année bissextile : 366 jours
         ecart = np.abs(rang - j.dayofyear)
         t = h[np.minimum(ecart, 365 - ecart) <= fenetre]
@@ -60,33 +55,16 @@ def resumer(h, fenetre=7):
     return pd.DataFrame(lignes, columns=["indice", "jour", "moyenne", "p10", "p90"]).round(2)
 
 
-def enregistrer(annees):
-    """Télécharge les années absentes de data/era5/ ; une erreur sur un bloc n'arrête pas les suivants."""
-    absentes = [a for a in annees if not (HISTORIQUE / f"{a}.csv").exists()]
-    if not absentes:
-        return
-    try:
-        for a, t in telecharger(absentes).items():
-            if len(t) < 365:
-                raise ValueError(f"{a} : {len(t)} jours seulement")
-            t.round(2).to_csv(HISTORIQUE / f"{a}.csv", index_label="date", date_format="%Y-%m-%d")
-    except Exception as e:
-        print(f"{absentes[0]}-{absentes[-1]} : {type(e).__name__} {str(e)[:300]}", file=sys.stderr, flush=True)
-
-
 def main():
-    if not os.environ.get("CDSAPI_KEY", "").strip():
-        sys.exit("Le secret CDSAPI_KEY est vide ou absent : rien n'est demandé à Copernicus.")
-    HISTORIQUE.mkdir(parents=True, exist_ok=True)
-    for bloc in BLOCS:  # une demande à la fois, la période de la normale d'abord
-        enregistrer(bloc)
-        if not NORMALE.exists() and all((HISTORIQUE / f"{a}.csv").exists() for a in REFERENCE):
-            h = pd.concat(pd.read_csv(HISTORIQUE / f"{a}.csv", parse_dates=["date"], index_col="date") for a in REFERENCE)
-            resumer(h).to_csv(NORMALE, index=False)
-            print("Normale 1991-2020 écrite", flush=True)
-    manquantes = [a for bloc in BLOCS for a in bloc if not (HISTORIQUE / f"{a}.csv").exists()]
-    if manquantes:
-        sys.exit(f"Années manquantes : {sorted(manquantes)}. Relancer l'action.")
+    with ProcessPoolExecutor(20) as groupe:
+        r = [x for x in groupe.map(lire, pd.date_range("2000-01-01", "2019-12-31"), chunksize=4) if x]
+    h = pd.DataFrame({pd.Timestamp(j): x for j, x in r}).T.sort_index()[["vent", "temperature", "flux"]].astype(float)
+    print(len(h), "jours lus sur 7305")
+    if len(h) < 7000:
+        sys.exit("Trop de jours manquants : normale non écrite.")
+    h.round(2).to_csv(DONNEES / "historique.csv", index_label="date", date_format="%Y-%m-%d")
+    resumer(h).to_csv(NORMALE, index=False)
+    print("Normale 2000-2019 écrite")
 
 
 if __name__ == "__main__":

@@ -1,17 +1,10 @@
-"""Ce qui occupe la file Copernicus de la clé : demandes en attente ou en cours, sur ECDS (S2S) et CDS (ERA5). Lecture seule."""
-import json
+"""Retire de la file Copernicus trois demandes ERA5 devenues inutiles, lancées par ce dépôt (17 h 45 et 19 h 50 UTC le 31 décembre, 0 h 54 le 1er janvier)."""
 import os
 import urllib.request
 
-for base in ("https://ecds.ecmwf.int/api", "https://cds.climate.copernicus.eu/api"):
-    for statut in ("accepted", "running", "rejected", "successful", "failed"):
-        try:
-            r = urllib.request.Request(f"{base}/retrieve/v1/jobs?status={statut}&limit=40&sortby=-created&request=true", headers={"PRIVATE-TOKEN": os.environ["CDSAPI_KEY"].strip()})
-            l = json.load(urllib.request.urlopen(r, timeout=60)).get("jobs", [])
-        except Exception as e:
-            print(base, statut, type(e).__name__, str(e)[:200])
-            continue
-        print(f"DEBUT {base[8:12]} {statut} : {len(l)}")
-        for j in l[: 40 if statut in ("accepted", "running") else 4]:
-            q = (j.get("metadata") or {}).get("request", {})
-            print(j.get("jobID"), j.get("processID"), j.get("created", "")[:16], j.get("started") and j["started"][:16], json.dumps(q.get("ids", q), ensure_ascii=False)[:420])
+for i in ("c4b684fd-1903-4011-a904-e085b3972a25", "8f96570b-e259-424a-8adf-67dc7d1c5d22", "5afa81b2-339a-445e-a51b-a6b7f7949fc9"):
+    r = urllib.request.Request(f"https://cds.climate.copernicus.eu/api/retrieve/v1/jobs/{i}", method="DELETE", headers={"PRIVATE-TOKEN": os.environ["CDSAPI_KEY"].strip()})
+    try:
+        print(i, urllib.request.urlopen(r, timeout=60).status)
+    except Exception as e:
+        print(i, type(e).__name__, str(e)[:200])

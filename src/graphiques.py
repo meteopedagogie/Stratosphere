@@ -38,7 +38,7 @@ HALO = [patheffects.withStroke(linewidth=3, foreground="white")]
 
 def sources(serie, normale=None):
     noms = [NOMS[n] for n in serie["noms"].iloc[-1].split("+")]
-    return f"Source{'s' if len(noms) > 1 else ''} : {', '.join(noms)}" + ("" if normale is None else "\nNormale : ERA5 (Copernicus)")
+    return f"Source{'s' if len(noms) > 1 else ''} : {', '.join(noms)}" + ("" if normale is None else "\nNormale 2000-2019 : archives NOAA (GEFSv12)")
 
 
 def entete(fig, titre, sous_titre, source):

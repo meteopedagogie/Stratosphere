@@ -2,7 +2,7 @@
 
 Réglages vérifiés sur 14 hivers (etude/melange_long.py) : moitié du biais moyen retirée ; poids selon le gain de chaque modèle sur la
 saison seule à l'échéance concernée, ramené vers la moyenne des modèles quand peu d'hivers le jugent. Au-delà de 4 semaines, aucun gain.
-Le modèle français (vent faux dès le premier jour) et le chinois IAP (gain nul en semaine 3) sont écartés ; NCEP n'est jugé que sur
+Le modèle français (son niveau 10 hPa contient le 50 hPa) et le chinois IAP (gain nul en semaine 3) sont écartés ; NCEP n'est jugé que sur
 5 hivers, et le japonais sur aucun : écartés aussi.
 """
 import numpy as np

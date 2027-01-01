@@ -17,6 +17,7 @@ import observer
 import alignement
 import ponderer
 import position
+import temperature
 import trajet
 import semaines
 import prevoir
@@ -166,6 +167,12 @@ class TestIndices(unittest.TestCase):
         x = np.random.default_rng(1).normal(size=4000)
         self.assertAlmostEqual(noter.crps(x, 0.0), 0.2337, delta=0.02)  # valeur théorique pour une loi normale
 
+
+class Temperature(unittest.TestCase):
+    def test_evolution(self):
+        t = pd.DataFrame({"mediane": [-66, -70, -50, -36, -45]}, index=pd.date_range("2027-01-02", periods=5))
+        creux, debut, sommet, fin = temperature.evolution(t, -65.)
+        self.assertEqual((creux, debut.day, sommet, fin.day), (-70, 3, -36, 5))
 
 class Trajet(unittest.TestCase):
     def carte(self, *centres):

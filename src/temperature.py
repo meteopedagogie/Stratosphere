@@ -97,6 +97,41 @@ def s2s():
     M.reel(DOSSIER)
 
 
+CENTRES = {"IFS": ("cep", "ecmwf"), "AIFS": ("aifs",), "NOAA": ("gefs",), "Canada": ("geps", "geps_long")}
+
+
+def resumer(jour, derniere):
+    """(table quotidienne de la synthèse : p10, mediane, p90, modeles ; {modèle: médiane par date}) après la dernière observation, modèles à parts égales ; None s'il manque des modèles."""
+    lus = {}
+    for centre, dossiers in CENTRES.items():
+        for d in dossiers:  # la prévision courte d'abord, puis la longue prend le relais
+            f = sorted((DOSSIER / d).glob("*.csv"))
+            if f and (jour - pd.Timestamp(f[-1].stem)).days <= (8 if d in ("ecmwf", "geps_long") else 2):
+                t = pd.read_csv(f[-1], parse_dates=["date"]).pivot(index="date", columns="membre", values="t")
+                t = t[t.index > derniere]
+                lus.setdefault(centre, {}).update({j: v.dropna().values for j, v in t.iterrows() if j not in lus.get(centre, {})})
+    r = []
+    for j in pd.date_range(derniere + pd.Timedelta(days=1), periods=40):
+        x = [q[j] for q in lus.values() if j in q]
+        if len(x) < 3:
+            break
+        v, p = np.concatenate(x), np.concatenate([np.full(len(q), 1 / len(q) / len(x)) for q in x])
+        i = np.argsort(v)
+        r.append((j, *np.interp([.1, .5, .9], np.cumsum(p[i]) - p[i] / 2, v[i]), len(x)))
+    if len(r) < 10:
+        return None
+    return pd.DataFrame(r, columns=["date", "p10", "mediane", "p90", "modeles"]).set_index("date"), {c: pd.Series({j: float(np.median(v)) for j, v in q.items()}) for c, q in lus.items()}
+
+
+def evolution(t, actuelle):
+    """(creux, date, sommet, date) de la médiane prévue : la plus forte hausse entre un creux et un sommet qui le suit."""
+    m = pd.concat([pd.Series({t.index[0] - pd.Timedelta(days=1): actuelle}), t["mediane"]])
+    creux = m.cummin()
+    fin = (m - creux).idxmax()
+    debut = m[:fin].idxmin()
+    return float(m[debut]), debut, float(m[fin]), fin
+
+
 def main(mode=None):
     if mode == "s2s":
         s2s()

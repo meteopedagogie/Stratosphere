@@ -100,3 +100,5 @@ Demande : prévoir où se place l'anomalie dans la stratosphère avec le réchau
 - [x] Échec de la nuit du 1er janvier (`semaines.yml`) : file S2S occupée par nos études ; réussi depuis
 - Mémoire de la calotte (1/e, 64 hivers) : 21 jours à 10 hPa, 30 à 100 hPa, 20 à 200 hPa, 9 à 500 hPa. Même région : 100 -> 200 hPa 64 %, 200 -> 500 hPa 88 % ; la perte se fait à la tropopause
 - [ ] Plus tard, après l'intégration des autres grands indices (décision de l'utilisateur) : part dynamique. 1) inversion du tourbillon potentiel : effet à 5 km de l'anomalie prévue en stratosphère ; 2) propagation des ondes (flux d'Eliassen-Palm, indice de réfraction) ; 3) pondération des scénarios, seulement si elle améliore les hivers passés
+- [x] Température à 10 hPa, 60-90°N (`src/temperature.py`, `temperature.png`) : observée, normale, prévue jusqu'à 35 jours ; retirée du graphique du vent
+- [ ] Noter cette prévision de température sur les hivers passés (GEFSv12)

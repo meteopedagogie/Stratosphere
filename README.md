@@ -62,6 +62,7 @@ Chaque jour, GitHub Actions lit les analyses de la veille du CEPMMT (IFS), de la
 - `src/ponderer.py` : poids de chaque modèle d'après ces notes
 - `src/etat.py` : description en mots et détection des réchauffements majeurs
 - `src/graphiques.py`, `src/signature.py`, `src/generer_page.py` : visuels, page, `docs/synthese.json` et situation ci-dessus
+- `src/temperature.py` : température à 10 hPa prévue jusqu'à 35 jours (`data/temperature/`)
 - `src/trajet.py` : anomalies anticycloniques et dépressionnaires prévues à 30, 20, 15 et 5 km d'altitude, jusqu'à 35 jours (`data/trajet/`)
 - `src/galerie.py` : tous les graphiques sur cette page ; fichiers sur la branche `graphiques`, remplacée chaque jour
 - `src/normale.py` : normale 2000-2019 d'après les archives GEFSv12 de la NOAA (une seule fois, sans clé, action « Normale »)

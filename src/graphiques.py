@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+import matplotlib.dates
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -123,23 +124,53 @@ def panneau_vent(ax, s, normale):
     for j in etat.rechauffements_majeurs(s["vent_max"]):
         if j in vent.index:
             ax.annotate(f"Réchauffement majeur\n{etat.date_fr(j, False)}", (j, vent[j]), xytext=(0, 62), textcoords="offset points", ha="center",
-                        fontsize=11, weight="bold", color=CHAUD, zorder=6, arrowprops={"arrowstyle": "-", "color": CHAUD, "lw": 1.3, "shrinkB": 3})
+                        fontsize=11, weight="bold", color=CHAUD, zorder=6, arrowprops={"arrowstyle": "-", "color": CHAUD, "lw": 1.3, "shrinkB": 3}).set_path_effects(HALO)
     ax.text(0.005, 1.03, "Vent à 10 hPa et 60°N (sous 0 : vent d’est)", transform=ax.transAxes, fontsize=12, weight="bold", color=VENT)
 
 
 def etat_vortex(serie, normales):
-    """Vent et température du vortex depuis le 1er octobre."""
+    """Vent du vortex depuis le 1er octobre."""
     s = saison(serie)
-    fig = plt.figure(figsize=(8, 6.6))
-    haut, bas = fig.add_axes([0.075, 0.5, 0.8, 0.31]), fig.add_axes([0.075, 0.145, 0.8, 0.25])
-    panneau_vent(haut, s, normales.get("vent"))
-    courbe(bas, s["temperature"], CHAUD, normales.get("temperature"), " °C")
-    bas.text(0.005, 1.04, "Température du pôle à 10 hPa (60-90°N)", transform=bas.transAxes, fontsize=12, weight="bold", color=CHAUD)
-    bas.margins(y=0.15)
-    axe_temps(haut, s.index, False)
-    axe_temps(bas, s.index)
+    fig = plt.figure(figsize=(8, 5))
+    ax = fig.add_axes([0.075, 0.2, 0.8, 0.535])
+    panneau_vent(ax, s, normales.get("vent"))
+    axe_temps(ax, s.index)
     entete(fig, etat.titre(serie["vent"]), f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie, normales.get("vent")))
     return fig
+
+
+def creer_temperature(serie, normale, t, titre, sommet):
+    """Température à 10 hPa depuis le 1er octobre, puis prévue. sommet : (valeur, date) à annoter, ou None."""
+    def figure():
+        o = saison(serie)["temperature"]
+        fig = plt.figure(figsize=(8, 5.6))
+        ax = fig.add_axes([0.085, 0.25, 0.875, 0.52])
+        index = o.index.append(t.index)
+        if normale is not None:
+            n = normale.reindex(index.strftime("%m-%d"))
+            ax.fill_between(index, n["p10"], n["p90"], color="#e6ebef", lw=0, zorder=1)
+            ax.plot(index, n["moyenne"], color="#8b98a3", lw=1.4, zorder=2)
+        ax.plot(o.index, o, color=CHAUD, lw=2.6, zorder=5)
+        lien = pd.DataFrame({"p10": o.iloc[-1], "mediane": o.iloc[-1], "p90": o.iloc[-1]}, index=[o.index[-1]])
+        p = pd.concat([lien, t[["p10", "mediane", "p90"]]])
+        ax.fill_between(p.index, p["p10"], p["p90"], color=CHAUD, alpha=0.2, lw=0, zorder=3)
+        ax.plot(p.index, p["mediane"], color=CHAUD, lw=2.4, ls=(0, (3, 1.3)), zorder=4)
+        ax.axvline(o.index[-1], color=ENCRE, lw=1.2, zorder=4)
+        ax.margins(y=0.1)
+        axe_temps(ax, index)
+        haut, auj = ax.get_xaxis_transform(), matplotlib.dates.date2num(o.index[-1])
+        ax.annotate("Prévu", (auj, 1), xycoords=haut, xytext=(6, 6), textcoords="offset points", fontsize=12, weight="bold")
+        ax.annotate("Observé", (auj, 1), xycoords=haut, xytext=(-6, 6), textcoords="offset points", fontsize=12, color=DISCRET, ha="right")
+        ax.annotate(f"{etat.nombre(o.iloc[-1])} °C", (o.index[-1], o.iloc[-1]), xytext=(-8, 12), textcoords="offset points", ha="right", fontsize=13, weight="bold", color=CHAUD, zorder=7).set_path_effects(HALO)
+        if sommet:
+            ax.plot(sommet[1], sommet[0], "o", color=CHAUD, ms=8, zorder=7)
+            ax.annotate(f"{etat.nombre(sommet[0])} °C", (sommet[1], sommet[0]), xytext=(13, 9), textcoords="offset points", ha="left", va="center", fontsize=13, weight="bold", color=CHAUD, zorder=8).set_path_effects(HALO)
+        ax.yaxis.set_major_formatter(lambda v, _: etat.nombre(v))
+        fig.text(0.085, 0.137, "Teinte orange : 8 scénarios sur 10", fontsize=11, color=CHAUD, va="center")
+        fig.text(0.96, 0.137, "Gris : 8 années sur 10, et moyenne", fontsize=11, color=DISCRET, ha="right", va="center")
+        entete(fig, titre, "Température autour du pôle à 30 km d’altitude (10 hPa, 60-90°N), en °C", "Sources : CEPMMT, NOAA, Canada\nNormale 2000-2019 : archives NOAA (GEFSv12)")
+        return fig
+    enregistrer({"temperature": figure})
 
 
 def flux_et_vent(serie, normales):

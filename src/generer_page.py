@@ -21,6 +21,7 @@ from galerie import galerie
 import prevoir
 import trajet
 import semaines
+import temperature
 from etat import date_fr, nombre
 from observer import DONNEES, lire_carte, lire_serie, lire_sources
 
@@ -200,6 +201,45 @@ def section_alignement(s):
 <p class="discret">Fréquences sur 63 hivers, hors des semaines qui suivent une rupture : 3 % sans signal, 9 % avec un, 19 % avec deux, 41 % avec trois. L’énergie fait l’essentiel du travail, et au-delà de 10 à 15 jours ces signaux n’annoncent presque plus rien.
 Les modèles, qui calculent la suite, passent avant cette statistique : voir la prévision du vent.</p>
 </section>"""
+
+
+def titre_temperature(e):
+    creux, _, sommet, fin = e
+    if sommet - creux < 12:
+        return "Température : pas de réchauffement net prévu"
+    return f"Réchauffement d’environ {5 * round((sommet - creux) / 5)} °C prévu d’ici le {date_fr(fin, False)}"
+
+
+def section_temperature(r, normale, maintenant):
+    if not r:
+        return ""
+    t, modeles, (creux, debut, sommet, fin) = r
+    j = derniere_commune(modeles)
+    valeurs = "".join(f"<td>{nombre(q[j])} °C</td>" for q in modeles.values() if j in q)
+    noms = "".join(f"<th>{n}</th>" for n, q in modeles.items() if j in q)
+    repere = ""
+    if normale is not None:
+        n = normale.loc[f"{fin:%m-%d}"]
+        rang = "au-dessus de 9 années sur 10" if sommet > n["p90"] else "plus doux que la moyenne" if sommet > n["moyenne"] else "plus froid que la moyenne"
+        repere = f" C’est {rang} à cette date (moyenne : {nombre(n['moyenne'])} °C)."
+    texte = (f"La température passerait d’environ {nombre(creux)} °C vers le {date_fr(debut, False)} à {nombre(sommet)} °C vers le {date_fr(fin, False)}, soit {nombre(sommet - creux)} °C de plus.{repere}"
+             if sommet - creux >= 12 else f"Les modèles ne prévoient pas de hausse nette : {nombre(creux)} °C au plus bas, {nombre(sommet)} °C ensuite.{repere}")
+    return f"""<section>
+<h2>La température à 30 km d’altitude</h2>
+<a href="temperature.png"><img src="temperature.png?{maintenant:%Y%m%d%H}" width="1600" height="1120" alt="Température autour du pôle à 10 hPa : observée depuis le 1er octobre, puis prévue, comparée à la normale."></a>
+<p>{texte}</p>
+<div class="tableau"><table>
+<thead><tr><th>Modèle</th>{noms}</tr></thead>
+<tbody><tr><td>Le {date_fr(j, False)}</td>{valeurs}</tr></tbody>
+</table></div>
+<p class="discret">Moyenne entre 60 et 90°N : au-dessus d’un point précis, la hausse peut être bien plus forte. Un réchauffement ne devient « majeur » que si le vent passe aussi à l’est à 60°N.
+Jusqu’au 15e jour : IFS, AIFS, NOAA et Canada à parts égales ; ensuite sans l’AIFS, qui s’arrête là : la courbe peut alors se décaler de quelques degrés. La qualité de cette prévision de température n’a pas encore été mesurée sur les hivers passés.</p>
+</section>"""
+
+
+def derniere_commune(modeles):
+    """Dernière date couverte par tous les modèles."""
+    return min(q.index.max() for q in modeles.values())
 
 
 def titre_trajet(r):
@@ -387,6 +427,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 <p class="discret">Observation du {date_fr(jour)}.</p>
 </section>
 {section_prevision(s["prevision"], maintenant, titre_prevision)}
+{section_temperature(s.pop("_temperature", None), normales.get("temperature"), maintenant)}
 {section_trajet(s.get("_trajet"), maintenant)}
 {section_alignement(s.get("alignement"))}
 {section_semaines(s["semaines_3_4"], maintenant)}
@@ -398,7 +439,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 <a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
 <p class="discret">Un vortex solide est rond et proche du pôle. Son centre est aujourd’hui à {nombre(90 - d.centre_lat)}° du pôle, côté {etat.secteur(d.centre_lon)},
 et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
-<a href="vortex.png"><img src="vortex.png?{v}" width="1600" height="1320" alt="Vent à 10 hPa et 60°N, et température du pôle à 10 hPa, depuis le 1er octobre."></a>
+<a href="vortex.png"><img src="vortex.png?{v}" width="1600" height="1000" alt="Vent à 10 hPa et 60°N depuis le 1er octobre."></a>
 <p class="discret">On parle de réchauffement majeur quand ce vent passe à l’est entre novembre et mars. {normale}</p>
 </section>
 <section>
@@ -484,6 +525,16 @@ def main():
     except (OSError, ValueError, KeyError) as e:
         print(f"position : {type(e).__name__} {e}", file=sys.stderr)
         s["_position"] = None
+    try:
+        if (r := temperature.resumer(pd.Timestamp(maintenant.date()), jour)):
+            t, medianes = r
+            e = temperature.evolution(t, float(serie["temperature"].iloc[-1]))
+            graphiques.creer_temperature(serie, normales.get("temperature"), t, titre_temperature(e), e[2:] if e[2] - e[0] >= 12 else None)
+            s["_temperature"] = (t, medianes, e)
+            s["temperature_10hPa"] = {"unite": "°C, moyenne 60-90°N, modèles à parts égales", "creux": {"date": f"{e[1]:%Y-%m-%d}", "valeur": round(e[0], 1)}, "sommet": {"date": f"{e[3]:%Y-%m-%d}", "valeur": round(e[2], 1)},
+                                      "jours": [{"date": f"{d:%Y-%m-%d}", **{k: round(float(l[k]), 1) for k in ("p10", "mediane", "p90")}} for d, l in t.iterrows()]}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"température : {type(e).__name__} {e}", file=sys.stderr)
     try:
         s["_trajet"] = r = trajet.resumer(pd.Timestamp(maintenant.date()))
         if len(r) >= 3:

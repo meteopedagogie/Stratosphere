@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2027-01-01T13:47Z",
+ "genere_le": "2027-01-01T14:17Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "Vortex polaire en net ralentissement",
@@ -426,14 +426,14 @@
    "fin": "2027-01-08",
    "ecart_100hPa": 0.5,
    "ecart_sol": -0.1,
-   "probabilite_sol_affaibli": 29
+   "probabilite_sol_affaibli": 17
   },
   "semaine_2": {
    "debut": "2027-01-09",
    "fin": "2027-01-15",
    "ecart_100hPa": 0.8,
-   "ecart_sol": 0.3,
-   "probabilite_sol_affaibli": 72
+   "ecart_sol": 0.2,
+   "probabilite_sol_affaibli": 69
   }
  }
 }

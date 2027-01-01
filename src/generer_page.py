@@ -16,6 +16,7 @@ import ponderer
 import position
 import alignement
 import descente
+from galerie import galerie
 import prevoir
 import semaines
 from etat import date_fr, nombre
@@ -342,10 +343,9 @@ Définition du réchauffement majeur : Charlton et Polvani (2007), daté du prem
 def ecrire_readme(serie, s):
     debut, fin, v = "<!-- situation -->", "<!-- /situation -->", s["genere_le"].replace("-", "").replace(":", "")
     evenements = ", ".join(date_fr(pd.Timestamp(e)) for e in s["rechauffements_majeurs"]) or "aucun"
-    images = "\n".join(f'<a href="{SITE}"><img src="{SITE}{n}.png?{v}" width="49%" alt="{a}"></a>'
-                       for n, a in (("carte", "Carte du vortex polaire"), ("flux", "Flux de chaleur et vent du vortex")))
+    images = galerie((DOCS / "index.html").read_text(encoding="utf-8"), DOCS, v)
     texte = (f"- **Le {date_fr(serie.index[-1])}** : {etat.titre(serie['vent'])}. {etat.detail(serie['vent'])}\n"
-             f"- **Réchauffement majeur cet hiver** : {evenements}\n\n**[Tous les graphiques et le détail]({SITE})**\n\n{images}")
+             f"- **Réchauffement majeur cet hiver** : {evenements}\n\n**[La page complète, avec les explications]({SITE})**\n\n{images}")
     avant, reste = README.read_text(encoding="utf-8").split(debut)
     README.write_text(f"{avant}{debut}\n{texte}\n{fin}{reste.split(fin)[1]}", encoding="utf-8")
 

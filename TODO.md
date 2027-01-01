@@ -83,3 +83,5 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] Régimes du dépôt MJO repris tels quels (`data/position/modele_regimes.npz`, 90 % de jours identiques) ; si le dépôt MJO refait son modèle, recopier le fichier
 - [x] Régime et position (`etude/regimes_position.py`) : la position explique mieux le vrai froid en France que le nom du régime (gain hors échantillon 13 % contre 8 %, 15 % ensemble). Anticyclone sur l'Europe : 0 à 1 % de vrai froid dans tous les régimes
 - [x] Vortex à 15 km et régimes : deux à trois semaines après, NAO− 31 à 33 % s'il est affaibli, 10 à 14 % s'il est fort ; NAO+ 20 à 24 % contre 38 à 40 %. Après 24 ruptures depuis 1979 : NAO− 30 % contre 21 % d'habitude
+
+- [x] Tous les graphiques visibles sur la page d'accueil du dépôt (`src/galerie.py`), fichiers sur la branche `graphiques`, remplacée chaque jour par un seul enregistrement (même système que le dépôt MJO)

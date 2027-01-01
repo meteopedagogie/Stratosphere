@@ -1,0 +1,35 @@
+name: Cartes à 500 hPa
+# Gros fichiers gardés sur la branche « donnees », hors de la branche principale.
+on:
+  workflow_dispatch:
+    inputs:
+      commandes: {description: "Liste JSON de commandes Python", default: '["etude/cartes_era5.py", "etude/cartes_hiver.py"]'}
+permissions:
+  contents: write
+jobs:
+  cartes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        commande: ${{ fromJSON(inputs.commandes) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r requirements.txt xarray zarr gcsfs dask
+      - run: python ${{ matrix.commande }}
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv cartes /tmp/cartes || exit 0
+          git fetch origin donnees && git checkout -f -B donnees origin/donnees || { git checkout --orphan donnees; git rm -rfq . ; }
+          for i in 1 2 3 4 5; do
+            mkdir -p cartes; cp /tmp/cartes/* cartes/; git add cartes
+            git diff --cached --quiet && exit 0
+            git commit -qm "Cartes"; git push origin donnees && exit 0
+            sleep $((RANDOM % 9 + 3)); git fetch origin donnees; git reset -q --hard origin/donnees
+          done; exit 1

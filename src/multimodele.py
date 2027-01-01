@@ -43,15 +43,15 @@ def echeances(p):
 
 def demander(jeu, choix, fichier):
     import cdsapi
-    for essai in range(8):
+    for essai in range(18):
         try:
             cdsapi.Client(url=API, key=os.environ["CDSAPI_KEY"].strip(), quiet=True, progress=False, retry_max=5, sleep_max=30).retrieve(
                 jeu, {**BASE, **choix, "data_format": "grib", "area": [61.5, -180, 58.5, 180]}, fichier)
             return lire(fichier)
         except Exception as e:  # file pleine : on laisse passer la demande précédente
-            if "queued requests" not in str(e) or essai == 7:
+            if "queued requests" not in str(e) or essai == 17:
                 raise
-            time.sleep(180)
+            time.sleep(600)
 
 
 def lire(fichier):

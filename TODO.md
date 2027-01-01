@@ -94,3 +94,9 @@ Demande : prévoir où se place l'anomalie dans la stratosphère avec le réchau
 - [x] Fiabilité de la position (335 prévisions GEFSv12, `data/trajet/bilan.csv`) : erreur médiane aux jours 16-20 de 1 100 km à 30 et 20 km, 1 600 km à 15 km, 3 100 km à 5 km ; hasard 2 700 à 4 100 km
 - [x] Découpage du vortex vérifié sur les ruptures passées : déplacé (centre au sud de 66°N) 5 % des périodes d'hiver, scindé 2 %
 - [ ] Poids par modèle et par altitude (parts égales pour l'instant) ; animation jour par jour à 10 hPa
+
+## Contrôle du 1er janvier 2027 et suite
+- [x] Repère « d'habitude » des semaines 3 et 4 : calculé à ± 10 jours (une seule semaine par hiver donnait une médiane qui sautait de 32 à 17 m/s en une semaine)
+- [x] Échec de la nuit du 1er janvier (`semaines.yml`) : file S2S occupée par nos études ; réussi depuis
+- Mémoire de la calotte (1/e, 64 hivers) : 21 jours à 10 hPa, 30 à 100 hPa, 20 à 200 hPa, 9 à 500 hPa. Même région : 100 -> 200 hPa 64 %, 200 -> 500 hPa 88 % ; la perte se fait à la tropopause
+- [ ] Plus tard, après l'intégration des autres grands indices (décision de l'utilisateur) : part dynamique. 1) inversion du tourbillon potentiel : effet à 5 km de l'anomalie prévue en stratosphère ; 2) propagation des ondes (flux d'Eliassen-Palm, indice de réfraction) ; 3) pondération des scénarios, seulement si elle améliore les hivers passés

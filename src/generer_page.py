@@ -281,7 +281,7 @@ def section_colonne(r, maintenant):
 </table></div>
 <p>La stratosphère se prévoit mieux que le temps vers 5 km. C’est pour cela qu’on la suit : elle indique plus tôt la région où l’anomalie a une chance de descendre.</p>
 <p>Mais la descente n’est pas automatique. Sur 64 hivers, une anomalie marquée à 30 km se retrouve au même moment dans la même région à 20 km 72 fois sur 100, et de 20 à 15 km 76 fois sur 100. De 15 à 5 km, ce n’est plus que 56 fois sur 100.
-Un hasard complet donnerait environ 27 fois sur 100. Directement de 30 à 5 km, le lien tombe à 26 fois sur 100, soit presque le hasard : c’est l’étage de 15 km qui compte.
+Un hasard complet donnerait environ 27 fois sur 100. Directement de 30 à 5 km, le lien tombe à 26 fois sur 100, soit presque le hasard. L’étage de 15 km sert donc de relais, et le passage le plus difficile est juste en dessous, à la base de la stratosphère.
 Et la position vers 15 km renseigne sur celle vers 5 km pendant environ 5 jours, pas au-delà.</p>
 <p class="discret">La dernière étape, sous le pointillé, est donc la plus incertaine : au-delà de 10 jours, la ligne « 5 km » est une tendance, pas une prévision.
 « Position utile » : tant que l’erreur reste nettement plus faible que celle d’une position tirée d’un autre hiver, d’après 335 prévisions rejouées de la NOAA sur 20 hivers.</p>

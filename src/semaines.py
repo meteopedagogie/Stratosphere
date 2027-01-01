@@ -58,11 +58,11 @@ def poids(ages, jours, tailles):
 
 
 def saison(jours):
-    """Vent moyen et fréquence du vent d'est aux mêmes dates, hivers 2000-2001 à 2019-2020."""
+    """Vent moyen et fréquence du vent d'est, hivers 2000-2001 à 2019-2020, à moins de 10 jours de ces dates : une seule semaine par hiver donnerait un repère trop irrégulier."""
     o = pd.read_csv(LONGUE / "reference.csv", parse_dates=["date"]).set_index("date")["vent"]
-    x = [o.reindex([j - pd.DateOffset(years=jours[0].year - a) for j in jours]).dropna() for a in range(2000, 2021)]
+    x = [o.reindex([j - pd.DateOffset(years=jours[0].year - a) + pd.Timedelta(days=d) for j in jours]).dropna() for a in range(2000, 2021) for d in (-10, -5, 0, 5, 10)]
     x = [v for v in x if len(v) >= 5]
-    return (np.quantile([v.mean() for v in x], [.1, .5, .9]), float(np.mean([v.min() < 0 for v in x]))) if len(x) >= 10 else None
+    return (np.quantile([v.mean() for v in x], [.1, .5, .9]), float(np.mean([v.min() < 0 for v in x]))) if len(x) >= 50 else None
 
 
 def resumer(jour):

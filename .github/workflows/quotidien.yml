@@ -65,6 +65,10 @@ jobs:
         run: python src/position.py
         continue-on-error: true
         timeout-minutes: 20
+      - name: Alignement des signaux
+        run: python src/alignement.py
+        continue-on-error: true
+        timeout-minutes: 15
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données

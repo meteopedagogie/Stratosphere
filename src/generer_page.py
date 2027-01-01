@@ -14,6 +14,7 @@ import noter
 import observer
 import ponderer
 import position
+import alignement
 import descente
 import prevoir
 import semaines
@@ -178,6 +179,26 @@ Prévoir le sol reste difficile : d’après 20 hivers de prévisions rejouées,
 </section>"""
 
 
+def section_alignement(s):
+    if s is None:
+        return ""
+    noms = {"blocages": "Blocages vers 5 km : Oural, Scandinavie, dépression des Aléoutiennes (10 jours)", "energie": "Énergie qui monte vers la stratosphère (10 jours)", "vortex": "Vortex déjà affaibli vers 20 km"}
+    lignes = "\n".join(f"<tr><td>{noms[k]}</td><td>{'Oui' if v > alignement.SEUIL else 'Non'}</td></tr>" for k, v in s["valeurs"].items())
+    titre = {0: "Aucun signal d’alerte sur trois", 1: "Un signal d’alerte sur trois", 2: "Deux signaux d’alerte sur trois", 3: "Les trois signaux d’alerte sont allumés"}[s["signaux"]]
+    return f"""<section>
+<h2>{titre}</h2>
+<div class="tableau"><table>
+<thead><tr><th>Signal</th><th>Allumé</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p>Dans le passé, une situation comme celle-ci a été suivie d’une rupture dans les 15 jours dans {s["rupture_15_jours"]} % des cas, contre {s["habituel"]} % d’habitude.</p>
+<p class="discret">Fréquences sur 63 hivers, hors des semaines qui suivent une rupture : 3 % sans signal, 9 % avec un, 19 % avec deux, 41 % avec trois. L’énergie fait l’essentiel du travail, et au-delà de 10 à 15 jours ces signaux n’annoncent presque plus rien.
+Les modèles, qui calculent la suite, passent avant cette statistique : voir la prévision du vent.</p>
+</section>"""
+
+
 def titre_position(s):
     if s["vrai_froid_france"] < 12:
         return "Anticyclone mal placé pour un vrai froid"
@@ -189,6 +210,20 @@ def section_position(r, maintenant):
         return ""
     plage = lambda s: f"{date_fr(pd.Timestamp(s['debut']), False)} au {date_fr(pd.Timestamp(s['fin']), False)}"
     lignes = "\n".join(f"<tr><td>{plage(r[p][1])}</td><td>{r[p][1]['vrai_froid_france']} %</td><td>{r[p][1]['froid_basse_couche_france']} %</td><td>{r[p][1]['vrai_froid_allemagne_alpes']} %</td></tr>" for p in ("6-10", "11-15"))
+    g = [r[p][1].get("regimes") for p in ("6-10", "11-15")]
+    regimes = ""
+    if all(g):
+        froid = {"NAO+": 5, "NAO−": 29, "Blocage scandinave": 16, "Dorsale atlantique": 38, "Peu marqué": 27}  # etude/regimes_position.py
+        regimes = f"""<h3>Les régimes de temps, et pourquoi leur nom ne suffit pas</h3>
+<div class="tableau"><table>
+<thead><tr><th>Régime</th><th>{plage(r["6-10"][1])}</th><th>{plage(r["11-15"][1])}</th><th>Vrai froid en France, d’habitude</th></tr></thead>
+<tbody>
+{"".join(f"<tr><td>{n}</td><td>{g[0][n]} %</td><td>{g[1][n]} %</td><td>{froid[n]} %</td></tr>" for n in froid)}
+</tbody>
+</table></div>
+<p>Un même régime peut donner un temps opposé. Un blocage scandinave centré au nord de 63°N apporte un vrai froid en France 27 fois sur 100. Centré entre 54 et 60°N, c’est 5 fois sur 100, mais 36 fois sur 100 du froid de basse couche.
+Et quel que soit le régime, un anticyclone centré sur l’Europe n’a presque jamais apporté de vrai froid.</p>
+"""
     return f"""<section>
 <h2>Et sur la carte : l’anticyclone est-il bien placé ?</h2>
 <a href="position.png"><img src="position.png?{maintenant:%Y%m%d%H}" width="1600" height="1420" alt="Position prévue de l’anticyclone à 500 hPa dans chaque scénario, et chances de vrai froid en France selon cette position."></a>
@@ -198,7 +233,7 @@ def section_position(r, maintenant):
 {lignes}
 </tbody>
 </table></div>
-<p class="discret">Le vrai froid est mesuré vers 1 500 m (850 hPa) ; il concerne d’habitude 20 % des périodes d’hiver. Le froid de basse couche, lui, reste piégé près du sol sous de l’air doux.
+{regimes}<p class="discret">Le vrai froid est mesuré vers 1 500 m (850 hPa) ; il concerne d’habitude 20 % des périodes d’hiver. Le froid de basse couche, lui, reste piégé près du sol sous de l’air doux.
 La carte s’arrête à 10 jours : d’après 20 hivers de prévisions rejouées, la position de l’anticyclone n’est presque plus prévisible ensuite. Le risque de vrai froid, lui, garde un peu de valeur jusqu’à 15 jours.
 Sur 64 hivers, un anticyclone centré entre la France et l’Europe centrale n’a presque jamais apporté de vrai froid en France. Placé entre le Groenland et la mer de Norvège, il en a apporté environ une fois sur deux.
 Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % aux mêmes dates sur l’ensemble des hivers). C’est un vortex affaibli vers 15 km, avec ou sans rupture, qui fait un peu pencher la balance : 24 % de vrai froid deux à trois semaines plus tard, contre 16 % quand il est fort.</p>
@@ -270,6 +305,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 <p class="discret">Observation du {date_fr(jour)}.</p>
 </section>
 {section_prevision(s["prevision"], maintenant, titre_prevision)}
+{section_alignement(s.get("alignement"))}
 {section_semaines(s["semaines_3_4"], maintenant)}
 {section_descente(s.pop("_descente"), maintenant)}
 {section_position(s.pop("_position"), maintenant)}
@@ -344,6 +380,11 @@ def main():
     except (OSError, ValueError, KeyError) as e:  # cette partie ne doit jamais bloquer le reste de la page
         print(f"semaines 3 et 4 : {type(e).__name__} {e}", file=sys.stderr)
         s["semaines_3_4"] = []
+    try:
+        s["alignement"] = alignement.resumer(pd.Timestamp(maintenant.date()))
+    except (OSError, ValueError, KeyError) as e:
+        print(f"alignement : {type(e).__name__} {e}", file=sys.stderr)
+        s["alignement"] = None
     try:
         s["_descente"] = r = descente.resumer(jour)
         if r:

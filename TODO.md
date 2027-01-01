@@ -77,3 +77,9 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] MJO (dépôt MJO, 1991-2022) : phases 2-3 suivies de moins de vrai froid en France (11 à 15 % contre 20 %), 6-7 d'un peu plus (25 %) ; aucun gain hors échantillon, non retenu
 - [x] Vortex à 100 hPa, 1959-2022 : vrai froid France aux jours 13 à 22, 24 % s'il est affaibli, 16 % s'il est fort ; écart plus petit avant 1991 (+4 à 6 points) qu'après (+8 à 14) ; gain de prévision hors échantillon presque nul. Un penchant, pas une prévision
 - [x] Descente, poids par modèle (`etude/noter_calotte.py`) : IFS premier (100 hPa 67, 46, 24 % aux semaines 2, 3, 4 ; sol 42, 23, 12 %), puis Canada et NOAA. Semaines 3 et 4 à 15 km sur la page
+
+## Alignement et régimes (1er janvier 2027)
+- [x] Alignement (`etude/alignement_passe.py`, `src/alignement.py`) : rupture dans les 15 jours 3, 9, 19, 41 % avec 0, 1, 2, 3 signaux (habituel 9 %), vrai avant comme depuis 1991 (45 et 36 % avec trois). Jugé hiver par hiver : gain de 15 % à 1-10 jours, presque tout par l'énergie ; rien au-delà de 10 jours. Les blocages seuls n'apportent presque rien
+- [x] Régimes du dépôt MJO repris tels quels (`data/position/modele_regimes.npz`, 90 % de jours identiques) ; si le dépôt MJO refait son modèle, recopier le fichier
+- [x] Régime et position (`etude/regimes_position.py`) : la position explique mieux le vrai froid en France que le nom du régime (gain hors échantillon 13 % contre 8 %, 15 % ensemble). Anticyclone sur l'Europe : 0 à 1 % de vrai froid dans tous les régimes
+- [x] Vortex à 15 km et régimes : deux à trois semaines après, NAO− 31 à 33 % s'il est affaibli, 10 à 14 % s'il est fort ; NAO+ 20 à 24 % contre 38 à 40 %. Après 24 ruptures depuis 1979 : NAO− 30 % contre 21 % d'habitude

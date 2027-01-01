@@ -1,0 +1,16 @@
+{
+ "ecart_type": {
+  "oural": 120.9,
+  "scandinavie": 124.3,
+  "aleoutiennes": 111.0
+ },
+ "blocages": 0.492,
+ "energie": 0.652,
+ "frequences": {
+  "0": 3,
+  "1": 9,
+  "2": 19,
+  "3": 41
+ },
+ "habituel": 9
+}

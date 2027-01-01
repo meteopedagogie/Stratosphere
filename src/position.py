@@ -21,6 +21,7 @@ DOSSIER = DONNEES / "position"
 LAT, LON, LAT_E, LON_E = np.arange(90, 19, -3), np.arange(0, 360, 3), np.arange(72, 29, -3), np.arange(-15, 46, 3)
 CENTRE_LAT, CENTRE_LON = (36, 78), (-60, 60)
 REGIONS = {"france": ((43, 50), (-3, 7)), "allemagne": ((46, 54), (7, 15))}
+REGIMES, ACCORD_MIN = ("NAO+", "NAO−", "Blocage scandinave", "Dorsale atlantique"), 0.25
 PERIODES = {"6-10": range(6, 11), "11-15": range(11, 16)}
 
 
@@ -56,6 +57,29 @@ def centre(ecart):
         if q[a, b] >= voisins.max():
             return int(LAT[i][a]), int(lon[j][b]), round(float(q[a, b]))
     return np.nan, np.nan, np.nan
+
+
+def regimes(z, dates):
+    """Régime du dépôt MJO (NAO+, NAO−, blocage scandinave, dorsale atlantique) pour des cartes d'altitude à 500 hPa ; « Peu marqué » si aucune carte type ne ressemble.
+
+    Même modèle (data/modele_regimes.npz du dépôt MJO, quatre groupes), appliqué à nos cartes à 3° ramenées sur sa grille à 2,5°.
+    """
+    m = np.load(DOSSIER / "modele_regimes.npz")
+    la, lo = np.arange(20, 80.1, 2.5), np.arange(-90, 40.1, 2.5)
+    x, y = (lo % 360) / 3, np.clip((90 - la) / 3, 0, len(LAT) - 1)
+    j, i = x.astype(int), np.minimum(y.astype(int), len(LAT) - 2)
+    a = z[..., j] * (1 - (x - j)) + z[..., (j + 1) % len(LON)] * (x - j)
+    a = a[..., i, :] * (1 - (y - i))[:, None] + a[..., i + 1, :] * (y - i)[:, None]
+    t = 2 * np.pi * np.outer(dates.dayofyear, (1, 2, 3)) / 365.25
+    saison = np.hstack([np.ones((len(dates), 1)), np.stack([np.cos(t), np.sin(t)], axis=2).reshape(len(dates), 6)])
+    a = a - (saison @ m["saison"]).reshape(a.shape) - np.polyval(m["tendance"], np.asarray((dates - pd.Timestamp("1979-01-01")).days) / 365.25)[:, None, None]
+    a = (a * np.sqrt(np.cos(np.radians(la)))[:, None]).reshape(len(a), -1)
+    n = (((a - m["moyenne"]) @ m["eof"].T)[:, None] - m["centres"])
+    n = (n ** 2).sum(axis=2).argmin(axis=1)
+    types = (m["centres"] @ m["eof"] + m["moyenne"])[n]
+    a, types = a - a.mean(1, keepdims=True), types - types.mean(1, keepdims=True)
+    accord = (a * types).sum(1) / np.sqrt((a ** 2).sum(1) * (types ** 2).sum(1))
+    return np.where(accord >= ACCORD_MIN, np.array(REGIMES)[n], "Peu marqué")
 
 
 def region(ecart, nom):
@@ -116,8 +140,9 @@ def calculer(modele, jour):
         for membre, c in sorted(sommes.items()):
             if all(len(c.get(x, ())) == len(jours) for x in n):
                 m = {x: np.mean(c[x], axis=0) for x in n}
-                lignes.append((nom, f"{dates[0]:%Y-%m-%d}", f"{dates[-1]:%Y-%m-%d}", membre, *centre(m["z500"]), *(round(region(m[t], r), 1) for r in REGIONS for t in ("t850", "t2m"))))
-    return pd.DataFrame(lignes, columns=["periode", "debut", "fin", "membre", "latitude", "longitude", "ecart", *(f"{t}_{r}" for r in REGIONS for t in ("t850", "t2m"))])
+                regime = regimes((m["z500"] + n["z500"].mean(0))[None], dates[2:3])[0]
+                lignes.append((nom, f"{dates[0]:%Y-%m-%d}", f"{dates[-1]:%Y-%m-%d}", membre, *centre(m["z500"]), *(round(region(m[t], r), 1) for r in REGIONS for t in ("t850", "t2m")), regime))
+    return pd.DataFrame(lignes, columns=["periode", "debut", "fin", "membre", "latitude", "longitude", "ecart", *(f"{t}_{r}" for r in REGIONS for t in ("t850", "t2m")), "regime"])
 
 
 def garder(modele, jour):
@@ -151,6 +176,7 @@ def resumer(jour):
         p = lambda masque: round(100 * float(masque.groupby(g["modele"]).mean().mean()))
         r[nom] = (g, {"debut": g["debut"].min(), "fin": g["fin"].max(), "modeles": len(tables), "vrai_froid_france": p(g["t850_france"] < float(c["seuil_france"])),
                       "vrai_froid_allemagne_alpes": p(g["t850_allemagne"] < float(c["seuil_allemagne"])), "froid_basse_couche_france": p((g["t850_france"] > 0) & (g["t2m_france"] < -1)),
+                      "regimes": {q: p(g["regime"] == q) for q in (*REGIMES, "Peu marqué")} if "regime" in g else {},
                       "ecart_t850_france": round(float(g.groupby("modele")["t850_france"].median().mean()), 1), "ecart_t2m_france": round(float(g.groupby("modele")["t2m_france"].median().mean()), 1)})
     return r
 

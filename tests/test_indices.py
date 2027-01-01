@@ -14,6 +14,7 @@ import indices
 import normale
 import noter
 import observer
+import alignement
 import ponderer
 import position
 import semaines
@@ -142,6 +143,22 @@ class TestIndices(unittest.TestCase):
         self.assertEqual(position.centre(z), (60, 15, 200.0))
         y, x = np.meshgrid(position.LAT, (position.LON + 180) % 360 - 180, indexing="ij")
         self.assertTrue(np.isnan(position.centre(300 * np.exp(-((y - 60) / 9) ** 2 - ((x - 72) / 20) ** 2))[0]))  # centre hors du domaine
+
+    def test_signaux(self):
+        j = pd.date_range("2026-12-01", periods=20)
+        b = pd.DataFrame({n: 100. for n in alignement.SECTEURS}, index=j)
+        nf = pd.DataFrame({"moyenne": 10., "ecart_type": 5.}, index=j.strftime("%m-%d"))
+        ref = {"ecart_type": dict.fromkeys(alignement.SECTEURS, 100.), "blocages": .5, "energie": .5}
+        s = alignement.signaux(b, pd.Series(10., index=j), pd.Series(1., index=j), ref, nf).iloc[-1]
+        self.assertAlmostEqual(s["blocages"], 2)
+        self.assertAlmostEqual(s["energie"], 0)
+        self.assertEqual(int((s > alignement.SEUIL).sum()), 2)
+
+    def test_regimes(self):
+        m = np.load(position.DOSSIER / "modele_regimes.npz")
+        self.assertEqual(len(m["centres"]), len(position.REGIMES))
+        z = np.full((1, len(position.LAT), len(position.LON)), 5400.)
+        self.assertIn(position.regimes(z, pd.DatetimeIndex(["2027-01-15"]))[0], (*position.REGIMES, "Peu marqué"))
 
     def test_crps(self):
         self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)

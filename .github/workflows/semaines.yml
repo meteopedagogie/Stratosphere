@@ -11,7 +11,7 @@ permissions:
 jobs:
   telecharger:
     runs-on: ubuntu-latest
-    timeout-minutes: 310
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -28,6 +28,11 @@ jobs:
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
       - if: always()
+        run: python src/temperature.py s2s
+        timeout-minutes: 40
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+      - if: always()
         run: python src/trajet.py s2s
         timeout-minutes: 60
         env:
@@ -36,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/longue data/descente data/trajet
+          git add data/longue data/descente data/trajet data/temperature
           git diff --cached --quiet && exit 0
           git commit -m "Modèles à 3-6 semaines"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep $((RANDOM % 15 + 3)); done; exit 1

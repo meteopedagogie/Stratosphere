@@ -17,7 +17,7 @@ permissions:
 jobs:
   donnees:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 85
     permissions:
       contents: write
     outputs:
@@ -65,6 +65,10 @@ jobs:
         run: python src/trajet.py
         continue-on-error: true
         timeout-minutes: 30
+      - name: Température à 30 km d'altitude
+        run: python src/temperature.py
+        continue-on-error: true
+        timeout-minutes: 15
       - name: Position de l'anticyclone
         run: python src/position.py
         continue-on-error: true

@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -q -r requirements.txt cdsapi
+      - run: pip install -q -r requirements.txt cdsapi xarray "zarr" gcsfs dask
       - run: python ${{ matrix.commande }}
         timeout-minutes: 330
         env:

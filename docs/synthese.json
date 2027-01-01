@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2027-01-01T14:34Z",
+ "genere_le": "2027-01-01T14:38Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "Vortex polaire en net ralentissement",
@@ -434,6 +434,29 @@
    "ecart_100hPa": 0.8,
    "ecart_sol": 0.2,
    "probabilite_sol_affaibli": 69
+  }
+ },
+ "position_anticyclone": {
+  "unite": "% des scénarios, modèles à parts égales ; vrai froid : 20 % les plus froids à 850 hPa",
+  "jours_11-15": {
+   "debut": "2027-01-12",
+   "fin": "2027-01-16",
+   "modeles": 4,
+   "vrai_froid_france": 7,
+   "vrai_froid_allemagne_alpes": 17,
+   "froid_basse_couche_france": 9,
+   "ecart_t850_france": 2.2,
+   "ecart_t2m_france": 1.0
+  },
+  "jours_6-10": {
+   "debut": "2027-01-07",
+   "fin": "2027-01-11",
+   "modeles": 4,
+   "vrai_froid_france": 1,
+   "vrai_froid_allemagne_alpes": 11,
+   "froid_basse_couche_france": 2,
+   "ecart_t850_france": 1.3,
+   "ecart_t2m_france": 1.0
   }
  }
 }

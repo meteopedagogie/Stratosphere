@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2027-01-01T12:53Z",
+ "genere_le": "2027-01-01T13:05Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "Vortex polaire en net ralentissement",
@@ -111,8 +111,26 @@
  "sources": [
   "CEPMMT (IFS)",
   "NOAA (GFS)",
-  "Canada (GEM)"
+  "Canada (GEM)",
+  "GEFSv12 (NOAA), normale 2000-2019"
  ],
+ "normale_du_jour": {
+  "flux40": {
+   "moyenne": 17.3,
+   "p10": 13.3,
+   "p90": 22.3
+  },
+  "temperature": {
+   "moyenne": -59.8,
+   "p10": -71.7,
+   "p90": -41.4
+  },
+  "vent": {
+   "moyenne": 34.6,
+   "p10": 6.0,
+   "p90": 54.8
+  }
+ },
  "energie_par_zone": {
   "unite": "K·m/s à 100 hPa, 45-75°N ; la somme des zones est le flux total",
   "derniers_jours": [

@@ -169,8 +169,9 @@ def section_descente(r, maintenant):
 <a href="descente.png"><img src="descente.png?{maintenant:%Y%m%d%H}" width="1600" height="1200" alt="Écart à la normale du tourbillon polaire de 30 km d’altitude jusqu’au sol, observé puis prévu."></a>
 <p>Du {date_fr(pd.Timestamp(b["debut"]), False)} au {date_fr(pd.Timestamp(b["fin"]), False)}, {b["probabilite_sol_affaibli"]} % des scénarios donnent un tourbillon plus faible que la normale au niveau du sol{ampleur}.
 Un tourbillon nettement affaibli au sol, c’est une AO négative, qui laisse l’air froid descendre plus au sud.</p>
-<p class="discret">Une perturbation de la stratosphère ne compte pour notre temps que si elle descend. Sur 34 ruptures de novembre à février depuis 1960, 23 sont descendues jusqu’au sol, soit environ deux sur trois.
-Le meilleur indice est le signal vers 15 km d’altitude une semaine après la rupture : quand il était faible, 4 sur 12 sont descendues ; sinon, 19 sur 22.</p>
+<p class="discret">Une perturbation de la stratosphère ne compte pour notre temps que si elle descend. Sur 34 ruptures de novembre à février depuis 1960, 23 ont laissé une trace au sol, soit environ deux sur trois. Mais cette trace est en moyenne deux fois plus faible qu’à 15 km, irrégulière, et vraiment forte dans un cas sur six seulement.
+Le meilleur indice est le signal vers 15 km d’altitude une semaine après la rupture : quand il était faible, 4 sur 12 sont descendues ; sinon, 19 sur 22.
+Prévoir le sol reste difficile : d’après 20 hivers de prévisions rejouées, le signal à 15 km se prévoit trois à cinq semaines à l’avance, celui du sol guère plus de deux.</p>
 </section>"""
 
 

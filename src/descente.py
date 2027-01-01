@@ -23,6 +23,7 @@ NIVEAUX = (10, 50, 100, 200, 300, 500, 700, 850, 1000)
 NIVEAUX_PREVUS = (10, 50, 100, 200, 500, 850, 1000)
 COLONNES = [f"z{n}" for n in NIVEAUX]
 GEPS = prevoir.GEPS
+BIAIS_SOL_GEFS = {"semaine_1": 0.2, "semaine_2": 0.35}
 
 
 def calotte(champ):
@@ -133,6 +134,8 @@ def resumer(jour):
     for nom, a, b in (("semaine_1", 0, 6), ("semaine_2", 7, 13)):
         i, j = debut + pd.Timedelta(days=a), min(debut + pd.Timedelta(days=b), fin)
         q = {m: x.loc[i:j].groupby("membre").mean() for m, x in modeles.items()}
+        if "gefs" in q:  # GEFS voit le tourbillon trop faible au sol : biais sur 335 prévisions rejouées
+            q["gefs"][1000] -= BIAIS_SOL_GEFS[nom]
         s[nom] = {"debut": f"{i:%Y-%m-%d}", "fin": f"{j:%Y-%m-%d}", "ecart_100hPa": round(float(np.mean([x[100].median() for x in q.values()])), 1),
                   "ecart_sol": round(float(np.mean([x[1000].median() for x in q.values()])), 1),
                   "probabilite_sol_affaibli": round(100 * float(np.mean([(x[1000] > 0).mean() for x in q.values()])))}

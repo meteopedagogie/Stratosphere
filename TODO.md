@@ -58,3 +58,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [ ] Noter ces prévisions au sol et à 100 hPa quand il y aura assez de cas ; rejeux possibles avec GEFSv12 (HGT)
 - [x] NOAA contre ERA5, flux, 3 024 jours d'hiver : −0,65 K·m/s, corrélation 0,99. Température NOAA contre CEPMMT cet hiver : +0,2 °C (122 jours) ; contre ERA5 à 10 hPa : à faire quand la normale Copernicus arrive
 - [ ] Normale Copernicus 1991-2020 en tâche de fond (`src/era5.py`, `era5.yml`, toutes les 3 h)
+- [x] Intensité au sol, jours 8 à 52 (écarts-types) : trace nette (> 0,5) 56 % des ruptures contre 21 % toutes années ; forte (> 1) 15 % contre 4 % ; moyenne 0,46 au sol contre 0,82 à 100 hPa. Même ordre que la NOAA (Butler et Ciasto, janvier 2024 : environ deux tiers)
+- [x] Fiabilité GEFS de la calotte, 335 départs, 20 hivers : gain à 100 hPa 90, 63, 41, 32, 26 % (semaines 1 à 5) ; au sol 78, 34, 10, 5, 5 %. Biais au sol +0,2 et +0,35 écart-type (semaines 1 et 2), retiré
+- [x] `src/calotte_s2s.py` : calotte à 50, 100, 500, 1000 hPa dans cinq modèles S2S chaque nuit
+- [ ] Rejeux S2S de la calotte (six modèles), puis poids par modèle et semaines 3 à 5 sur la page

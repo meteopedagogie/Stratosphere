@@ -3,6 +3,7 @@ import json
 import sys
 from datetime import datetime, timezone
 
+import numpy as np
 import pandas as pd
 
 import blocages
@@ -18,6 +19,7 @@ import alignement
 import descente
 from galerie import galerie
 import prevoir
+import trajet
 import semaines
 from etat import date_fr, nombre
 from observer import DONNEES, lire_carte, lire_serie, lire_sources
@@ -200,10 +202,90 @@ Les modèles, qui calculent la suite, passent avant cette statistique : voir la 
 </section>"""
 
 
-def titre_position(s):
-    if s["vrai_froid_france"] < 12:
-        return "Anticyclone mal placé pour un vrai froid"
-    return "Vrai froid possible, pas le plus probable" if s["vrai_froid_france"] < 40 else "Anticyclone bien placé pour un vrai froid"
+def titre_trajet(r):
+    """Ce que fait le vortex entre aujourd'hui et la période où il est le plus bousculé."""
+    fort = max(r, key=lambda x: x["deplace"] + x["scinde"])
+    if fort["scinde"] >= 40:
+        return "Le vortex polaire pourrait se scinder en deux"
+    if fort["deplace"] < 25:
+        return "Le vortex polaire resterait près du pôle"
+    lat, lon, _ = trajet.indices.geometrie(fort["z"][0], trajet.LAT, trajet.LON)
+    vers = trajet.lieu(min(lat, 80), lon)
+    return f"L’anticyclone chasse le vortex vers {vers}" if trajet.centres(fort["ecart"][0])[0][0] >= 75 else f"Le vortex se déplacerait vers {vers}"
+
+
+def region(ecart_reduit):
+    """Région (bande 60-78°N) où l'anomalie anticyclonique est la plus forte ; rien si elle est faible."""
+    k = int(np.argmax(ecart_reduit))
+    return trajet.lieu(69, -180 + 6 * k) if ecart_reduit[k] >= 0.3 else None
+
+
+def coupe(x):
+    """Écart moyen entre 60 et 78°N, en écarts-types, de 180°O à 174°E."""
+    c = np.load(trajet.DOSSIER / "normale.npz")
+    la = (trajet.LAT >= 60) & (trajet.LAT <= 78)
+    return np.roll(np.array([(e / c[f"s{n}"])[la].mean(0) for n, e in zip(trajet.NIVEAUX, x["ecart"])]), 30, axis=1)
+
+
+def titre_colonne(r):
+    """Région où l'anomalie anticyclonique est la plus forte vers 15 km en semaines 2 à 4, et jusqu'où elle descend."""
+    l = [region(coupe(x)[2]) for x in r[1:6]]
+    bas = [n for n in l if n]
+    if len(bas) < 3:
+        return "Pas d’anomalie anticyclonique nette vers 15 km"
+    lieu = max(set(bas), key=bas.count)
+    return f"L’anomalie descendrait surtout sur {lieu}" if bas.count(lieu) >= 3 else "L’anomalie descend, sans région dominante"
+
+
+def plage_jours(x):
+    a, b = x["debut"], x["fin"]
+    court = lambda t: t.replace("janvier", "janv.").replace("février", "févr.").replace("novembre", "nov.").replace("décembre", "déc.")
+    return f"{a.day} au {court(date_fr(b, False))}" if a.month == b.month else f"{court(date_fr(a, False))} au {court(date_fr(b, False))}"
+
+
+def section_trajet(r, maintenant):
+    if not r:
+        return ""
+    lignes = "\n".join(f"<tr><td>{plage_jours(x)}</td><td>{x['deplace']} %</td><td>{x['scinde']} %</td></tr>" for x in r[1:6])
+    return f"""<section>
+<h2>Comment la stratosphère va évoluer</h2>
+<a href="trajet.png"><img src="trajet.png?{maintenant:%Y%m%d%H}" width="1600" height="1500" alt="Cartes à 30 km d’altitude : anomalies anticyclonique et dépressionnaire aujourd’hui et pour les quatre prochaines semaines, avec le bord du vortex."></a>
+<div class="tableau"><table>
+<thead><tr><th>Part des scénarios</th><th>Vortex déplacé</th><th>Vortex scindé</th></tr></thead>
+<tbody>
+{lignes}
+<tr><td>D’habitude en hiver</td><td>5 %</td><td>2 %</td></tr>
+</tbody>
+</table></div>
+<p class="discret">Rouge : l’air est plus haut que la normale, c’est l’anomalie anticyclonique. Bleu : plus bas, c’est l’anomalie dépressionnaire. Chaque carte est la moyenne de 5 jours et de tous les scénarios ; plus l’échéance est lointaine, plus cette moyenne efface les détails et affaiblit les couleurs.
+Déplacé : centre du vortex au sud de 66°N. Scindé : un deuxième morceau d’au moins 30 % du premier.
+Jusqu’au 15e jour : CEPMMT (IFS et AIFS), NOAA et Canada. Ensuite : CEPMMT, NOAA et Canada, avec un calcul plus ancien de un à sept jours.</p>
+</section>"""
+
+
+def section_colonne(r, maintenant):
+    if not r:
+        return ""
+    choix = [r[i] for i in (1, 3, 5) if i < len(r)]
+    nom = lambda i, k: ((trajet.lieu(*trajet.centres(choix[i]["ecart"][0])[0][:2]) if k == 0 else region(c[i][k])) or "peu marquée").replace("le détroit", "détroit").removeprefix("le ").removeprefix("la ").removeprefix("l’")
+    c = [coupe(x) for x in choix]
+    lignes = "\n".join(f"<tr><td>{alt}</td>" + "".join(f"<td>{nom(i, k)}</td>" for i in range(len(c))) + f"<td>{fiable}</td></tr>" for k, (alt, fiable) in enumerate((("30 km", "3 à 4 semaines"), ("20 km", "3 à 4 semaines"), ("15 km", "2 à 3 semaines"), ("5 km", "10 jours"))))
+    return f"""<section>
+<h2>Où l’anomalie anticyclonique va-t-elle descendre ?</h2>
+<a href="colonne.png"><img src="colonne.png?{maintenant:%Y%m%d%H}" width="1600" height="1580" alt="Coupe d’ouest en est, de 30 à 5 km d’altitude : régions où l’anomalie anticyclonique est prévue, à trois échéances."></a>
+<div class="tableau"><table>
+<thead><tr><th>Où elle est la plus forte</th>{"".join(f"<th>{plage_jours(x)}</th>" for x in choix)}<th>Position utile jusqu’à</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p>La stratosphère se prévoit mieux que le temps vers 5 km. C’est pour cela qu’on la suit : elle indique plus tôt la région où l’anomalie a une chance de descendre.</p>
+<p>Mais la descente n’est pas automatique. Sur 64 hivers, une anomalie marquée à 30 km se retrouve au même moment dans la même région à 20 km 72 fois sur 100, et de 20 à 15 km 76 fois sur 100. De 15 à 5 km, ce n’est plus que 56 fois sur 100.
+Un hasard complet donnerait environ 27 fois sur 100. Directement de 30 à 5 km, le lien tombe à 26 fois sur 100, soit presque le hasard : c’est l’étage de 15 km qui compte.
+Et la position vers 15 km renseigne sur celle vers 5 km pendant environ 5 jours, pas au-delà.</p>
+<p class="discret">La dernière étape, sous le pointillé, est donc la plus incertaine : au-delà de 10 jours, la ligne « 5 km » est une tendance, pas une prévision.
+« Position utile » : tant que l’erreur reste nettement plus faible que celle d’une position tirée d’un autre hiver, d’après 335 prévisions rejouées de la NOAA sur 20 hivers.</p>
+</section>"""
 
 
 def section_position(r, maintenant):
@@ -226,8 +308,7 @@ def section_position(r, maintenant):
 Et quel que soit le régime, un anticyclone centré sur l’Europe n’a presque jamais apporté de vrai froid.</p>
 """
     return f"""<section>
-<h2>Et sur la carte : l’anticyclone est-il bien placé ?</h2>
-<a href="position.png"><img src="position.png?{maintenant:%Y%m%d%H}" width="1600" height="1420" alt="Position prévue de l’anticyclone à 500 hPa dans chaque scénario, et chances de vrai froid en France selon cette position."></a>
+<h2>Et en France : vrai froid ou froid de basse couche ?</h2>
 <div class="tableau"><table>
 <thead><tr><th>Scénarios</th><th>Vrai froid en France</th><th>Froid de basse couche en France</th><th>Vrai froid, Allemagne et Alpes</th></tr></thead>
 <tbody>
@@ -235,7 +316,7 @@ Et quel que soit le régime, un anticyclone centré sur l’Europe n’a presque
 </tbody>
 </table></div>
 {regimes}<p class="discret">Le vrai froid est mesuré vers 1 500 m (850 hPa) ; il concerne d’habitude 20 % des périodes d’hiver. Le froid de basse couche, lui, reste piégé près du sol sous de l’air doux.
-La carte s’arrête à 10 jours : d’après 20 hivers de prévisions rejouées, la position de l’anticyclone n’est presque plus prévisible ensuite. Le risque de vrai froid, lui, garde un peu de valeur jusqu’à 15 jours.
+Ce risque est calculé scénario par scénario, selon la position de l’anticyclone vers 5 km. D’après 20 hivers de prévisions rejouées, cette position n’est presque plus prévisible au-delà de 10 jours. Le risque de vrai froid, lui, garde un peu de valeur jusqu’à 15 jours.
 Sur 64 hivers, un anticyclone centré entre la France et l’Europe centrale n’a presque jamais apporté de vrai froid en France. Placé entre le Groenland et la mer de Norvège, il en a apporté environ une fois sur deux.
 Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % aux mêmes dates sur l’ensemble des hivers). C’est un vortex affaibli vers 15 km, avec ou sans rupture, qui fait un peu pencher la balance : 24 % de vrai froid deux à trois semaines plus tard, contre 16 % quand il est fort.</p>
 </section>"""
@@ -306,9 +387,11 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 <p class="discret">Observation du {date_fr(jour)}.</p>
 </section>
 {section_prevision(s["prevision"], maintenant, titre_prevision)}
+{section_trajet(s.get("_trajet"), maintenant)}
 {section_alignement(s.get("alignement"))}
 {section_semaines(s["semaines_3_4"], maintenant)}
 {section_descente(s.pop("_descente"), maintenant)}
+{section_colonne(s.pop("_trajet", None), maintenant)}
 {section_position(s.pop("_position"), maintenant)}
 <section>
 <h2>L’état du vortex</h2>
@@ -397,11 +480,24 @@ def main():
     try:
         s["_position"] = r = position.resumer(pd.Timestamp(maintenant.date()))
         if r:
-            graphiques.creer_position(*r["6-10"], titre_position(r["6-10"][1]))  # au-delà, la position prévue ne vaut presque rien (etude/noter_position.py)
             s["position_anticyclone"] = {"unite": "% des scénarios, modèles à parts égales ; vrai froid : 20 % les plus froids à 850 hPa", **{f"jours_{p}": x[1] for p, x in r.items()}}
     except (OSError, ValueError, KeyError) as e:
         print(f"position : {type(e).__name__} {e}", file=sys.stderr)
         s["_position"] = None
+    try:
+        s["_trajet"] = r = trajet.resumer(pd.Timestamp(maintenant.date()))
+        if len(r) >= 3:
+            reduit, source = trajet.reduire(z), "Sources : CEPMMT, NOAA, Canada\nNormale : ERA5 1979-2022 (Copernicus)"
+            graphiques.creer_trajet([(f"{date_fr(jour, False)} (observé)", reduit, reduit - trajet.normales(jour - pd.Timedelta(days=2))[0])] + [(plage_jours(x), x["z"][0], x["ecart"][0]) for x in r[1:6]], trajet.LAT, titre_trajet(r), source)
+            graphiques.creer_colonne([(plage_jours(r[i]), coupe(r[i])) for i in (1, 3, 5) if i < len(r)], trajet.NIVEAUX, titre_colonne(r), source)
+            s["trajet_anomalies"] = {"unite": "m d'écart à la normale ; % des scénarios, modèles à parts égales", "periodes": [
+                {"debut": f"{x['debut']:%Y-%m-%d}", "fin": f"{x['fin']:%Y-%m-%d}", "modeles": x["modeles"], "vortex_deplace": x["deplace"], "vortex_scinde": x["scinde"],
+                 **{f"{n}hPa": {c: dict(zip(("latitude", "longitude", "ecart"), map(round, v))) for c, v in zip(("anticyclone", "depression"), trajet.centres(e))} for n, e in zip(trajet.NIVEAUX, x["ecart"])}} for x in r]}
+        else:
+            s["_trajet"] = None
+    except (OSError, ValueError, KeyError) as e:
+        print(f"trajet : {type(e).__name__} {e}", file=sys.stderr)
+        s["_trajet"] = None
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)

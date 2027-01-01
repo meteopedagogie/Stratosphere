@@ -17,6 +17,7 @@ import observer
 import alignement
 import ponderer
 import position
+import trajet
 import semaines
 import prevoir
 
@@ -164,6 +165,26 @@ class TestIndices(unittest.TestCase):
         self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)
         x = np.random.default_rng(1).normal(size=4000)
         self.assertAlmostEqual(noter.crps(x, 0.0), 0.2337, delta=0.02)  # valeur théorique pour une loi normale
+
+
+class Trajet(unittest.TestCase):
+    def carte(self, *centres):
+        y, x = np.meshgrid(trajet.LAT, trajet.LON, indexing="ij")
+        return 31000 - sum(1500 * np.exp(-((y - a) / 8) ** 2 - ((((x - b + 180) % 360) - 180) / 30) ** 2) for a, b in centres)
+
+    def test_morceaux(self):
+        self.assertEqual(len(trajet.morceaux(self.carte((66, 0)))), 1)  # à cheval sur le méridien 0°
+        self.assertEqual(len(trajet.morceaux(self.carte((60, 90), (60, 270)))), 2)
+        polaire = np.full((len(trajet.LAT), len(trajet.LON)), 31000.)
+        polaire[:5] = 29000
+        self.assertEqual(len(trajet.morceaux(polaire)), 1)
+
+    def test_periodes(self):
+        jour, n = pd.Timestamp("2027-01-01"), trajet.NIVEAUX
+        champs = {(jour + pd.Timedelta(days=j), f"{m:02d}", q): np.full((2, 2), j) for j in range(1, 10) for m in range(20) for q in n}
+        debuts, z = trajet.assembler(champs, jour)
+        self.assertEqual([d.day for d in debuts], [2, 7])  # la deuxième période n'a que 4 jours
+        self.assertEqual((z[0].shape, float(z[0].mean()), float(z[1].mean())), ((20, 4, 2, 2), 3, 7.5))
 
 
 if __name__ == "__main__":

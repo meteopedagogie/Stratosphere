@@ -85,3 +85,12 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] Vortex à 15 km et régimes : deux à trois semaines après, NAO− 31 à 33 % s'il est affaibli, 10 à 14 % s'il est fort ; NAO+ 20 à 24 % contre 38 à 40 %. Après 24 ruptures depuis 1979 : NAO− 30 % contre 21 % d'habitude
 
 - [x] Tous les graphiques visibles sur la page d'accueil du dépôt (`src/galerie.py`), fichiers sur la branche `graphiques`, remplacée chaque jour par un seul enregistrement (même système que le dépôt MJO)
+
+## Trajet de l'anomalie anticyclonique, de 30 à 5 km (1er janvier 2027)
+Demande : prévoir où se place l'anomalie dans la stratosphère avec le réchauffement, puis où elle descend. La carte des anticyclones à 500 hPa (`position.png`) ne répondait pas à la question : retirée, le tableau du vrai froid est gardé.
+- [x] `src/trajet.py` : cartes à 10, 50, 100 et 500 hPa jusqu'à 35 jours ; IFS, AIFS, GEFS, GEPS puis S2S (IFS), GEFS, GEPS du jeudi ; graphiques `trajet.png` et `colonne.png`
+- [x] Normale ERA5 1979-2022 de 10 à 500 hPa, cartes à 10, 30 et 200 hPa sur la branche `donnees` (`etude/cartes_haut.py`)
+- [x] Même région au même moment (`etude/colonne_passee.py`, hasard 27 %) : 30 -> 20 km 72 %, 20 -> 15 km 76 %, 15 -> 5 km 56 %, 30 -> 5 km 26 %. Dix jours plus tard : plus de lien entre 15 et 5 km
+- [x] Fiabilité de la position (335 prévisions GEFSv12, `data/trajet/bilan.csv`) : erreur médiane aux jours 16-20 de 1 100 km à 30 et 20 km, 1 600 km à 15 km, 3 100 km à 5 km ; hasard 2 700 à 4 100 km
+- [x] Découpage du vortex vérifié sur les ruptures passées : déplacé (centre au sud de 66°N) 5 % des périodes d'hiver, scindé 2 %
+- [ ] Poids par modèle et par altitude (parts égales pour l'instant) ; animation jour par jour à 10 hPa

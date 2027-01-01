@@ -420,43 +420,90 @@ def creer_descente(o, p, titre, ruptures):
     enregistrer({"descente": figure})
 
 
-def position(t, resume):
-    """Position de l'anticyclone dans chaque scénario, sur la carte des positions qui donnent un vrai froid en France."""
-    fig = plt.figure(figsize=(8, 7.1))
-    ax = fig.add_axes([0.04, 0.215, 0.92, 0.64])
-    e = pd.read_csv(RACINE / "data" / "position" / "efficacite.csv")
-    g = e.pivot(index="latitude", columns="longitude", values="froid_france")
-    g = g.where(e.pivot(index="latitude", columns="longitude", values="cas") >= 18)
-    froid = matplotlib.colors.LinearSegmentedColormap.from_list("f", ["#fbf3e6", "#dfe9f1", "#8fb8dc", "#2f6fae", "#17406f"])
-    ax.set_facecolor("#f1f3f4")
-    c = ax.contourf(g.columns, g.index, 100 * g.values, [0, 5, 10, 20, 30, 40, 60], cmap=froid, norm=matplotlib.colors.BoundaryNorm([0, 5, 10, 20, 30, 40, 60], 256))
-    for polygone in json.loads((RACINE / "carto" / "terres.json").read_text(encoding="utf-8")):
-        q = np.array(polygone, dtype=float)
-        q[:, 0] = (q[:, 0] + 180) % 360 - 180
-        q[1:][np.abs(np.diff(q[:, 0])) > 180] = np.nan
-        ax.plot(q[:, 0], q[:, 1], color="#5f6d77", lw=0.7, zorder=3)
-    n = t.dropna(subset="latitude").groupby(["longitude", "latitude"]).size().reset_index(name="n")
-    ax.scatter(n["longitude"], n["latitude"], s=38 * n["n"], color=CHAUD, edgecolor="white", lw=1.1, alpha=0.9, zorder=5)
-    ax.plot(2.5, 46.5, "*", color=ENCRE, ms=17, mec="white", mew=1.2, zorder=6)
-    ax.set(xlim=(-62, 62), ylim=(34.5, 79.5), xticks=[], yticks=[], aspect=1 / np.cos(np.radians(57)))
-    ax.spines[:].set_visible(False)
-    b = fig.colorbar(c, cax=fig.add_axes([0.3, 0.165, 0.2, 0.018]), orientation="horizontal", ticks=[10, 20, 30, 40])
-    b.outline.set_visible(False)
-    b.ax.tick_params(which="both", length=0, labelsize=10.5)
-    b.ax.set_xticklabels(["10 %", "", "30 %", ""])
-    fig.text(0.287, 0.174, "Risque de vrai froid en France", fontsize=10.5, ha="right", va="center", color=DISCRET)
-    fig.text(0.535, 0.174, "● Anticyclone prévu (taille : nombre de scénarios)", fontsize=10.5, va="center", color=CHAUD)
+ECARTS = matplotlib.colors.LinearSegmentedColormap.from_list("h", ["#173f73", "#2f6fae", "#9cc3de", "#ffffff", "#f3b48d", "#c9501c", "#7a2207"])
+
+
+def affiner(c, k=3):
+    """Carte à 6° de longitude ramenée à 6/k° (Fourier), avec la colonne 360° pour refermer le tour."""
+    n = c.shape[1]
+    f = np.fft.irfft(np.fft.rfft(c, axis=1), n * k, axis=1) * k
+    return np.append(np.arange(n * k) * 6 / k, 360), np.column_stack([f, f[:, 0]])
+
+
+def cartes_trajet(vignettes, lat):
+    """Anticyclone et dépression de la stratosphère à 30 km d'altitude : aujourd'hui, puis période par période. vignettes : [(titre, altitude, écart)]."""
+    fig, limite = plt.figure(figsize=(8, 7.5)), 2 * np.sin(np.radians(90 - 32) / 2)
+    terres = [np.array(t, dtype=float) for t in json.loads((RACINE / "carto" / "terres.json").read_text(encoding="utf-8"))]
+    for t in terres:
+        t[t[:, 1] < 27] = np.nan
+    for n, (titre, z, e) in enumerate(vignettes):
+        ax = fig.add_axes([0.02 + 0.325 * (n % 3), 0.508 - 0.383 * (n // 3), 0.31, 0.31 * 8 / 7.5])
+        cercle = plt.Circle((0, 0), limite, transform=ax.transData, facecolor="none", edgecolor=TRAIT, lw=1.1, zorder=6)
+        ax.add_patch(cercle)
+        zone = lat >= 27
+        lon, fin = affiner(e[zone])
+        x, y = projeter(*np.meshgrid(lon, lat[zone]))
+        c = ax.contourf(x, y, fin, np.arange(-1700, 1701, 200), cmap=ECARTS, extend="both")
+        traits = [c, ax.contour(x, y, affiner(z[zone])[1], [indices.BORD], colors=ENCRE, linewidths=2)]
+        for t in terres:
+            traits += ax.plot(*projeter(t[:, 0], t[:, 1]), color="#55616b", lw=0.5, zorder=3)
+        for t in traits:
+            t.set_clip_path(cercle)
+        q = np.where((lat >= 45)[:, None], e, np.nan)
+        for f, lettre, couleur in ((np.nanargmax, "A", "#7a2207"), (np.nanargmin, "D", "#173f73")):
+            i, j = np.unravel_index(f(q), q.shape)
+            if abs(q[i, j]) >= 250:
+                ax.text(*projeter(6 * j, lat[i]), lettre, fontsize=19, weight="bold", color=couleur, ha="center", va="center", zorder=8).set_path_effects(HALO)
+        ax.set(xlim=(-limite * 1.01, limite * 1.01), ylim=(-limite * 1.01, limite * 1.01), aspect="equal")
+        ax.axis("off")
+        ax.set_title(titre, fontsize=12.5, weight="bold", pad=5, color=ENCRE if n else DISCRET)
+    fig.text(0.5, 0.09, "A  anomalie anticyclonique", fontsize=11, weight="bold", color="#7a2207", ha="center", va="center")
+    fig.text(0.04, 0.09, "D  anomalie dépressionnaire", fontsize=11, weight="bold", color="#173f73", va="center")
+    fig.text(0.96, 0.09, "Trait noir : bord du vortex", fontsize=11, ha="right", va="center")
     return fig
 
 
-def creer_position(t, resume, titre):
+def creer_trajet(vignettes, lat, titre, source):
     def figure():
-        fig = position(t, resume)
-        a, b = pd.Timestamp(resume["debut"]), pd.Timestamp(resume["fin"])
-        entete(fig, titre, f"Position prévue de l’anticyclone à 500 hPa, du {a.day if a.month == b.month else etat.date_fr(a, False)} au {etat.date_fr(b, False)}",
-               "Sources : CEPMMT (IFS, AIFS), NOAA, Canada\nRéférence : ERA5 (Copernicus), 1959-2022")
+        fig = cartes_trajet(vignettes, lat)
+        entete(fig, titre, "Stratosphère à 30 km d’altitude (10 hPa), écart à la normale", source)
         return fig
-    enregistrer({"position": figure})
+    enregistrer({"trajet": figure})
+
+
+def colonne(coupes, niveaux):
+    """Coupe ouest-est, de 30 à 5 km d'altitude, autour de 60 à 78°N. coupes : [(titre, écart réduit [niveau, longitude])], longitudes de -180 à 180."""
+    fig, y = plt.figure(figsize=(8, 7.9)), np.log10(niveaux)
+    teintes = ECARTS
+    for n, (titre, s) in enumerate(coupes):
+        ax = fig.add_axes([0.085, 0.655 - 0.235 * n, 0.875, 0.18])
+        fin = np.linspace(y[0], y[-1], 40)
+        lon = np.arange(-180, 181, 6)
+        c = ax.contourf(lon, fin, np.array([np.interp(fin, y, k) for k in np.column_stack([s, s[:, 0]]).T]).T, [-2.5, -2, -1.5, -1, -0.6, -0.3, 0.3, 0.6, 1, 1.5, 2, 2.5], cmap=teintes, norm=matplotlib.colors.TwoSlopeNorm(0, -2.2, 2.2), extend="both")
+        ax.axhline(np.log10(300), color=ENCRE, lw=0.9, ls=(0, (2, 3)))
+        ax.set(ylim=(y[-1], y[0]), xlim=(-180, 180))
+        ax.set_yticks(y, ["30 km", "20 km", "15 km", "5 km"])
+        ax.set_xticks([])
+        ax.tick_params(length=0, labelsize=10.5)
+        ax.spines[:].set_visible(False)
+        ax.set_title(titre, fontsize=12.5, weight="bold", loc="left", pad=5)
+        for x in (-60, -20, 40):
+            ax.axvline(x, color="white", lw=1, alpha=0.8)
+        if n == len(coupes) - 1:
+            for x, nom in ((-154, "Alaska"), (-97, "Canada"), (-40, "Groenland"), (10, "Europe"), (65, "Oural"), (120, "Sibérie")):
+                ax.text(x, -0.07, nom, transform=ax.get_xaxis_transform(), fontsize=11.5, ha="center", va="top", weight="bold" if nom == "Europe" else "normal")
+    fig.text(0.085, 0.098, "Anomalie anticyclonique", fontsize=11, weight="bold", color="#a83c10", va="center")
+    fig.text(0.37, 0.098, "Anomalie dépressionnaire", fontsize=11, weight="bold", color="#173f73", va="center")
+    fig.text(0.96, 0.098, "Pointillé : base de la stratosphère", fontsize=11, ha="right", va="center", color=DISCRET)
+    return fig
+
+
+def creer_colonne(coupes, niveaux, titre, source):
+    def figure():
+        fig = colonne(coupes, niveaux)
+        entete(fig, titre, "Coupe d’ouest en est à la latitude de la Scandinavie (60 à 78°N), écart à la normale", source)
+        return fig
+    enregistrer({"colonne": figure})
 
 
 def enregistrer(figures):

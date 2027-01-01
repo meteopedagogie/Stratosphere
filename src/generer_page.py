@@ -183,7 +183,7 @@ def section_alignement(s):
     if s is None:
         return ""
     noms = {"blocages": "Blocages vers 5 km : Oural, Scandinavie, dépression des Aléoutiennes (10 jours)", "energie": "Énergie qui monte vers la stratosphère (10 jours)", "vortex": "Vortex déjà affaibli vers 20 km"}
-    lignes = "\n".join(f"<tr><td>{noms[k]}</td><td>{'Oui' if v > alignement.SEUIL else 'Non'}</td></tr>" for k, v in s["valeurs"].items())
+    lignes = "\n".join(f"<tr><td>{noms[k]}</td><td>{'Oui' if v > alignement.SEUIL else 'Presque' if v >= 0.3 else 'Non'}</td></tr>" for k, v in s["valeurs"].items())
     titre = {0: "Aucun signal d’alerte sur trois", 1: "Un signal d’alerte sur trois", 2: "Deux signaux d’alerte sur trois", 3: "Les trois signaux d’alerte sont allumés"}[s["signaux"]]
     return f"""<section>
 <h2>{titre}</h2>
@@ -193,7 +193,7 @@ def section_alignement(s):
 {lignes}
 </tbody>
 </table></div>
-<p>Dans le passé, une situation comme celle-ci a été suivie d’une rupture dans les 15 jours dans {s["rupture_15_jours"]} % des cas, contre {s["habituel"]} % d’habitude.</p>
+<p>Dans le passé, une situation comme celle-ci a été suivie d’une rupture dans les 15 jours dans {s["rupture_15_jours"]} % des cas, contre {s["habituel"]} % d’habitude. Situation du {date_fr(pd.Timestamp(s["date"]), False)}.</p>
 <p class="discret">Fréquences sur 63 hivers, hors des semaines qui suivent une rupture : 3 % sans signal, 9 % avec un, 19 % avec deux, 41 % avec trois. L’énergie fait l’essentiel du travail, et au-delà de 10 à 15 jours ces signaux n’annoncent presque plus rien.
 Les modèles, qui calculent la suite, passent avant cette statistique : voir la prévision du vent.</p>
 </section>"""

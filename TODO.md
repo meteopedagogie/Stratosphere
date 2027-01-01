@@ -49,3 +49,12 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] Français, écarté définitivement : ses niveaux sont décalés dans la base S2S. L'étiquette 10 hPa contient le 50 hPa (0,3 m/s d'écart, corrélation 1,00, 42 cas), l'étiquette 50 hPa le 100 hPa, et ainsi de suite ; le vrai 10 hPa n'est sous aucune étiquette (`etude/francais.py`, `etude/francais_noaa.py`, rejeux version juin 2025). À rouvrir si la base corrige ses fichiers
 - [x] Normale 2000-2019 faite avec les archives libres de la NOAA (`src/normale.py`), à la place d'ERA5 qui restait en attente ; demandes ERA5 retirées
 - Refus Copernicus « Maximum number queued requests » dans la nuit du 31 décembre : aucune demande S2S de la clé n'était en attente le lendemain matin, donc saturation du service et non du dépôt MJO
+
+## Descente vers le sol (1er janvier 2027)
+- [x] Histoire : ERA5 1959-2022 libre (WeatherBench2), 34 ruptures de novembre à février ; 23 descendent jusqu'au sol (68 %, contre 9 % aux mêmes dates sans rupture). Signal à 100 hPa en deuxième semaine : 4 sur 12 s'il est faible, 19 sur 22 sinon (`etude/descente_passee.py`)
+- [x] Europe, jours 15 à 49 : Nord plus froid (−1,2 °C, 74 % des cas contre 32 %), Ouest peu net (59 % contre 43 %), Sud sans effet
+- [x] 11 novembre 2026 : fort jusqu'à 15 km (+1,6 écart-type en deuxième semaine), perceptible vers 5 à 9 km, jamais établi au sol
+- [x] `src/descente.py` et graphique `descente.png` chaque jour ; quatre ensembles à 15 jours
+- [ ] Noter ces prévisions au sol et à 100 hPa quand il y aura assez de cas ; rejeux possibles avec GEFSv12 (HGT)
+- [x] NOAA contre ERA5, flux, 3 024 jours d'hiver : −0,65 K·m/s, corrélation 0,99. Température NOAA contre CEPMMT cet hiver : +0,2 °C (122 jours) ; contre ERA5 à 10 hPa : à faire quand la normale Copernicus arrive
+- [ ] Normale Copernicus 1991-2020 en tâche de fond (`src/era5.py`, `era5.yml`, toutes les 3 h)

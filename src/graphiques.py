@@ -376,6 +376,50 @@ def creer_semaines(r, jour):
     enregistrer({"semaines": lambda: semaines(r, jour)})
 
 
+def descente(o, p, ruptures):
+    """Écart à la normale de la calotte polaire, du haut de la stratosphère au sol : observé, puis prévu."""
+    fig = plt.figure(figsize=(8, 6))
+    ax = fig.add_axes([0.13, 0.25, 0.83, 0.555])
+    o = o["2026-11-01" if o.index[0] < pd.Timestamp("2026-11-01") < o.index[-1] else o.index[0]:]
+    niveaux = [n for n in p.columns if n in o]
+    t = pd.concat([o[niveaux], p[niveaux]])
+    teintes = matplotlib.colors.LinearSegmentedColormap.from_list("d", ["#1e4f8a", "#8fb8dc", "#ffffff", "#f0a07a", "#a83210"])
+    y = np.log10(niveaux)
+    c = ax.contourf(t.index, y, t.T.values, [-3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3], cmap=teintes, norm=matplotlib.colors.TwoSlopeNorm(0, -3, 3), extend="both")
+    jour = o.index[-1]
+    ax.axvspan(jour, t.index[-1], facecolor="white", alpha=0.28, lw=0)
+    ax.axvline(jour, color=ENCRE, lw=1.6)
+    ax.axhline(np.log10(300), color=ENCRE, lw=0.9, ls=(0, (2, 3)))
+    ax.set_ylim(3, 1)
+    ax.set_yticks([1, 2, np.log10(300), 3], ["30 km", "15 km", "9 km", "Sol"])
+    ax.text(0.012, 2.44, "Stratosphère", transform=ax.get_yaxis_transform(), fontsize=11, weight="bold", va="bottom").set_path_effects(HALO)
+    ax.text(0.012, 2.51, "Troposphère", transform=ax.get_yaxis_transform(), fontsize=11, weight="bold", va="top").set_path_effects(HALO)
+    ax.annotate("Prévu", (jour, 1), xytext=(6, 5), textcoords="offset points", fontsize=12, weight="bold", annotation_clip=False)
+    ax.annotate("Observé", (jour, 1), xytext=(-6, 5), textcoords="offset points", fontsize=12, color=DISCRET, ha="right", annotation_clip=False)
+    for e in ruptures:
+        if t.index[0] < e < t.index[-1]:
+            ax.annotate(f"Rupture, {etat.date_fr(e, False)}", (e, 1), xytext=(0, 9), textcoords="offset points", fontsize=12, weight="bold", color=CHAUD, ha="center", annotation_clip=False)
+            ax.plot(e, 1, "v", color=CHAUD, ms=8, clip_on=False, zorder=6)
+    dates = [d for d in t.index if d.day in (1, 15)]
+    ax.set_xticks(dates, [etat.date_fr(d, False).replace("novembre", "nov.").replace("décembre", "déc.").replace("janvier", "janv.").replace("février", "févr.") for d in dates])
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    ax.tick_params(axis="x", pad=9)
+    b = fig.colorbar(c, cax=fig.add_axes([0.29, 0.155, 0.44, 0.018]), orientation="horizontal", ticks=[])
+    b.outline.set_visible(False)
+    fig.text(0.275, 0.164, "Tourbillon renforcé", fontsize=11, ha="right", va="center", color="#1e4f8a", weight="bold")
+    fig.text(0.745, 0.164, "Tourbillon affaibli", fontsize=11, va="center", color="#a83210", weight="bold")
+    return fig
+
+
+def creer_descente(o, p, titre, ruptures):
+    def figure():
+        fig = descente(o, p, ruptures)
+        entete(fig, titre, f"Tourbillon polaire à chaque altitude, comparé à la normale, jusqu’au {etat.date_fr(p.index[-1], False)}", "Sources : NOAA, CEPMMT, Canada\nNormale : ERA5 (Copernicus), NOAA")
+        return fig
+    enregistrer({"descente": figure})
+
+
 def enregistrer(figures):
     with plt.rc_context(STYLE):
         for nom, dessiner in figures.items():

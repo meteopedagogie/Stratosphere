@@ -13,6 +13,7 @@ import indices
 import noter
 import observer
 import ponderer
+import descente
 import prevoir
 import semaines
 from etat import date_fr, nombre
@@ -147,6 +148,32 @@ Les scénarios y sont un peu trop serrés : la réalité sort plus souvent de la
 </section>"""
 
 
+def titre_descente(o, s):
+    """Jusqu'où l'affaiblissement est présent aujourd'hui et la semaine prochaine, dit prudemment."""
+    haut, sol = s["semaine_2"]["ecart_100hPa"], s["semaine_2"]["ecart_sol"]
+    if haut >= 0.5 and sol >= 0.5:
+        return "L’affaiblissement gagnerait le sol"
+    if haut >= 0.5:
+        return "Affaiblissement en altitude, pas encore au sol"
+    return "Pas de descente vers le sol en vue"
+
+
+def section_descente(r, maintenant):
+    if r is None:
+        return ""
+    _, _, s = r
+    b = s["semaine_2"]
+    ampleur = ", mais l’écart moyen reste faible" if abs(b["ecart_sol"]) < 0.5 else ""
+    return f"""<section>
+<h2>Est-ce que ça descend jusqu’au sol ?</h2>
+<a href="descente.png"><img src="descente.png?{maintenant:%Y%m%d%H}" width="1600" height="1200" alt="Écart à la normale du tourbillon polaire de 30 km d’altitude jusqu’au sol, observé puis prévu."></a>
+<p>Du {date_fr(pd.Timestamp(b["debut"]), False)} au {date_fr(pd.Timestamp(b["fin"]), False)}, {b["probabilite_sol_affaibli"]} % des scénarios donnent un tourbillon plus faible que la normale au niveau du sol{ampleur}.
+Un tourbillon nettement affaibli au sol, c’est une AO négative, qui laisse l’air froid descendre plus au sud.</p>
+<p class="discret">Une perturbation de la stratosphère ne compte pour notre temps que si elle descend. Sur 34 ruptures de novembre à février depuis 1960, 23 sont descendues jusqu’au sol, soit environ deux sur trois.
+Le meilleur indice est le signal vers 15 km d’altitude une semaine après la rupture : quand il était faible, 4 sur 12 sont descendues ; sinon, 19 sur 22.</p>
+</section>"""
+
+
 def section_accord(accord):
     if not accord:
         return ""
@@ -213,6 +240,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 </section>
 {section_prevision(s["prevision"], maintenant, titre_prevision)}
 {section_semaines(s["semaines_3_4"], maintenant)}
+{section_descente(s.pop("_descente"), maintenant)}
 <section>
 <h2>L’état du vortex</h2>
 <a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
@@ -234,7 +262,7 @@ les ondes plus petites ajoutent ou retirent le reste.</p>
 <footer>
 <p>Indices calculés par Météo Pédagogie à partir des analyses du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0),
 de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS) et du <a href="https://meteo.gc.ca/">Service météorologique du Canada</a> (GEM), à parts égales. Prévisions : ensembles du CEPMMT (IFS et AIFS), de la NOAA (GEFS) et du Canada (GEPS). Fiabilité : prévisions rejouées de la base S2S et de la NOAA (GEFSv12). Flux de chaleur moyen entre 45 et 75°N. Énergie par zone : composante verticale du flux d’activité d’ondes de Plumb (1985), sans son facteur de stabilité. Blocage : inversion du gradient d’altitude à 500 hPa (critère de Tibaldi et Molteni, étendu à chaque latitude). Bord du vortex : altitude de 30,2 km à 10 hPa.
-Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : années 2000 à 2019, archives GEFSv12 de la NOAA." if normales else ""}</p>
+Définition du réchauffement majeur : Charlton et Polvani (2007), daté du premier jour où toutes les sources donnent un vent d’est.{" Normale : années 2000 à 2019, archives GEFSv12 de la NOAA." if normales else ""} Descente vers le sol : altitude moyenne de la calotte polaire (65-90°N), normale ERA5 1991-2020 ramenée au climat actuel ; contient des informations modifiées du service Copernicus Climate Change. Ruptures passées : SSW Compendium de la NOAA ; critère de descente de Karpechko et al. (2017).</p>
 <p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>
@@ -284,6 +312,14 @@ def main():
     except (OSError, ValueError, KeyError) as e:  # cette partie ne doit jamais bloquer le reste de la page
         print(f"semaines 3 et 4 : {type(e).__name__} {e}", file=sys.stderr)
         s["semaines_3_4"] = []
+    try:
+        s["_descente"] = r = descente.resumer(jour)
+        if r:
+            graphiques.creer_descente(r[0], r[1], titre_descente(r[0], r[2]), [pd.Timestamp(e) for e in s["rechauffements_majeurs"]])
+            s["descente"] = {"unite": "écarts-types, calotte 65-90°N ; positif : tourbillon affaibli", "aujourd_hui": {f"{n}hPa": round(float(v), 1) for n, v in r[0].iloc[-1].items()}, **r[2]}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"descente : {type(e).__name__} {e}", file=sys.stderr)
+        s["_descente"] = None
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)

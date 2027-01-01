@@ -91,7 +91,7 @@ def prevoir_modele(modele, jour):
     lignes = []
     try:
         with ThreadPoolExecutor(20) as groupe:
-            for e in range(24, 361 if modele in ("cep", "aifs") else 385 if modele != "gefs" else 841, 24):
+            for e in range(24, 361 if modele in ("cep", "aifs") else 385, 24):
                 lignes += [((jour + pd.Timedelta(hours=e)).strftime("%Y-%m-%d"), *x) for x in MODELES[modele](jour, e, groupe)]
     except (OSError, ValueError, KeyError) as e:
         print(modele, jour.date(), type(e).__name__, e, file=sys.stderr, flush=True)
@@ -102,6 +102,41 @@ def prevoir_modele(modele, jour):
     t.to_csv(fichier, index=False)
     print(modele, jour.date(), t["membre"].nunique(), "scénarios jusqu'au", t["date"].max(), "niveaux", [c for c in t if c.startswith("z")], flush=True)
     return True
+
+
+def ecarts(t):
+    """Écarts à la normale, en écarts-types, d'une table indexée par date (colonnes z10…z1000) ; positif : tourbillon affaibli."""
+    n = pd.read_csv(DOSSIER / "normale.csv").set_index(["niveau", "jour"])
+    jours = pd.DatetimeIndex(t.index).strftime("%m-%d")
+    r = {}
+    for c in (c for c in COLONNES if c in t):
+        x = n.loc[int(c[1:])].reindex(jours)
+        r[int(c[1:])] = (t[c].values - x["moyenne"].values) / x["ecart_type"].values
+    return pd.DataFrame(r, index=t.index)
+
+
+def resumer(jour):
+    """(écarts observés, moyenne prévue des modèles, {semaine: résumé}) ou None s'il manque les prévisions récentes."""
+    o = ecarts(pd.read_csv(DOSSIER / "observe.csv", parse_dates=["date"]).set_index("date"))[:jour + pd.Timedelta(days=1)]
+    modeles = {}
+    for m in MODELES:
+        f = sorted((DOSSIER / "previsions" / m).glob("*.csv"))
+        if f and 0 <= (jour - pd.Timestamp(f[-1].stem)).days + 1 <= 3:
+            t = pd.read_csv(f[-1], parse_dates=["date"], dtype={"membre": str}).set_index("date")
+            modeles[m] = ecarts(t).assign(membre=t["membre"].values)
+    if len(modeles) < 2 or not len(o):
+        return None
+    debut = o.index[-1] + pd.Timedelta(days=1)
+    fin = min(x.index.max() for x in modeles.values())
+    moyenne = sum(x.drop(columns="membre").groupby(level=0).mean().loc[debut:fin] for x in modeles.values()) / len(modeles)
+    s = {}
+    for nom, a, b in (("semaine_1", 0, 6), ("semaine_2", 7, 13)):
+        i, j = debut + pd.Timedelta(days=a), min(debut + pd.Timedelta(days=b), fin)
+        q = {m: x.loc[i:j].groupby("membre").mean() for m, x in modeles.items()}
+        s[nom] = {"debut": f"{i:%Y-%m-%d}", "fin": f"{j:%Y-%m-%d}", "ecart_100hPa": round(float(np.mean([x[100].median() for x in q.values()])), 1),
+                  "ecart_sol": round(float(np.mean([x[1000].median() for x in q.values()])), 1),
+                  "probabilite_sol_affaibli": round(100 * float(np.mean([(x[1000] > 0).mean() for x in q.values()])))}
+    return o, moyenne, s
 
 
 def archive_jour(jour):

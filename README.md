@@ -12,45 +12,49 @@ Suivi quotidien du vortex polaire et de l'énergie qui le perturbe, par Météo 
 
 **[Les fichiers des graphiques](https://github.com/meteopedagogie/Stratosphere/tree/graphiques)**
 
-### Les deux prochaines semaines
+### Le vent à 10 hPa : les deux prochaines semaines
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/prevision.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/prevision.png?20270101T2249Z" width="700" alt="Énergie montante par zone, total et vent du vortex, observés puis prévus. Vortex : affaiblissement net pour 3 modèles sur 4."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/prevision.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/prevision.png?20270101T2300Z" width="700" alt="Vent du vortex à 10 hPa et 60°N, observé puis prévu. Vortex : affaiblissement net pour 3 modèles sur 4."></a>
+
+### Le flux de chaleur : les deux prochaines semaines
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/prevision_flux.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/prevision_flux.png?20270101T2300Z" width="700" alt="Flux de chaleur à 100 hPa, zone par zone et total, observé puis prévu."></a>
 
 ### La température à 30 km d’altitude
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/temperature.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/temperature.png?20270101T2249Z" width="700" alt="Température autour du pôle à 10 hPa : observée depuis le 1er octobre, puis prévue, comparée à la normale."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/temperature.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/temperature.png?20270101T2300Z" width="700" alt="Température autour du pôle à 10 hPa : observée depuis le 1er octobre, puis prévue, comparée à la normale."></a>
 
 ### Comment la stratosphère va évoluer
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/trajet.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/trajet.png?20270101T2249Z" width="700" alt="Cartes à 30 km d’altitude : anomalies anticyclonique et dépressionnaire aujourd’hui et pour les quatre prochaines semaines, avec le bord du vortex."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/trajet.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/trajet.png?20270101T2300Z" width="700" alt="Cartes à 30 km d’altitude : anomalies anticyclonique et dépressionnaire aujourd’hui et pour les quatre prochaines semaines, avec le bord du vortex."></a>
 
 ### Semaines 3 et 4 : la tendance
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/semaines.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/semaines.png?20270101T2249Z" width="700" alt="Vent moyen prévu pour les semaines 3 et 4, synthèse et modèles."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/semaines.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/semaines.png?20270101T2300Z" width="700" alt="Vent moyen prévu pour les semaines 3 et 4, synthèse et modèles."></a>
 
 ### Est-ce que ça descend jusqu’au sol ?
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/descente.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/descente.png?20270101T2249Z" width="700" alt="Écart à la normale du tourbillon polaire de 30 km d’altitude jusqu’au sol, observé puis prévu."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/descente.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/descente.png?20270101T2300Z" width="700" alt="Écart à la normale du tourbillon polaire de 30 km d’altitude jusqu’au sol, observé puis prévu."></a>
 
 ### Où l’anomalie anticyclonique va-t-elle descendre ?
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/colonne.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/colonne.png?20270101T2249Z" width="700" alt="Coupe d’ouest en est, de 30 à 5 km d’altitude : régions où l’anomalie anticyclonique est prévue, à trois échéances."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/colonne.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/colonne.png?20270101T2300Z" width="700" alt="Coupe d’ouest en est, de 30 à 5 km d’altitude : régions où l’anomalie anticyclonique est prévue, à trois échéances."></a>
 
-### L’état du vortex
+### L’état du vortex depuis octobre
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/carte.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/carte.png?20270101T2249Z" width="700" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/carte.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/carte.png?20270101T2300Z" width="700" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/vortex.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/vortex.png?20270101T2249Z" width="700" alt="Vent à 10 hPa et 60°N depuis le 1er octobre."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/vortex.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/vortex.png?20270101T2300Z" width="700" alt="Vent à 10 hPa et 60°N depuis le 1er octobre."></a>
 
-### L’énergie qui monte de la troposphère
+### Le flux de chaleur depuis octobre
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/flux.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/flux.png?20270101T2249Z" width="700" alt="Flux de chaleur à 100 hPa et vent du vortex, depuis le 1er octobre."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/flux.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/flux.png?20270101T2300Z" width="700" alt="Flux de chaleur à 100 hPa depuis le 1er octobre."></a>
 
 ### D’où vient l’énergie
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/blocages.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/blocages.png?20270101T2249Z" width="700" alt="Carte des crêtes et des creux à 500 hPa, avec l’énergie montante de chaque zone. Énergie montante : Sibérie orientale en tête."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/blocages.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/blocages.png?20270101T2300Z" width="700" alt="Carte des crêtes et des creux à 500 hPa, avec l’énergie montante de chaque zone. Énergie montante : Sibérie orientale en tête."></a>
 
-<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/zones.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/zones.png?20270101T2249Z" width="700" alt="Énergie montante de chaque zone et total, depuis le 1er octobre."></a>
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/zones.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/zones.png?20270101T2300Z" width="700" alt="Énergie montante de chaque zone et total, depuis le 1er octobre."></a>
 <!-- /situation -->
 
 ## Fonctionnement

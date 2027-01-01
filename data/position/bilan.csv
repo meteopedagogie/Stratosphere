@@ -1,0 +1,7 @@
+jours,cas,froid_france_brut,froid_france_gain,froid_france_bas,froid_france_haut,froid_france_confiance,correlation_france,annonce_0,annonce_60,froid_allemagne_brut,froid_allemagne_gain,froid_allemagne_bas,froid_allemagne_haut,froid_allemagne_confiance,correlation_allemagne,zone_favorable_brut,zone_favorable_gain,zone_favorable_bas,zone_favorable_haut,zone_favorable_confiance,si_majorite_favorable,zone_europe_brut,zone_europe_gain,zone_europe_bas,zone_europe_haut,zone_europe_confiance,si_majorite_europe
+1-5,335,0.88,0.88,0.85,0.92,1.0,0.98,1% (245),92% (77),0.84,0.84,0.8,0.89,1.0,0.98,0.81,0.81,0.75,0.85,0.97,84% (80),0.71,0.71,0.65,0.77,0.96,90% (42)
+6-10,335,0.54,0.54,0.44,0.62,1.0,0.77,4% (189),76% (67),0.35,0.35,0.25,0.43,0.85,0.78,0.36,0.35,0.27,0.44,0.96,58% (65),0.38,0.37,0.3,0.44,0.95,63% (41)
+11-15,335,0.27,0.27,0.17,0.35,1.0,0.45,10% (124),60% (50),0.28,0.28,0.18,0.38,1.0,0.49,0.01,0.02,-0.03,0.07,0.54,36% (50),0.07,0.06,0.01,0.12,0.8,35% (20)
+16-20,335,0.15,0.15,0.08,0.23,1.0,0.22,14% (97),44% (41),0.07,0.05,-0.03,0.12,0.95,0.2,0.07,0.07,-0.01,0.15,1.0,34% (35),0.05,0.02,-0.05,0.09,0.9,38% (13)
+21-25,335,-0.01,-0.04,-0.07,-0.02,0.31,0.02,25% (93),29% (34),0.04,0.04,-0.03,0.11,1.0,0.1,0.05,0.05,-0.02,0.11,1.0,22% (23),0.11,0.11,0.05,0.16,1.0,28% (18)
+26-30,335,0.05,0.02,-0.06,0.1,1.0,0.13,28% (86),40% (35),0.13,0.13,0.07,0.17,1.0,0.12,0.06,0.06,-0.01,0.12,1.0,21% (24),0.05,0.04,-0.03,0.1,1.0,23% (13)

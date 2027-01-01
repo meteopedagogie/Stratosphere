@@ -197,8 +197,9 @@ def section_position(r, maintenant):
 </tbody>
 </table></div>
 <p class="discret">Le vrai froid est mesuré vers 1 500 m (850 hPa) ; il concerne d’habitude 20 % des périodes d’hiver. Le froid de basse couche, lui, reste piégé près du sol sous de l’air doux.
+La carte s’arrête à 10 jours : d’après 20 hivers de prévisions rejouées, la position de l’anticyclone n’est presque plus prévisible ensuite. Le risque de vrai froid, lui, garde un peu de valeur jusqu’à 15 jours.
 Sur 64 hivers, un anticyclone centré entre la France et l’Europe centrale n’a presque jamais apporté de vrai froid en France. Placé entre le Groenland et la mer de Norvège, il en a apporté environ une fois sur deux.
-Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % sur tous les hivers).</p>
+Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % aux mêmes dates sur l’ensemble des hivers).</p>
 </section>"""
 
 
@@ -352,7 +353,7 @@ def main():
     try:
         s["_position"] = r = position.resumer(pd.Timestamp(maintenant.date()))
         if r:
-            graphiques.creer_position(*r["11-15"], titre_position(r["11-15"][1]))
+            graphiques.creer_position(*r["6-10"], titre_position(r["6-10"][1]))  # au-delà, la position prévue ne vaut presque rien (etude/noter_position.py)
             s["position_anticyclone"] = {"unite": "% des scénarios, modèles à parts égales ; vrai froid : 20 % les plus froids à 850 hPa", **{f"jours_{p}": x[1] for p, x in r.items()}}
     except (OSError, ValueError, KeyError) as e:
         print(f"position : {type(e).__name__} {e}", file=sys.stderr)

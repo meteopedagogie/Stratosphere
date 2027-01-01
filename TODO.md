@@ -68,5 +68,6 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] Vrai froid en France (20 % les plus froids à 850 hPa) : 1 % si l'anticyclone est centré sur l'Europe (36-57°N, 3°O-30°E), 47 % s'il est entre Groenland et mer de Norvège ou sur l'Atlantique Nord ; appris sur une époque, vérifié sur l'autre
 - [x] Après 34 ruptures (jours 8 à 52) : vrai froid France 22 % contre 21 % tous hivers et 18 % sans rupture ; Allemagne-Alpes 24 % contre 21 % et 17 % ; anticyclone sur l'Europe plus rare (12 % contre 18 %), position favorable inchangée (20 %)
 - [x] 1er au 10 décembre 2026 : altitude à 500 hPa jusqu'à +212 m sur la France le 7, +2,9 °C à 850 hPa, −4,3 °C à 2 m : froid de basse couche
-- [ ] Fiabilité de la position prévue (rejeux GEFSv12, 500 hPa), puis semaines 3 et 4 (S2S)
+- [x] Fiabilité (`etude/position_rejeux.py`, `etude/noter_position.py`, 335 prévisions GEFSv12, 20 hivers), gain sur la fréquence habituelle aux jours 1-5, 6-10, 11-15, 16-20, 21-25 : vrai froid France 88, 54, 27, 15, −4 % ; position favorable 81, 35, 2, 7, 5 % ; position sur l'Europe 71, 37, 6, 2, 11 %. Carte limitée aux jours 6 à 10 ; semaines 3 et 4 non retenues pour la position
+- [x] État à 500 hPa au moment de la rupture (Aléoutiennes, Oural, Groenland, Europe) : aucun lien solide avec la suite sur 34 cas ; seul signal, un anticyclone déjà présent sur l'Europe, suivi de plus de vrai froid en France (30 % contre 14 %), à confirmer (un test sur seize)
 - [ ] Distinguer vortex déplacé et vortex scindé ; lien avec la MJO

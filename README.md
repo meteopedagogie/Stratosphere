@@ -8,10 +8,41 @@ Suivi quotidien du vortex polaire et de l'énergie qui le perturbe, par Météo 
 - **Le 31 décembre 2026** : Vortex polaire en net ralentissement. Vent moyen de 31 m/s à 10 hPa et 60°N, soit 13 m/s de moins qu’il y a 10 jours.
 - **Réchauffement majeur cet hiver** : 11 novembre 2026
 
-**[Tous les graphiques et le détail](https://meteopedagogie.github.io/Stratosphere/)**
+**[La page complète, avec les explications](https://meteopedagogie.github.io/Stratosphere/)**
 
-<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/carte.png?20270101T1812Z" width="49%" alt="Carte du vortex polaire"></a>
-<a href="https://meteopedagogie.github.io/Stratosphere/"><img src="https://meteopedagogie.github.io/Stratosphere/flux.png?20270101T1812Z" width="49%" alt="Flux de chaleur et vent du vortex"></a>
+**[Les fichiers des graphiques](https://github.com/meteopedagogie/Stratosphere/tree/graphiques)**
+
+### Les deux prochaines semaines
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/prevision.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/prevision.png?20270101T1839Z" width="700" alt="Énergie montante par zone, total et vent du vortex, observés puis prévus. Vortex : affaiblissement net pour 3 modèles sur 4."></a>
+
+### Semaines 3 et 4 : la tendance
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/semaines.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/semaines.png?20270101T1839Z" width="700" alt="Vent moyen prévu pour les semaines 3 et 4, synthèse et modèles."></a>
+
+### Est-ce que ça descend jusqu’au sol ?
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/descente.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/descente.png?20270101T1839Z" width="700" alt="Écart à la normale du tourbillon polaire de 30 km d’altitude jusqu’au sol, observé puis prévu."></a>
+
+### Et sur la carte : l’anticyclone est-il bien placé ?
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/position.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/position.png?20270101T1839Z" width="700" alt="Position prévue de l’anticyclone à 500 hPa dans chaque scénario, et chances de vrai froid en France selon cette position."></a>
+
+### L’état du vortex
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/carte.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/carte.png?20270101T1839Z" width="700" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/vortex.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/vortex.png?20270101T1839Z" width="700" alt="Vent à 10 hPa et 60°N, et température du pôle à 10 hPa, depuis le 1er octobre."></a>
+
+### L’énergie qui monte de la troposphère
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/flux.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/flux.png?20270101T1839Z" width="700" alt="Flux de chaleur à 100 hPa et vent du vortex, depuis le 1er octobre."></a>
+
+### D’où vient l’énergie
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/blocages.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/blocages.png?20270101T1839Z" width="700" alt="Carte des crêtes et des creux à 500 hPa, avec l’énergie montante de chaque zone. Énergie montante : Sibérie orientale en tête."></a>
+
+<a href="https://github.com/meteopedagogie/Stratosphere/blob/graphiques/zones.png"><img src="https://raw.githubusercontent.com/meteopedagogie/Stratosphere/graphiques/zones.png?20270101T1839Z" width="700" alt="Énergie montante de chaque zone et total, depuis le 1er octobre."></a>
 <!-- /situation -->
 
 ## Fonctionnement

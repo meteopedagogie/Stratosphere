@@ -71,3 +71,9 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] Fiabilité (`etude/position_rejeux.py`, `etude/noter_position.py`, 335 prévisions GEFSv12, 20 hivers), gain sur la fréquence habituelle aux jours 1-5, 6-10, 11-15, 16-20, 21-25 : vrai froid France 88, 54, 27, 15, −4 % ; position favorable 81, 35, 2, 7, 5 % ; position sur l'Europe 71, 37, 6, 2, 11 %. Carte limitée aux jours 6 à 10 ; semaines 3 et 4 non retenues pour la position
 - [x] État à 500 hPa au moment de la rupture (Aléoutiennes, Oural, Groenland, Europe) : aucun lien solide avec la suite sur 34 cas ; seul signal, un anticyclone déjà présent sur l'Europe, suivi de plus de vrai froid en France (30 % contre 14 %), à confirmer (un test sur seize)
 - [ ] Distinguer vortex déplacé et vortex scindé ; lien avec la MJO
+
+## Ce qui décide de la position (1er janvier 2027)
+- [x] Vortex scindé (9) ou déplacé (25), d'après les ondes 1 et 2 à 50 hPa : pas de différence nette pour le vrai froid en France (17 % contre 24 %, p = 0,33). Ni le secteur de l'anticyclone à 15 km ni la situation à 500 hPa ne l'annoncent de façon fiable
+- [x] MJO (dépôt MJO, 1991-2022) : phases 2-3 suivies de moins de vrai froid en France (11 à 15 % contre 20 %), 6-7 d'un peu plus (25 %) ; aucun gain hors échantillon, non retenu
+- [x] Vortex à 100 hPa, 1959-2022 : vrai froid France aux jours 13 à 22, 24 % s'il est affaibli, 16 % s'il est fort ; écart plus petit avant 1991 (+4 à 6 points) qu'après (+8 à 14) ; gain de prévision hors échantillon presque nul. Un penchant, pas une prévision
+- [x] Descente, poids par modèle (`etude/noter_calotte.py`) : IFS premier (100 hPa 67, 46, 24 % aux semaines 2, 3, 4 ; sol 42, 23, 12 %), puis Canada et NOAA. Semaines 3 et 4 à 15 km sur la page

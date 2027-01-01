@@ -165,11 +165,13 @@ def section_descente(r, maintenant):
     _, _, s = r
     b = s["semaine_2"]
     ampleur = ", mais l’écart moyen reste faible" if abs(b["ecart_sol"]) < 0.5 else ""
+    suite = "".join(f" {semaines.plage(x)} : {x['probabilite_nettement_affaibli']} % de chances d’un vortex nettement affaibli vers 15 km, contre {x['habituel']} % d’habitude." for x in s.get("semaines_15km", []))
+    suite = f"\n<p>Plus loin, seule l’altitude se prévoit encore.{suite}</p>" if suite else ""
     return f"""<section>
 <h2>Est-ce que ça descend jusqu’au sol ?</h2>
 <a href="descente.png"><img src="descente.png?{maintenant:%Y%m%d%H}" width="1600" height="1200" alt="Écart à la normale du tourbillon polaire de 30 km d’altitude jusqu’au sol, observé puis prévu."></a>
 <p>Du {date_fr(pd.Timestamp(b["debut"]), False)} au {date_fr(pd.Timestamp(b["fin"]), False)}, {b["probabilite_sol_affaibli"]} % des scénarios donnent un tourbillon plus faible que la normale au niveau du sol{ampleur}.
-Un tourbillon nettement affaibli au sol, c’est une AO négative, qui laisse l’air froid descendre plus au sud.</p>
+Un tourbillon nettement affaibli au sol, c’est une AO négative, qui laisse l’air froid descendre plus au sud.</p>{suite}
 <p class="discret">Une perturbation de la stratosphère ne compte pour notre temps que si elle descend. Sur 34 ruptures de novembre à février depuis 1960, 23 ont laissé une trace au sol, soit environ deux sur trois. Mais cette trace est en moyenne deux fois plus faible qu’à 15 km, irrégulière, et vraiment forte dans un cas sur six seulement.
 Le meilleur indice est le signal vers 15 km d’altitude une semaine après la rupture : quand il était faible, 4 sur 12 sont descendues ; sinon, 19 sur 22.
 Prévoir le sol reste difficile : d’après 20 hivers de prévisions rejouées, le signal à 15 km se prévoit trois à cinq semaines à l’avance, celui du sol guère plus de deux.</p>
@@ -199,7 +201,7 @@ def section_position(r, maintenant):
 <p class="discret">Le vrai froid est mesuré vers 1 500 m (850 hPa) ; il concerne d’habitude 20 % des périodes d’hiver. Le froid de basse couche, lui, reste piégé près du sol sous de l’air doux.
 La carte s’arrête à 10 jours : d’après 20 hivers de prévisions rejouées, la position de l’anticyclone n’est presque plus prévisible ensuite. Le risque de vrai froid, lui, garde un peu de valeur jusqu’à 15 jours.
 Sur 64 hivers, un anticyclone centré entre la France et l’Europe centrale n’a presque jamais apporté de vrai froid en France. Placé entre le Groenland et la mer de Norvège, il en a apporté environ une fois sur deux.
-Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % aux mêmes dates sur l’ensemble des hivers).</p>
+Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % aux mêmes dates sur l’ensemble des hivers). C’est un vortex affaibli vers 15 km, avec ou sans rupture, qui fait un peu pencher la balance : 24 % de vrai froid deux à trois semaines plus tard, contre 16 % quand il est fort.</p>
 </section>"""
 
 
@@ -346,6 +348,7 @@ def main():
         s["_descente"] = r = descente.resumer(jour)
         if r:
             graphiques.creer_descente(r[0], r[1], titre_descente(r[0], r[2]), [pd.Timestamp(e) for e in s["rechauffements_majeurs"]])
+            r[2]["semaines_15km"] = descente.semaines_15km(pd.Timestamp(maintenant.date()))
             s["descente"] = {"unite": "écarts-types, calotte 65-90°N ; positif : tourbillon affaibli", "aujourd_hui": {f"{n}hPa": round(float(v), 1) for n, v in r[0].iloc[-1].items()}, **r[2]}
     except (OSError, ValueError, KeyError) as e:
         print(f"descente : {type(e).__name__} {e}", file=sys.stderr)

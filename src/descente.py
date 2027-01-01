@@ -142,6 +142,43 @@ def resumer(jour):
     return o, moyenne, s
 
 
+def semaines_15km(jour):
+    """Semaines 3 et 4 à 100 hPa (vers 15 km) : cinq modèles S2S, poids selon leur gain passé (etude/noter_calotte.py), moitié du biais retirée."""
+    import semaines
+    bilan = pd.read_csv(DOSSIER / "bilan_modeles.csv").query("niveau == 'z100'").set_index(["modele", "semaine"])
+    passe = ecarts(pd.read_csv(DOSSIER / "era5_jour.csv", parse_dates=["date"], usecols=["date", "z100"]).set_index("date")["1991":])[100]
+    r = []
+    for n, (a, b) in semaines.SEMAINES.items():
+        jours = pd.date_range(jour + pd.Timedelta(days=a), jour + pd.Timedelta(days=b))
+        parts, poids = [], []
+        for m, age in (("ecmwf", 5), ("ukmo", 11), ("kma", 6), ("cma", 9), ("hmcr", 11)):
+            x = []
+            for f in sorted((DOSSIER / "s2s" / m).glob("*.csv")):
+                calcul = pd.Timestamp(f.stem)
+                if not 0 <= (jour - calcul).days <= age:
+                    continue
+                t = pd.read_csv(f, parse_dates=["date"])
+                s = int(np.clip(round(((jours[3] - calcul).days + 3) / 7), 1, 5))  # semaine réelle de ce calcul
+                t["z100"] -= 0.5 * bilan.loc[(m, s), "biais"]
+                e = ecarts(t.set_index("date")[["z100"]])[100].values
+                g = pd.DataFrame({"m": t["membre"], "e": e, "date": t["date"]})
+                g = g[g["date"].isin(jours)].groupby("m")["e"].agg(["mean", "size"])
+                x.append((g.loc[g["size"] >= 5, "mean"].values, s))
+            x = [v for v in x if len(v[0])][-1 if m in ("ecmwf", "hmcr") else 0:]
+            if x:
+                v = np.concatenate([u for u, _ in x])
+                parts.append(v)
+                poids.append((1 - np.mean([bilan.loc[(m, s), "gain"] for _, s in x])) ** -2.0 * len(v) / (len(v) + 3))
+        if len(parts) < 3:
+            continue
+        w = np.array(poids) / sum(poids)
+        autres = [passe.reindex(jours - pd.DateOffset(years=k)).mean() for k in range(5, 36)]
+        autres = [v for v in autres if v == v]
+        r.append({"semaine": n, "debut": f"{jours[0]:%Y-%m-%d}", "fin": f"{jours[-1]:%Y-%m-%d}", "modeles": len(parts), "ecart_15km": round(float(sum(p * v.mean() for p, v in zip(w, parts))), 1),
+                  "probabilite_nettement_affaibli": round(100 * float(sum(p * (v > 0.5).mean() for p, v in zip(w, parts)))), "habituel": round(100 * float(np.mean(np.array(autres) > 0.5)))})
+    return r
+
+
 def archive_jour(jour):
     import longue
     try:

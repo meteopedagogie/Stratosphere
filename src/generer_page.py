@@ -116,8 +116,8 @@ def section_prevision(p, jour, titre):
                        for n, x in p["modeles"].items())
     fin, v = date_fr(pd.Timestamp(p["fin"]), False), p["vent_synthese_fin"]
     return f"""<section>
-<h2>Les deux prochaines semaines</h2>
-<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d%H}" width="1600" height="1720" alt="Énergie montante par zone, total et vent du vortex, observés puis prévus. {titre}."></a>
+<h2>Le vent à 10 hPa : les deux prochaines semaines</h2>
+<a href="prevision.png"><img src="prevision.png?{jour:%Y%m%d%H}" width="1600" height="1080" alt="Vent du vortex à 10 hPa et 60°N, observé puis prévu. {titre}."></a>
 <p>Synthèse pour le {fin} : un vent de {nombre(v["mediane"])} m/s, entre {nombre(v["p10"])} et {nombre(v["p90"])} dans 8 scénarios sur 10. Probabilité d’un passage en vent d’est d’ici là : {p["probabilite_vent_est"]} %.</p>
 <div class="tableau"><table>
 <thead><tr><th>Modèle</th><th>Vent médian le {fin}</th><th>Scénarios avec vent d’est</th><th>Erreur passée (cas notés)</th><th>Poids</th></tr></thead>
@@ -129,6 +129,11 @@ def section_prevision(p, jour, titre):
 <p class="discret">Erreur passée : écart moyen entre le vent prévu 11 à 14 jours à l’avance et le vent observé depuis octobre 2026. Les poids s’appuient aussi sur 15 à 17 hivers
 de prévisions rejouées (IFS, Canada, NOAA) et sur l’hiver austral 2026 (IFS, AIFS, NOAA). Ils changent selon l’indice et l’échéance. La NOAA voit un vortex un peu trop fort : la synthèse lui retire 1 m/s à 6-10 jours et 2,2 m/s à 11-14 jours.
 IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence artificielle.</p>
+</section>
+<section>
+<h2>Le flux de chaleur : les deux prochaines semaines</h2>
+<a href="prevision_flux.png"><img src="prevision_flux.png?{jour:%Y%m%d%H}" width="1600" height="1200" alt="Flux de chaleur à 100 hPa, zone par zone et total, observé puis prévu."></a>
+<p class="discret">C’est l’énergie qui monte vers la stratosphère. Quand elle reste forte plusieurs jours, elle freine le vent du vortex, souvent avec quelques jours de retard.</p>
 </section>"""
 
 
@@ -435,7 +440,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 {section_colonne(s.pop("_trajet", None), maintenant)}
 {section_position(s.pop("_position"), maintenant)}
 <section>
-<h2>L’état du vortex</h2>
+<h2>L’état du vortex depuis octobre</h2>
 <a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
 <p class="discret">Un vortex solide est rond et proche du pôle. Son centre est aujourd’hui à {nombre(90 - d.centre_lat)}° du pôle, côté {etat.secteur(d.centre_lon)},
 et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
@@ -443,8 +448,8 @@ et le vortex est {nombre(d.etirement, 1)} fois plus long que large.</p>
 <p class="discret">On parle de réchauffement majeur quand ce vent passe à l’est entre novembre et mars. {normale}</p>
 </section>
 <section>
-<h2>L’énergie qui monte de la troposphère</h2>
-<a href="flux.png"><img src="flux.png?{v}" width="1600" height="1320" alt="Flux de chaleur à 100 hPa et vent du vortex, depuis le 1er octobre."></a>
+<h2>Le flux de chaleur depuis octobre</h2>
+<a href="flux.png"><img src="flux.png?{v}" width="1600" height="1000" alt="Flux de chaleur à 100 hPa depuis le 1er octobre."></a>
 <p class="discret">Les grandes ondes de la troposphère apportent de l’énergie à la stratosphère et freinent le vortex. C’est surtout l’accumulation qui compte :
 {nombre(flux["moyenne_40_jours"])} K·m/s en moyenne sur 40 jours, {nombre(flux["jour"])} le {date_fr(jour, False)}.
 Ce jour-là, l’onde 1, qui tend à déplacer le vortex, compte pour {nombre(flux["onde1"])}, et l’onde 2, qui tend à le scinder, pour {nombre(flux["onde2"])} ;
@@ -495,7 +500,7 @@ def main():
         calculs |= {f"{m}_det": max(calculs.values()) for m in det}
         tout = pd.concat([t, *det.values()], ignore_index=True)
         reglages = ponderer.reglages_du_jour(list(calculs))
-        graphiques.creer_prevision(serie, bloc[:jour], modeles, t, reglages, tout, calculs)
+        graphiques.creer_prevision(serie, modeles, t, reglages, tout, calculs)
         s["prevision"] = resumer_previsions(modeles, reglages, tout, calculs)
     try:
         s["semaines_3_4"] = semaines.resumer(max((c for c, _ in modeles.values()), default=jour))

@@ -173,22 +173,18 @@ def creer_temperature(serie, normale, t, titre, sommet):
     enregistrer({"temperature": figure})
 
 
-def flux_et_vent(serie, normales):
-    """Énergie reçue d'en bas, puis réponse du vortex, sur le même axe de temps."""
+def flux_saison(serie, normales):
+    """Énergie reçue d'en bas depuis le 1er octobre."""
     s, moyen = saison(serie), indices.moyenne_glissante(serie["flux"])
-    moyen = moyen.reindex(s.index)
-    fig = plt.figure(figsize=(8, 6.6))
-    haut, bas = fig.add_axes([0.075, 0.5, 0.8, 0.31]), fig.add_axes([0.075, 0.145, 0.8, 0.25])
-    haut.fill_between(s.index, s["flux"], color="#f0b27a", alpha=0.45, lw=0, zorder=2)
-    courbe(haut, moyen, CHAUD, normales.get("flux40"))
-    haut.set_ylim(0, max(35, s["flux"].max() + 3))
-    haut.text(0.005, 1.03, "Énergie montante : flux de chaleur à 100 hPa (K·m/s)", transform=haut.transAxes, fontsize=12, weight="bold", color=CHAUD)
-    j = s.index[4]
-    haut.text(j, haut.get_ylim()[1] * 0.93, "Trait : moyenne sur 40 jours. Fond : valeur du jour", fontsize=10, color=DISCRET, va="center").set_path_effects(HALO)
-    panneau_vent(bas, s, normales.get("vent"))
-    axe_temps(haut, s.index, False)
-    axe_temps(bas, s.index)
-    entete(fig, "L’énergie monte, le vortex répond", f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie, normales.get("vent")))
+    fig = plt.figure(figsize=(8, 5))
+    ax = fig.add_axes([0.075, 0.2, 0.8, 0.535])
+    ax.fill_between(s.index, s["flux"], color="#f0b27a", alpha=0.45, lw=0, zorder=2)
+    courbe(ax, moyen.reindex(s.index), CHAUD, normales.get("flux40"))
+    ax.set_ylim(0, max(35, s["flux"].max() + 3))
+    ax.text(0.005, 1.03, "Flux de chaleur à 100 hPa (K·m/s)", transform=ax.transAxes, fontsize=12, weight="bold", color=CHAUD)
+    ax.text(s.index[4], ax.get_ylim()[1] * 0.94, "Trait : moyenne sur 40 jours. Fond : valeur du jour", fontsize=10.5, color=DISCRET, va="center").set_path_effects(HALO)
+    axe_temps(ax, s.index)
+    entete(fig, "L’énergie qui monte vers le vortex", f"Du 1er octobre au {etat.date_fr(s.index[-1])}", sources(serie, normales.get("flux40")))
     return fig
 
 
@@ -271,7 +267,7 @@ def empiler_zones(ax, x, total=None, etiquettes=True):
 def legende_zones(fig, x, y, colonnes=3):
     """Pastille de couleur et nom de chaque zone, sur deux lignes."""
     for k, nom in enumerate(["siberie", "pacifique", "amerique", "atlantique", "oural", "scandinavie"]):
-        cx, cy = x + 0.235 * (k % colonnes), y - 0.026 * (k // colonnes)
+        cx, cy = x + 0.235 * (k % colonnes), y - 0.224 / fig.get_figheight() * (k // colonnes)
         fig.text(cx, cy, "■", color=TEINTES_ZONES[nom], fontsize=14, va="center")
         fig.text(cx + 0.024, cy, ZONES[nom], color=ENCRE, fontsize=11, va="center")
 
@@ -314,12 +310,25 @@ def creer_blocages(serie, bloc, z, jour):
     enregistrer({"blocages": lambda: carte_blocages(serie, bloc, z, jour), "zones": lambda: zones_saison(serie, bloc)})
 
 
-def prevision(serie, bloc, modeles, t, reglages, tout, calculs):
-    """Énergie montante par zone en quantités absolues, puis vent du vortex : observés puis prévus."""
+def reperes_prevision(ax, index, dernier):
+    """Dates tous les dix jours, et limite entre observé et prévu."""
+    axe_temps(ax, index)
+    r = [j for j in index if j.day in (1, 11, 21)]
+    ax.set_xticks(r, [etat.date_courte(j) for j in r])
+    ax.axvline(dernier + pd.Timedelta(hours=12), color=ENCRE, lw=1.4, ls=(0, (2, 2)), zorder=6)
+    ax.text(dernier + pd.Timedelta(hours=20), 0.95, "Prévu", transform=ax.get_xaxis_transform(), fontsize=11, weight="bold", color=ENCRE, va="center", zorder=7).set_path_effects(HALO)
+
+
+def source_prevision(modeles, calculs):
+    noms = ", ".join(f"{prevoir.COURTS[m]} {r[1]['membre'].nunique()}" for m, r in modeles.items())
+    return f"Ensembles : {noms}" + (f"\nDéterministes : {len(calculs) - len(modeles)}, jusqu’à 10 jours" if len(calculs) > len(modeles) else "")
+
+
+def prevision_flux(serie, modeles, reglages, tout, calculs):
+    """Énergie montante de chaque zone et total : observés puis prévus."""
     debut, dernier = serie.index[-1] - pd.Timedelta(days=30), serie.index[-1]
-    fig = plt.figure(figsize=(8, 8.6))
-    # énergie : zones empilées, total et marge d'incertitude du total
-    ax = fig.add_axes([0.075, 0.505, 0.765, 0.27])
+    fig = plt.figure(figsize=(8, 6))
+    ax = fig.add_axes([0.075, 0.175, 0.84, 0.48])
     z = pd.DataFrame({c: ponderer.moyenne(ponderer.appliquer(tout, reglages, c, calculs)) for c in indices.COLONNES_ZONES})
     z = pd.concat([serie[debut:][indices.COLONNES_ZONES], z[z.index > dernier]]).asfreq("D").interpolate(limit=3)
     q = ponderer.quantiles(ponderer.appliquer(tout, reglages, "flux", calculs))
@@ -329,10 +338,19 @@ def prevision(serie, bloc, modeles, t, reglages, tout, calculs):
     total = z.sum(axis=1)
     ax.text(q.index[-1] + pd.Timedelta(hours=10), total.iloc[-1], etat.nombre(total.iloc[-1]), va="center", fontsize=13, weight="bold", color=ENCRE, clip_on=False)
     ax.set_ylim(min(-8, z.clip(upper=0).sum(axis=1).min() - 1), max(45, q[0.9].max() + 2, z.clip(lower=0).sum(axis=1).max() + 2))
-    fig.text(0.075, 0.862, "Énergie montante de chaque zone (K·m/s). Trait noir : total", fontsize=12, weight="bold", color=ENCRE)
-    legende_zones(fig, 0.075, 0.835)
-    # vent
-    av = fig.add_axes([0.075, 0.125, 0.765, 0.3])
+    fig.text(0.075, 0.795, "Flux de chaleur à 100 hPa (K·m/s). Trait noir : total", fontsize=12, weight="bold", color=ENCRE)
+    legende_zones(fig, 0.075, 0.757)
+    reperes_prevision(ax, z.index, dernier)
+    suite = total[total.index > dernier]
+    entete(fig, f"Énergie montante : maximum prévu vers le {etat.date_fr(suite.idxmax(), False)}", f"Calcul du {etat.date_fr(max(d for d, _ in modeles.values()))}. Barres : 8 scénarios sur 10", source_prevision(modeles, calculs))
+    return fig
+
+
+def prevision(serie, modeles, t, reglages, tout, calculs):
+    """Vent du vortex : observé puis prévu, synthèse et modèles."""
+    debut, dernier = serie.index[-1] - pd.Timedelta(days=30), serie.index[-1]
+    fig = plt.figure(figsize=(8, 5.4))
+    av = fig.add_axes([0.075, 0.195, 0.765, 0.555])
     vent, couleur = serie["vent"][debut:].asfreq("D").interpolate(limit=3), VENT
     q = ponderer.quantiles(ponderer.appliquer(tout, reglages, "vent", calculs))
     q = pd.concat([pd.DataFrame([[vent.iloc[-1]] * 3], index=[dernier], columns=q.columns), q[q.index > dernier]])
@@ -356,21 +374,14 @@ def prevision(serie, bloc, modeles, t, reglages, tout, calculs):
     for (_, texte, teinte), h in zip(etiquettes, hauteurs):
         av.text(q.index[-1] + pd.Timedelta(hours=10), h, texte, va="center", fontsize=12, weight="bold", color=teinte, clip_on=False)
     av.axhline(0, color=ENCRE, lw=1.1, zorder=3)
-    av.text(0, 1.05, "Vent à 10 hPa et 60°N, en m/s (sous 0 : vent d’est)", transform=av.transAxes, fontsize=12, weight="bold", color=couleur)
-    reperes = [j for j in z.index if j.day in (1, 11, 21)]
-    for k, axe in enumerate((ax, av)):
-        axe_temps(axe, z.index, k == 1)
-        axe.set_xticks(reperes, [etat.date_courte(j) if k else "" for j in reperes])
-        axe.axvline(dernier + pd.Timedelta(hours=12), color=ENCRE, lw=1.4, ls=(0, (2, 2)), zorder=6)
-    ax.text(dernier + pd.Timedelta(hours=20), ax.get_ylim()[1] * 0.95, "Prévu", fontsize=11, weight="bold", color=ENCRE, va="center", zorder=7).set_path_effects(HALO)
-    noms = ", ".join(f"{prevoir.COURTS[m]} {r[1]['membre'].nunique()}" for m, r in modeles.items())
-    calcul = max(d for d, _ in modeles.values())
-    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(calcul)}. Tirets : synthèse. Bande et barres : 8 scénarios sur 10", f"Ensembles : {noms}" + (f"\nDéterministes : {len(calculs) - len(modeles)}, jusqu’à 10 jours" if len(calculs) > len(modeles) else ""))
+    av.text(0, 1.04, "Vent à 10 hPa et 60°N, en m/s (sous 0 : vent d’est)", transform=av.transAxes, fontsize=12, weight="bold", color=couleur)
+    reperes_prevision(av, pd.date_range(debut, q.index[-1]), dernier)
+    entete(fig, prevoir.titre(serie["vent"].iloc[-1], t), f"Calcul du {etat.date_fr(max(d for d, _ in modeles.values()))}. Tirets : synthèse. Bande : 8 scénarios sur 10", source_prevision(modeles, calculs))
     return fig
 
 
-def creer_prevision(serie, bloc, modeles, t, reglages, tout, calculs):
-    enregistrer({"prevision": lambda: prevision(serie, bloc, modeles, t, reglages, tout, calculs)})
+def creer_prevision(serie, modeles, t, reglages, tout, calculs):
+    enregistrer({"prevision": lambda: prevision(serie, modeles, t, reglages, tout, calculs), "prevision_flux": lambda: prevision_flux(serie, modeles, reglages, tout, calculs)})
 
 
 def semaines(r, jour):
@@ -547,4 +558,4 @@ def enregistrer(figures):
 
 def creer(serie, z, jour, normales):
     enregistrer({"carte": lambda: carte(serie, z, jour), "vortex": lambda: etat_vortex(serie, normales),
-                 "flux": lambda: flux_et_vent(serie, normales)})
+                 "flux": lambda: flux_saison(serie, normales)})

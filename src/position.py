@@ -19,7 +19,7 @@ from observer import DONNEES
 
 DOSSIER = DONNEES / "position"
 LAT, LON, LAT_E, LON_E = np.arange(90, 19, -3), np.arange(0, 360, 3), np.arange(72, 29, -3), np.arange(-15, 46, 3)
-CENTRE_LAT, CENTRE_LON = (36, 78), (-45, 60)
+CENTRE_LAT, CENTRE_LON = (36, 78), (-60, 60)
 REGIONS = {"france": ((43, 50), (-3, 7)), "allemagne": ((46, 54), (7, 15))}
 PERIODES = {"6-10": range(6, 11), "11-15": range(11, 16)}
 
@@ -40,12 +40,22 @@ def reduire(champ, nom):
 
 
 def centre(ecart):
-    """(latitude, longitude, écart) du plus fort écart positif à 500 hPa dans le domaine."""
+    """(latitude, longitude, écart) du plus fort anticyclone dont le centre est dans le domaine ; rien si aucun n'atteint 100 m.
+
+    Un centre dépasse tous ses voisins à 6° de latitude et environ 10° de grand cercle : un écart dont le maximum est hors du domaine ne compte pas.
+    """
     lon = (LON + 180) % 360 - 180
     i, j = np.where((LAT >= CENTRE_LAT[0]) & (LAT <= CENTRE_LAT[1]))[0], np.where((lon >= CENTRE_LON[0]) & (lon <= CENTRE_LON[1]))[0]
     q = ecart[np.ix_(i, j)]
-    a, b = np.unravel_index(q.argmax(), q.shape)
-    return int(LAT[i][a]), int(lon[j][b]), round(float(q[a, b]))
+    for k in np.argsort(-q, axis=None):
+        a, b = np.unravel_index(k, q.shape)
+        if q[a, b] < 100:
+            break
+        demi = min(6, round(3.3 / np.cos(np.radians(LAT[i][a]))))
+        voisins = ecart[max(i[a] - 2, 0):i[a] + 3].take(range(j[b] - demi, j[b] + demi + 1), axis=1, mode="wrap")
+        if q[a, b] >= voisins.max():
+            return int(LAT[i][a]), int(lon[j][b]), round(float(q[a, b]))
+    return np.nan, np.nan, np.nan
 
 
 def region(ecart, nom):
@@ -116,7 +126,7 @@ def garder(modele, jour):
         return True
     try:
         t = calculer(modele, jour)
-        if t["periode"].nunique() < 2 or t.groupby("periode").size().min() < prevoir.MEMBRES_MIN[modele]:
+        if t["periode"].nunique() < 2 or t.groupby("periode")["membre"].size().min() < prevoir.MEMBRES_MIN[modele]:
             raise ValueError("trop peu de scénarios")
     except (OSError, ValueError, KeyError) as e:
         print(modele, jour.date(), type(e).__name__, e, file=sys.stderr, flush=True)

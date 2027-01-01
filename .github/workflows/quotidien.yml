@@ -61,6 +61,10 @@ jobs:
         run: python src/descente.py
         continue-on-error: true
         timeout-minutes: 20
+      - name: Position de l'anticyclone
+        run: python src/position.py
+        continue-on-error: true
+        timeout-minutes: 20
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données

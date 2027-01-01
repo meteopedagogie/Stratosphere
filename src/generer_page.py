@@ -13,6 +13,7 @@ import indices
 import noter
 import observer
 import ponderer
+import position
 import descente
 import prevoir
 import semaines
@@ -175,6 +176,32 @@ Prévoir le sol reste difficile : d’après 20 hivers de prévisions rejouées,
 </section>"""
 
 
+def titre_position(s):
+    if s["vrai_froid_france"] < 12:
+        return "Anticyclone mal placé pour un vrai froid"
+    return "Vrai froid possible, pas le plus probable" if s["vrai_froid_france"] < 40 else "Anticyclone bien placé pour un vrai froid"
+
+
+def section_position(r, maintenant):
+    if r is None:
+        return ""
+    plage = lambda s: f"{date_fr(pd.Timestamp(s['debut']), False)} au {date_fr(pd.Timestamp(s['fin']), False)}"
+    lignes = "\n".join(f"<tr><td>{plage(r[p][1])}</td><td>{r[p][1]['vrai_froid_france']} %</td><td>{r[p][1]['froid_basse_couche_france']} %</td><td>{r[p][1]['vrai_froid_allemagne_alpes']} %</td></tr>" for p in ("6-10", "11-15"))
+    return f"""<section>
+<h2>Et sur la carte : l’anticyclone est-il bien placé ?</h2>
+<a href="position.png"><img src="position.png?{maintenant:%Y%m%d%H}" width="1600" height="1420" alt="Position prévue de l’anticyclone à 500 hPa dans chaque scénario, et chances de vrai froid en France selon cette position."></a>
+<div class="tableau"><table>
+<thead><tr><th>Scénarios</th><th>Vrai froid en France</th><th>Froid de basse couche en France</th><th>Vrai froid, Allemagne et Alpes</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p class="discret">Le vrai froid est mesuré vers 1 500 m (850 hPa) ; il concerne d’habitude 20 % des périodes d’hiver. Le froid de basse couche, lui, reste piégé près du sol sous de l’air doux.
+Sur 64 hivers, un anticyclone centré entre la France et l’Europe centrale n’a presque jamais apporté de vrai froid en France. Placé entre le Groenland et la mer de Norvège, il en a apporté environ une fois sur deux.
+Une rupture du vortex ne garantit donc rien : dans les semaines qui suivent, le vrai froid n’est pas nettement plus fréquent en France (22 %, contre 21 % sur tous les hivers).</p>
+</section>"""
+
+
 def section_accord(accord):
     if not accord:
         return ""
@@ -242,6 +269,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 {section_prevision(s["prevision"], maintenant, titre_prevision)}
 {section_semaines(s["semaines_3_4"], maintenant)}
 {section_descente(s.pop("_descente"), maintenant)}
+{section_position(s.pop("_position"), maintenant)}
 <section>
 <h2>L’état du vortex</h2>
 <a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
@@ -321,6 +349,14 @@ def main():
     except (OSError, ValueError, KeyError) as e:
         print(f"descente : {type(e).__name__} {e}", file=sys.stderr)
         s["_descente"] = None
+    try:
+        s["_position"] = r = position.resumer(pd.Timestamp(maintenant.date()))
+        if r:
+            graphiques.creer_position(*r["11-15"], titre_position(r["11-15"][1]))
+            s["position_anticyclone"] = {"unite": "% des scénarios, modèles à parts égales ; vrai froid : 20 % les plus froids à 850 hPa", **{f"jours_{p}": x[1] for p, x in r.items()}}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"position : {type(e).__name__} {e}", file=sys.stderr)
+        s["_position"] = None
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)

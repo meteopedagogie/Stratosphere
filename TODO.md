@@ -62,3 +62,11 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] Fiabilité GEFS de la calotte, 335 départs, 20 hivers : gain à 100 hPa 90, 63, 41, 32, 26 % (semaines 1 à 5) ; au sol 78, 34, 10, 5, 5 %. Biais au sol +0,2 et +0,35 écart-type (semaines 1 et 2), retiré
 - [x] `src/calotte_s2s.py` : calotte à 50, 100, 500, 1000 hPa dans cinq modèles S2S chaque nuit
 - [ ] Rejeux S2S de la calotte (six modèles), puis poids par modèle et semaines 3 à 5 sur la page
+
+## Position de l'anticyclone (1er janvier 2027)
+- [x] Cartes ERA5 1959-2022 à 500 hPa, 850 hPa et 2 m sur la branche `donnees` (`etude/cartes_era5.py`), étude `etude/position_passee.py`, suivi `src/position.py`, graphique `position.png`
+- [x] Vrai froid en France (20 % les plus froids à 850 hPa) : 1 % si l'anticyclone est centré sur l'Europe (36-57°N, 3°O-30°E), 47 % s'il est entre Groenland et mer de Norvège ou sur l'Atlantique Nord ; appris sur une époque, vérifié sur l'autre
+- [x] Après 34 ruptures (jours 8 à 52) : vrai froid France 22 % contre 21 % tous hivers et 18 % sans rupture ; Allemagne-Alpes 24 % contre 21 % et 17 % ; anticyclone sur l'Europe plus rare (12 % contre 18 %), position favorable inchangée (20 %)
+- [x] 1er au 10 décembre 2026 : altitude à 500 hPa jusqu'à +212 m sur la France le 7, +2,9 °C à 850 hPa, −4,3 °C à 2 m : froid de basse couche
+- [ ] Fiabilité de la position prévue (rejeux GEFSv12, 500 hPa), puis semaines 3 et 4 (S2S)
+- [ ] Distinguer vortex déplacé et vortex scindé ; lien avec la MJO

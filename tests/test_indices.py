@@ -15,6 +15,7 @@ import normale
 import noter
 import observer
 import ponderer
+import position
 import semaines
 import prevoir
 
@@ -134,6 +135,13 @@ class TestIndices(unittest.TestCase):
             self.assertLessEqual(r["vent"]["p10"], r["vent"]["mediane"])
             self.assertTrue(0 <= r["probabilite_vent_est"] <= 100)
             self.assertAlmostEqual(sum(m["poids"] for m in r["modeles"].values()), 100, delta=4)
+
+    def test_centre_anticyclone(self):
+        z = np.zeros((len(position.LAT), len(position.LON)))
+        z[list(position.LAT).index(60), list(position.LON).index(15)] = 200
+        self.assertEqual(position.centre(z), (60, 15, 200.0))
+        y, x = np.meshgrid(position.LAT, (position.LON + 180) % 360 - 180, indexing="ij")
+        self.assertTrue(np.isnan(position.centre(300 * np.exp(-((y - 60) / 9) ** 2 - ((x - 72) / 20) ** 2))[0]))  # centre hors du domaine
 
     def test_crps(self):
         self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)

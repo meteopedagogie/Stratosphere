@@ -420,6 +420,45 @@ def creer_descente(o, p, titre, ruptures):
     enregistrer({"descente": figure})
 
 
+def position(t, resume):
+    """Position de l'anticyclone dans chaque scénario, sur la carte des positions qui donnent un vrai froid en France."""
+    fig = plt.figure(figsize=(8, 7.1))
+    ax = fig.add_axes([0.04, 0.215, 0.92, 0.64])
+    e = pd.read_csv(RACINE / "data" / "position" / "efficacite.csv")
+    g = e.pivot(index="latitude", columns="longitude", values="froid_france")
+    g = g.where(e.pivot(index="latitude", columns="longitude", values="cas") >= 8)
+    froid = matplotlib.colors.LinearSegmentedColormap.from_list("f", ["#fbf3e6", "#dfe9f1", "#8fb8dc", "#2f6fae", "#17406f"])
+    ax.set_facecolor("#f1f3f4")
+    c = ax.contourf(g.columns, g.index, 100 * g.values, [0, 5, 10, 20, 30, 40, 60], cmap=froid, norm=matplotlib.colors.BoundaryNorm([0, 5, 10, 20, 30, 40, 60], 256))
+    for polygone in json.loads((RACINE / "carto" / "terres.json").read_text(encoding="utf-8")):
+        q = np.array(polygone, dtype=float)
+        q[:, 0] = (q[:, 0] + 180) % 360 - 180
+        q[1:][np.abs(np.diff(q[:, 0])) > 180] = np.nan
+        ax.plot(q[:, 0], q[:, 1], color="#5f6d77", lw=0.7, zorder=3)
+    n = t.dropna(subset="latitude").groupby(["longitude", "latitude"]).size().reset_index(name="n")
+    ax.scatter(n["longitude"], n["latitude"], s=38 * n["n"], color=CHAUD, edgecolor="white", lw=1.1, alpha=0.9, zorder=5)
+    ax.plot(2.5, 46.5, "*", color=ENCRE, ms=17, mec="white", mew=1.2, zorder=6)
+    ax.set(xlim=(-62, 62), ylim=(34.5, 79.5), xticks=[], yticks=[], aspect=1 / np.cos(np.radians(57)))
+    ax.spines[:].set_visible(False)
+    b = fig.colorbar(c, cax=fig.add_axes([0.335, 0.165, 0.2, 0.018]), orientation="horizontal", ticks=[10, 20, 30, 40])
+    b.outline.set_visible(False)
+    b.ax.tick_params(which="both", length=0, labelsize=10.5)
+    b.ax.set_xticklabels(["10", "20", "30", "40 %"])
+    fig.text(0.322, 0.174, "Vrai froid en France, selon la position", fontsize=10.5, ha="right", va="center", color=DISCRET)
+    fig.text(0.552, 0.174, "● Anticyclone prévu (taille : nombre de scénarios)", fontsize=10.5, va="center", color=CHAUD)
+    return fig
+
+
+def creer_position(t, resume, titre):
+    def figure():
+        fig = position(t, resume)
+        a, b = pd.Timestamp(resume["debut"]), pd.Timestamp(resume["fin"])
+        entete(fig, titre, f"Position prévue de l’anticyclone à 500 hPa, du {a.day if a.month == b.month else etat.date_fr(a, False)} au {etat.date_fr(b, False)}",
+               "Sources : CEPMMT (IFS, AIFS), NOAA, Canada\nRéférence : ERA5 (Copernicus), 1959-2022")
+        return fig
+    enregistrer({"position": figure})
+
+
 def enregistrer(figures):
     with plt.rc_context(STYLE):
         for nom, dessiner in figures.items():

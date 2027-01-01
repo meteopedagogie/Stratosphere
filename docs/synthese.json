@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2027-01-01T03:22Z",
+ "genere_le": "2027-01-01T11:28Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "Vortex polaire en net ralentissement",
@@ -27,61 +27,61 @@
  "prevision": {
   "deterministes": {
    "IFS déterministe": {
-    "jour_10": "2027-01-10",
-    "vent_jour_10": 33.1,
-    "vent_fin": 11.8
+    "jour_10": "2027-01-11",
+    "vent_jour_10": 35.9,
+    "vent_fin": 6.5
    },
    "AIFS déterministe": {
-    "jour_10": "2027-01-10",
-    "vent_jour_10": 33.0,
-    "vent_fin": 19.9
+    "jour_10": "2027-01-11",
+    "vent_jour_10": 30.2,
+    "vent_fin": 6.8
    },
    "GFS (NOAA)": {
-    "jour_10": "2027-01-10",
-    "vent_jour_10": 22.6,
-    "vent_fin": 8.4
+    "jour_10": "2027-01-11",
+    "vent_jour_10": 23.6,
+    "vent_fin": 22.4
    }
   },
-  "fin": "2027-01-14",
+  "fin": "2027-01-15",
   "vent_synthese_fin": {
-   "p10": 4.7,
-   "mediane": 14.8,
-   "p90": 30.5
+   "p10": 1.6,
+   "mediane": 15.7,
+   "p90": 28.9
   },
-  "probabilite_vent_est": 4,
+  "probabilite_vent_est": 7,
   "modeles": {
    "IFS": {
-    "calcul": "2026-12-31",
+    "calcul": "2027-01-01",
     "scenarios": 50,
-    "vent_median_fin": 12.1,
-    "probabilite_vent_est": 2,
+    "vent_median_fin": 8.1,
+    "probabilite_vent_est": 8,
     "poids": 28,
     "erreur_vent_11_14_jours": 2.3,
     "cas_notes": 28
    },
    "AIFS": {
-    "calcul": "2026-12-31",
+    "calcul": "2027-01-01",
     "scenarios": 50,
-    "vent_median_fin": 23.9,
+    "vent_median_fin": 19.3,
     "probabilite_vent_est": 0,
     "poids": 18,
     "erreur_vent_11_14_jours": 3.0,
     "cas_notes": 28
    },
    "NOAA": {
-    "calcul": "2026-12-31",
+    "calcul": "2027-01-01",
     "scenarios": 31,
-    "vent_median_fin": 29.6,
+    "vent_median_fin": 24.6,
     "probabilite_vent_est": 0,
     "poids": 18,
     "erreur_vent_11_14_jours": 3.6,
     "cas_notes": 28
    },
    "Canada": {
-    "calcul": "2026-12-31",
+    "calcul": "2027-01-01",
     "scenarios": 21,
-    "vent_median_fin": 12.6,
-    "probabilite_vent_est": 10,
+    "vent_median_fin": 15.1,
+    "probabilite_vent_est": 14,
     "poids": 36,
     "erreur_vent_11_14_jours": 2.6,
     "cas_notes": 7
@@ -211,50 +211,50 @@
  "semaines_3_4": [
   {
    "semaine": 3,
-   "debut": "2027-01-15",
-   "fin": "2027-01-21",
+   "debut": "2027-01-16",
+   "fin": "2027-01-22",
    "vent": {
-    "p10": -6.3,
-    "mediane": 11.4,
-    "p90": 25.2
+    "p10": -8.8,
+    "mediane": 9.6,
+    "p90": 24.3
    },
-   "probabilite_vent_est": 37,
+   "probabilite_vent_est": 40,
    "fiabilite": 45,
    "saison": {
-    "p10": 3.3,
-    "mediane": 34.8,
-    "p90": 50.1,
-    "probabilite_vent_est": 26
+    "p10": 2.8,
+    "mediane": 32.0,
+    "p90": 49.2,
+    "probabilite_vent_est": 21
    },
    "modeles": {
     "IFS": {
      "scenarios": 100,
-     "poids": 19,
-     "probabilite_vent_est": 34,
+     "poids": 18,
+     "probabilite_vent_est": 36,
      "vent": {
-      "p10": -0.8,
-      "mediane": 10.2,
-      "p90": 24.0
+      "p10": -3.1,
+      "mediane": 8.3,
+      "p90": 22.8
      }
     },
     "Canada": {
      "scenarios": 21,
-     "poids": 21,
+     "poids": 20,
      "probabilite_vent_est": 57,
      "vent": {
-      "p10": -10.3,
-      "mediane": 2.7,
-      "p90": 9.8
+      "p10": -14.0,
+      "mediane": -1.7,
+      "p90": 11.2
      }
     },
     "NOAA": {
      "scenarios": 31,
-     "poids": 20,
-     "probabilite_vent_est": 13,
+     "poids": 22,
+     "probabilite_vent_est": 26,
      "vent": {
-      "p10": 10.6,
-      "mediane": 21.1,
-      "p90": 28.0
+      "p10": 5.9,
+      "mediane": 16.9,
+      "p90": 29.8
      }
     },
     "Royaume-Uni": {
@@ -262,19 +262,19 @@
      "poids": 8,
      "probabilite_vent_est": 50,
      "vent": {
-      "p10": -11.5,
-      "mediane": 3.3,
-      "p90": 18.6
+      "p10": -14.5,
+      "mediane": 1.3,
+      "p90": 17.3
      }
     },
     "Corée du Sud": {
      "scenarios": 28,
-     "poids": 13,
+     "poids": 12,
      "probabilite_vent_est": 43,
      "vent": {
-      "p10": -2.4,
-      "mediane": 9.1,
-      "p90": 25.8
+      "p10": -3.0,
+      "mediane": 8.7,
+      "p90": 25.3
      }
     },
     "Chine": {
@@ -282,69 +282,69 @@
      "poids": 9,
      "probabilite_vent_est": 33,
      "vent": {
-      "p10": -0.6,
-      "mediane": 13.0,
-      "p90": 16.4
+      "p10": -2.8,
+      "mediane": 10.4,
+      "p90": 12.6
      }
     },
     "Russie": {
      "scenarios": 40,
-     "poids": 10,
-     "probabilite_vent_est": 30,
+     "poids": 11,
+     "probabilite_vent_est": 38,
      "vent": {
-      "p10": -10.1,
-      "mediane": 18.6,
-      "p90": 30.8
+      "p10": -9.9,
+      "mediane": 16.3,
+      "p90": 30.9
      }
     }
    }
   },
   {
    "semaine": 4,
-   "debut": "2027-01-22",
-   "fin": "2027-01-28",
+   "debut": "2027-01-23",
+   "fin": "2027-01-29",
    "vent": {
-    "p10": -13.5,
-    "mediane": 3.7,
-    "p90": 20.9
+    "p10": -14.1,
+    "mediane": 1.7,
+    "p90": 19.6
    },
-   "probabilite_vent_est": 53,
+   "probabilite_vent_est": 56,
    "fiabilite": 15,
    "saison": {
     "p10": -4.7,
-    "mediane": 19.9,
-    "p90": 46.1,
-    "probabilite_vent_est": 21
+    "mediane": 17.4,
+    "p90": 43.0,
+    "probabilite_vent_est": 16
    },
    "modeles": {
     "IFS": {
      "scenarios": 100,
      "poids": 17,
-     "probabilite_vent_est": 47,
+     "probabilite_vent_est": 46,
      "vent": {
-      "p10": -9.3,
-      "mediane": 6.4,
-      "p90": 17.3
+      "p10": -9.2,
+      "mediane": 6.1,
+      "p90": 16.9
      }
     },
     "Canada": {
      "scenarios": 21,
-     "poids": 17,
-     "probabilite_vent_est": 76,
+     "poids": 16,
+     "probabilite_vent_est": 71,
      "vent": {
-      "p10": -15.9,
-      "mediane": -2.6,
-      "p90": 12.7
+      "p10": -15.1,
+      "mediane": -2.1,
+      "p90": 12.9
      }
     },
     "NOAA": {
      "scenarios": 31,
      "poids": 20,
-     "probabilite_vent_est": 32,
+     "probabilite_vent_est": 52,
      "vent": {
-      "p10": -3.4,
-      "mediane": 7.9,
-      "p90": 20.9
+      "p10": -6.7,
+      "mediane": 5.8,
+      "p90": 21.7
      }
     },
     "Royaume-Uni": {
@@ -352,19 +352,19 @@
      "poids": 10,
      "probabilite_vent_est": 58,
      "vent": {
-      "p10": -17.1,
-      "mediane": 0.9,
-      "p90": 19.9
+      "p10": -18.6,
+      "mediane": 1.7,
+      "p90": 18.3
      }
     },
     "Corée du Sud": {
      "scenarios": 28,
      "poids": 13,
-     "probabilite_vent_est": 50,
+     "probabilite_vent_est": 54,
      "vent": {
-      "p10": -10.1,
-      "mediane": 4.3,
-      "p90": 25.7
+      "p10": -9.3,
+      "mediane": 4.9,
+      "p90": 23.9
      }
     },
     "Chine": {
@@ -372,19 +372,19 @@
      "poids": 9,
      "probabilite_vent_est": 67,
      "vent": {
-      "p10": -5.6,
-      "mediane": -4.8,
-      "p90": 2.9
+      "p10": -5.4,
+      "mediane": -5.3,
+      "p90": 2.8
      }
     },
     "Russie": {
      "scenarios": 40,
-     "poids": 14,
+     "poids": 15,
      "probabilite_vent_est": 52,
      "vent": {
-      "p10": -12.7,
-      "mediane": 5.1,
-      "p90": 26.8
+      "p10": -13.8,
+      "mediane": 3.7,
+      "p90": 25.8
      }
     }
    }

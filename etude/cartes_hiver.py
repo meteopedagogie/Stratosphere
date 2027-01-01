@@ -13,6 +13,9 @@ from cartes_era5 import LAT, LAT_E, LON, LON_E
 CHAMPS = {":HGT:500 mb:": "z", ":TMP:850 mb:": "t850", ":TMP:2 m above ground:": "t2m"}
 
 
+gfs.BASE = gfs.BASE.replace("1p00.anl", "1p00.f000")  # la température à 2 m manque dans le fichier d'analyse
+
+
 def jour(j):
     try:
         c = gfs.analyse(j, 0, CHAMPS)

@@ -21,6 +21,7 @@ API = "https://ecds.ecmwf.int/api"
 CENTRES = {"ecmwf": 1, "ukmo": 4, "kma": 4, "cma": 3, "hmcr": 1}
 REJEUX = (*CENTRES, "eccc", "cnrm", "jma", "ncep", "iap_cas")
 BASE = {"level_type": "pressure", "variable": ["u_component_of_wind"], "level_value": ["10_hpa"]}
+ZONE, COLONNES = [61.5, -180, 58.5, 180], ["date", "membre", "vent"]
 ANNEES = [str(a) for a in range(2006, 2026)]
 
 
@@ -46,7 +47,7 @@ def demander(jeu, choix, fichier):
     for essai in range(18):
         try:
             cdsapi.Client(url=API, key=os.environ["CDSAPI_KEY"].strip(), quiet=True, progress=False, retry_max=5, sleep_max=30).retrieve(
-                jeu, {**BASE, **choix, "data_format": "grib", "area": [61.5, -180, 58.5, 180]}, fichier)
+                jeu, {**BASE, **choix, "data_format": "grib", "area": ZONE}, fichier)
             return lire(fichier)
         except Exception as e:  # file pleine : on laisse passer la demande précédente
             if "queued requests" not in str(e) or essai == 17:
@@ -70,7 +71,7 @@ def lire(fichier):
     return pd.DataFrame(r, columns=["depart", "echeance", "membre", "vent"])
 
 
-def reel():
+def reel(dossier=longue.DOSSIER):
     for centre, combien in CENTRES.items():
         try:
             choix = {"origin": centre, "forecast_type": "perturbed_forecast"}
@@ -82,14 +83,14 @@ def reel():
                 if len(jours) >= combien:
                     break
             for a, m, j in sorted(jours, reverse=True)[:combien]:
-                sortie = longue.DOSSIER / centre / f"{a}-{m}-{j}.csv"
+                sortie = dossier / centre / f"{a}-{m}-{j}.csv"
                 if sortie.exists():
                     continue
                 p = permis("s2s-forecasts", **choix, year=[a], month=[m], day=[j])
                 t = demander("s2s-forecasts", {**choix, "year": [a], "month": [m], "day": [j], "time": p["time"][:1], "leadtime_hour": echeances(p)}, "/tmp/reel.grib")
                 t["date"] = (pd.Timestamp(f"{a}-{m}-{j}") + pd.to_timedelta(t["echeance"], unit="D")).dt.strftime("%Y-%m-%d")
                 sortie.parent.mkdir(parents=True, exist_ok=True)
-                t[["date", "membre", "vent"]].to_csv(sortie, index=False)
+                t[COLONNES].to_csv(sortie, index=False)
                 print(f"{centre} {a}-{m}-{j} : {t.membre.nunique()} scénarios jusqu'au {t.date.max()}", flush=True)
         except Exception as e:
             print(f"{centre} : {type(e).__name__} {str(e)[:400]}", file=sys.stderr, flush=True)
@@ -117,8 +118,7 @@ def versions(centre):
     return [(v, c) for c, v in r.items() if c in vises]
 
 
-def rejeux():
-    dossier = longue.DOSSIER / "rejeux"
+def rejeux(dossier=longue.DOSSIER / "rejeux"):
     dossier.mkdir(parents=True, exist_ok=True)
     for centre in REJEUX:
         try:

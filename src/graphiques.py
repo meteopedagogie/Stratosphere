@@ -16,6 +16,7 @@ import indices
 import ponderer
 import prevoir
 from observer import NOMS
+from semaines import plage
 from signature import signer
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -339,6 +340,40 @@ def prevision(serie, bloc, modeles, t, reglages, tout, calculs):
 
 def creer_prevision(serie, bloc, modeles, t, reglages, tout, calculs):
     enregistrer({"prevision": lambda: prevision(serie, bloc, modeles, t, reglages, tout, calculs)})
+
+
+def semaines(r, jour):
+    """Semaines 3 et 4 : vent moyen de la semaine selon la synthèse et chaque modèle, sur la fourchette habituelle de la saison."""
+    fig = plt.figure(figsize=(8, 6.2))
+    noms = [n for n, _ in sorted(r[0]["modeles"].items(), key=lambda x: -x[1]["poids"])]
+    bas = min(v["vent"]["p10"] for s in r for v in s["modeles"].values())
+    haut = max(s["saison"]["p90"] for s in r)
+    for k, s in enumerate(r):
+        ax = fig.add_axes([0.17 + 0.415 * k, 0.17, 0.385, 0.585])
+        ax.axvspan(s["saison"]["p10"], s["saison"]["p90"], color=TRAIT, alpha=0.45, lw=0)
+        ax.axvline(0, color=ENCRE, lw=1.1)
+        for y, (n, v) in enumerate([("Synthèse", s), *((n, s["modeles"].get(n)) for n in noms)]):
+            if v is None:
+                continue
+            q, c = v["vent"], VENT if y == 0 else DISCRET
+            ax.plot([q["p10"], q["p90"]], [y + 0.12] * 2, color=c, lw=9 if y == 0 else 3.5, alpha=0.45, solid_capstyle="butt")
+            ax.plot(q["mediane"], y + 0.12, "o", color=c, ms=11 if y == 0 else 7)
+            ax.text(q["mediane"], y - 0.2, etat.nombre(q["mediane"]), ha="center", va="bottom", fontsize=13 if y == 0 else 10.5, weight="bold", color=c)
+            if k == 0:
+                ax.text(-0.04, y + 0.12, n, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=12, weight="bold" if y == 0 else "normal", color=c)
+        ax.set(xlim=(bas - 3, haut + 3), ylim=(len(noms) + 0.6, -0.75), yticks=[])
+        ax.spines[["left", "right", "top"]].set_visible(False)
+        ax.tick_params(length=0)
+        ax.text(0, 1.03, plage(s), transform=ax.transAxes, fontsize=12.5, weight="bold")
+    fig.text(0.17, 0.095, "Vent moyen de la semaine à 10 hPa et 60°N, en m/s (sous 0 : vent d’est)", fontsize=11, color=DISCRET)
+    mediane = r[0]["vent"]["mediane"] - r[0]["saison"]["mediane"]
+    titre = "Un vortex plus faible que d’habitude" if mediane < -5 else "Un vortex plus fort que d’habitude" if mediane > 5 else "Un vortex proche de la saison"
+    entete(fig, f"Semaines 3 et 4 : {titre[0].lower()}{titre[1:]}", "Barres : 8 scénarios sur 10. Fond gris : 8 hivers sur 10 (2000-2020)", "Sources : base S2S (CEPMMT), NOAA (GEFS), Canada (GEPS)")
+    return fig
+
+
+def creer_semaines(r, jour):
+    enregistrer({"semaines": lambda: semaines(r, jour)})
 
 
 def enregistrer(figures):

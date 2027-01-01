@@ -14,6 +14,7 @@ import noter
 import observer
 import ponderer
 import prevoir
+import semaines
 from etat import date_fr, nombre
 from observer import DONNEES, lire_carte, lire_serie, lire_sources
 
@@ -124,6 +125,28 @@ IFS et AIFS : modèles du CEPMMT (Europe), le second fondé sur l’intelligence
 </section>"""
 
 
+def section_semaines(r, maintenant):
+    if not r:
+        return ""
+    noms = sorted(r[0]["modeles"], key=lambda n: -r[0]["modeles"][n]["poids"])
+    lignes = "\n".join(f"<tr><td>{n}</td>" + "".join(f"<td>{x['modeles'][n]['probabilite_vent_est']} %</td><td>{x['modeles'][n]['poids']} %</td>" if n in x["modeles"] else "<td>–</td><td>–</td>" for x in r) + "</tr>" for n in noms)
+    phrases = " ".join(f"{semaines.plage(x)} : {x['probabilite_vent_est']} % de risque de vent d’est pendant au moins un jour, contre {x['saison']['probabilite_vent_est']} % d’habitude." for x in r)
+    fiable = " et ".join(f"{x['fiabilite']} % en semaine {x['semaine']}" for x in r)
+    return f"""<section>
+<h2>Semaines 3 et 4 : la tendance</h2>
+<a href="semaines.png"><img src="semaines.png?{maintenant:%Y%m%d%H}" width="1600" height="1240" alt="Vent moyen prévu pour les semaines 3 et 4, synthèse et modèles."></a>
+<p>{phrases}</p>
+<div class="tableau"><table>
+<thead><tr><th>Modèle</th>{"".join(f"<th>Vent d’est, semaine {x['semaine']}</th><th>Poids</th>" for x in r)}</tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p class="discret">À cette distance, c’est une tendance, pas une prévision jour par jour. Sur 14 hivers passés, ce mélange de modèles réduit l’erreur, par rapport à la seule connaissance de la saison, de {fiable}. Au-delà, il n’apporte plus rien.
+Les scénarios y sont un peu trop serrés : la réalité sort plus souvent de la fourchette que prévu. Certains modèles arrivent avec quelques jours de retard, et leur poids en tient compte.</p>
+</section>"""
+
+
 def section_accord(accord):
     if not accord:
         return ""
@@ -189,6 +212,7 @@ def construire(serie, s, normales, maintenant, bloc, titre_prevision):
 <p class="discret">Observation du {date_fr(jour)}.</p>
 </section>
 {section_prevision(s["prevision"], maintenant, titre_prevision)}
+{section_semaines(s["semaines_3_4"], maintenant)}
 <section>
 <h2>L’état du vortex</h2>
 <a href="carte.png"><img src="carte.png?{v}" width="1600" height="1660" alt="Carte de l’altitude du niveau 10 hPa sur l’hémisphère Nord, avec le bord et le centre du vortex polaire."></a>
@@ -253,6 +277,13 @@ def main():
         reglages = ponderer.reglages_du_jour(list(calculs))
         graphiques.creer_prevision(serie, bloc[:jour], modeles, t, reglages, tout, calculs)
         s["prevision"] = resumer_previsions(modeles, reglages, tout, calculs)
+    try:
+        s["semaines_3_4"] = semaines.resumer(max((c for c, _ in modeles.values()), default=jour))
+        if s["semaines_3_4"]:
+            graphiques.creer_semaines(s["semaines_3_4"], jour)
+    except (OSError, ValueError, KeyError) as e:  # cette partie ne doit jamais bloquer le reste de la page
+        print(f"semaines 3 et 4 : {type(e).__name__} {e}", file=sys.stderr)
+        s["semaines_3_4"] = []
     (DOCS / "index.html").write_text(construire(serie, s, normales, maintenant, bloc, titre_prevision), encoding="utf-8")
     (DOCS / "synthese.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     ecrire_readme(serie, s)

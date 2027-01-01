@@ -15,6 +15,7 @@ import normale
 import noter
 import observer
 import ponderer
+import semaines
 import prevoir
 
 LAT, LON = np.arange(90, -1, -1.0), np.arange(0, 360, 1.0)
@@ -124,6 +125,15 @@ class TestIndices(unittest.TestCase):
         x = ponderer.appliquer(t, {}, "vent", dict.fromkeys(("cep", "gefs"), pd.Timestamp("2027-01-02")))
         self.assertAlmostEqual(x[x["modele"] == "gefs"]["poids"].sum(), 0.5)
         self.assertAlmostEqual(ponderer.quantiles(x)[0.1].iloc[0], -5 - 2.2)  # biais de la NOAA retiré à 11-14 jours
+
+    def test_semaines(self):
+        w = semaines.poids({"ecmwf": 0, "cma": 0, "gefs": 0}, [15, 21], {"ecmwf": 100, "cma": 3, "gefs": 31})
+        self.assertAlmostEqual(sum(w.values()), 1)
+        self.assertLess(w["cma"], w["ecmwf"])  # trois scénarios seulement
+        for r in semaines.resumer(pd.Timestamp("2026-12-31")):
+            self.assertLessEqual(r["vent"]["p10"], r["vent"]["mediane"])
+            self.assertTrue(0 <= r["probabilite_vent_est"] <= 100)
+            self.assertAlmostEqual(sum(m["poids"] for m in r["modeles"].values()), 100, delta=4)
 
     def test_crps(self):
         self.assertAlmostEqual(noter.crps([3.0, 3.0, 3.0], 5.0), 2)

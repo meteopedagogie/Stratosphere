@@ -2,7 +2,7 @@
 
 Repère : la saison seule (le vent des mêmes jours, les autres hivers). Gain = 1 - score / score du repère ; 0 = n'apporte rien.
 Le biais moyen de chaque modèle est retiré d'après les autres hivers. Intervalle à 80 % par tirage d'hivers entiers.
-Écrit data/longue/bilan.csv.
+Écrit data/longue/bilan.csv et data/longue/biais.csv (biais moyen de chaque échéance, départs de décembre et janvier).
 """
 import sys
 from pathlib import Path
@@ -61,9 +61,13 @@ def cas(t, obs, bornes):
 
 
 def main():
-    obs, lignes = observe(), []
+    obs, lignes, biais_jour = observe(), [], []
     for modele, t in tables():
         t["depart"] = pd.to_datetime(t["depart"])
+        x = t[t["depart"].dt.month.isin([12, 1])].groupby(["depart", "echeance"])["vent"].mean().reset_index()
+        x["biais"] = x["vent"] - obs.reindex(x["depart"] + pd.to_timedelta(x["echeance"], unit="D")).values
+        x = x.groupby("echeance")["biais"].mean().rolling(7, center=True, min_periods=1).mean().round(2).reset_index()
+        biais_jour.append(x.assign(modele=modele)[["modele", "echeance", "biais"]])
         for n, bornes in SEMAINES.items():
             c = cas(t, obs, bornes)
             if len(c) < 12:
@@ -84,6 +88,7 @@ def main():
                            round(v[1], 2), round(v[2], 2), *np.quantile(w[2], [.1, .9]).round(2)])
     r = pd.DataFrame(lignes, columns=["modele", "semaine", "previsions", "hivers", "ruptures", "biais", "correlation", "gain", "bas", "haut", "gain_brut", "gain_rupture", "rupture_bas", "rupture_haut"])
     r.to_csv(LONGUE / "bilan.csv", index=False)
+    pd.concat(biais_jour).to_csv(LONGUE / "biais.csv", index=False)
     print(r.sort_values(["semaine", "gain"], ascending=[True, False]).to_string(index=False))
 
 

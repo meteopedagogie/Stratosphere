@@ -18,7 +18,8 @@ import longue
 
 API = "https://ecds.ecmwf.int/api"
 # centre : nombre de jours de prévisions récentes à réunir (les petits ensembles quotidiens se complètent d'un jour à l'autre)
-CENTRES = {"ecmwf": 1, "ukmo": 4, "kma": 4, "cnrm": 1, "jma": 3, "ncep": 4, "cma": 1, "hmcr": 1, "eccc": 1, "iap_cas": 3}
+CENTRES = {"ecmwf": 1, "ukmo": 4, "kma": 4, "cma": 3, "hmcr": 1}
+REJEUX = (*CENTRES, "eccc", "cnrm", "jma", "ncep", "iap_cas")
 BASE = {"level_type": "pressure", "variable": ["u_component_of_wind"], "level_value": ["10_hpa"]}
 ANNEES = [str(a) for a in range(2006, 2026)]
 
@@ -119,7 +120,7 @@ def versions(centre):
 def rejeux():
     dossier = longue.DOSSIER / "rejeux"
     dossier.mkdir(parents=True, exist_ok=True)
-    for centre in CENTRES:
+    for centre in REJEUX:
         try:
             liste = versions(centre)
             print(centre, "départs possibles :", [c for _, c in liste], flush=True)

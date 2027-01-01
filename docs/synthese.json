@@ -2,7 +2,7 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2027-01-01T16:09Z",
+ "genere_le": "2027-01-01T18:11Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "Vortex polaire en net ralentissement",
@@ -408,6 +408,17 @@
    }
   }
  ],
+ "alignement": {
+  "date": "2026-12-31",
+  "signaux": 2,
+  "valeurs": {
+   "blocages": 2.0,
+   "energie": 0.8,
+   "vortex": 0.5
+  },
+  "rupture_15_jours": 19,
+  "habituel": 9
+ },
  "descente": {
   "unite": "écarts-types, calotte 65-90°N ; positif : tourbillon affaibli",
   "aujourd_hui": {
@@ -465,6 +476,13 @@
    "vrai_froid_france": 7,
    "vrai_froid_allemagne_alpes": 17,
    "froid_basse_couche_france": 9,
+   "regimes": {
+    "NAO+": 14,
+    "NAO−": 53,
+    "Blocage scandinave": 2,
+    "Dorsale atlantique": 11,
+    "Peu marqué": 20
+   },
    "ecart_t850_france": 2.2,
    "ecart_t2m_france": 1.0
   },
@@ -475,6 +493,13 @@
    "vrai_froid_france": 1,
    "vrai_froid_allemagne_alpes": 11,
    "froid_basse_couche_france": 2,
+   "regimes": {
+    "NAO+": 5,
+    "NAO−": 45,
+    "Blocage scandinave": 0,
+    "Dorsale atlantique": 33,
+    "Peu marqué": 17
+   },
    "ecart_t850_france": 1.3,
    "ecart_t2m_france": 1.0
   }

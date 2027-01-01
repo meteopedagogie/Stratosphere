@@ -426,7 +426,7 @@ def position(t, resume):
     ax = fig.add_axes([0.04, 0.215, 0.92, 0.64])
     e = pd.read_csv(RACINE / "data" / "position" / "efficacite.csv")
     g = e.pivot(index="latitude", columns="longitude", values="froid_france")
-    g = g.where(e.pivot(index="latitude", columns="longitude", values="cas") >= 8)
+    g = g.where(e.pivot(index="latitude", columns="longitude", values="cas") >= 18)
     froid = matplotlib.colors.LinearSegmentedColormap.from_list("f", ["#fbf3e6", "#dfe9f1", "#8fb8dc", "#2f6fae", "#17406f"])
     ax.set_facecolor("#f1f3f4")
     c = ax.contourf(g.columns, g.index, 100 * g.values, [0, 5, 10, 20, 30, 40, 60], cmap=froid, norm=matplotlib.colors.BoundaryNorm([0, 5, 10, 20, 30, 40, 60], 256))
@@ -440,12 +440,12 @@ def position(t, resume):
     ax.plot(2.5, 46.5, "*", color=ENCRE, ms=17, mec="white", mew=1.2, zorder=6)
     ax.set(xlim=(-62, 62), ylim=(34.5, 79.5), xticks=[], yticks=[], aspect=1 / np.cos(np.radians(57)))
     ax.spines[:].set_visible(False)
-    b = fig.colorbar(c, cax=fig.add_axes([0.335, 0.165, 0.2, 0.018]), orientation="horizontal", ticks=[10, 20, 30, 40])
+    b = fig.colorbar(c, cax=fig.add_axes([0.3, 0.165, 0.2, 0.018]), orientation="horizontal", ticks=[10, 20, 30, 40])
     b.outline.set_visible(False)
     b.ax.tick_params(which="both", length=0, labelsize=10.5)
-    b.ax.set_xticklabels(["10", "20", "30", "40 %"])
-    fig.text(0.322, 0.174, "Vrai froid en France, selon la position", fontsize=10.5, ha="right", va="center", color=DISCRET)
-    fig.text(0.552, 0.174, "● Anticyclone prévu (taille : nombre de scénarios)", fontsize=10.5, va="center", color=CHAUD)
+    b.ax.set_xticklabels(["10 %", "", "30 %", ""])
+    fig.text(0.287, 0.174, "Risque de vrai froid en France", fontsize=10.5, ha="right", va="center", color=DISCRET)
+    fig.text(0.535, 0.174, "● Anticyclone prévu (taille : nombre de scénarios)", fontsize=10.5, va="center", color=CHAUD)
     return fig
 
 

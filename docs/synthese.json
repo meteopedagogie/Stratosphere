@@ -2,23 +2,23 @@
  "indice": "Stratosphère",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/Stratosphere/",
- "genere_le": "2027-01-01T23:00Z",
+ "genere_le": "2027-01-02T11:28Z",
  "observation": {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "titre": "Vortex polaire en net ralentissement",
-  "vent_10hPa_60N": 30.95,
-  "variation_vent_10_jours": -13.0,
-  "temperature_10hPa_60_90N": -65.09,
+  "vent_10hPa_60N": 28.57,
+  "variation_vent_10_jours": -14.1,
+  "temperature_10hPa_60_90N": -64.56,
   "centre_vortex": {
-   "latitude": 75.73,
-   "longitude": 9.0
+   "latitude": 75.56,
+   "longitude": 5.6
   },
-  "etirement": 1.44,
+  "etirement": 1.45,
   "flux_chaleur_100hPa": {
-   "jour": 28.76,
-   "onde1": 11.0,
-   "onde2": 10.71,
-   "moyenne_40_jours": 17.6
+   "jour": 24.09,
+   "onde1": 8.58,
+   "onde2": 9.66,
+   "moyenne_40_jours": 17.7
   }
  },
  "rechauffements_majeurs": [
@@ -27,85 +27,85 @@
  "prevision": {
   "deterministes": {
    "IFS déterministe": {
-    "jour_10": "2027-01-11",
-    "vent_jour_10": 35.9,
-    "vent_fin": 6.5
+    "jour_10": "2027-01-12",
+    "vent_jour_10": 25.2,
+    "vent_fin": -2.5
    },
    "AIFS déterministe": {
-    "jour_10": "2027-01-11",
-    "vent_jour_10": 30.2,
-    "vent_fin": 6.8
+    "jour_10": "2027-01-12",
+    "vent_jour_10": 28.2,
+    "vent_fin": 12.2
    },
    "GFS (NOAA)": {
-    "jour_10": "2027-01-11",
-    "vent_jour_10": 23.6,
-    "vent_fin": 22.4
+    "jour_10": "2027-01-12",
+    "vent_jour_10": 29.3,
+    "vent_fin": 1.0
    }
   },
-  "fin": "2027-01-15",
+  "fin": "2027-01-16",
   "vent_synthese_fin": {
-   "p10": 1.6,
-   "mediane": 15.7,
-   "p90": 28.9
+   "p10": -1.3,
+   "mediane": 9.6,
+   "p90": 25.1
   },
-  "probabilite_vent_est": 7,
+  "probabilite_vent_est": 14,
   "modeles": {
    "IFS": {
-    "calcul": "2027-01-01",
+    "calcul": "2027-01-02",
     "scenarios": 50,
-    "vent_median_fin": 8.1,
-    "probabilite_vent_est": 8,
+    "vent_median_fin": 4.5,
+    "probabilite_vent_est": 26,
     "poids": 28,
-    "erreur_vent_11_14_jours": 2.3,
+    "erreur_vent_11_14_jours": 2.4,
     "cas_notes": 28
    },
    "AIFS": {
-    "calcul": "2027-01-01",
+    "calcul": "2027-01-02",
     "scenarios": 50,
-    "vent_median_fin": 19.3,
-    "probabilite_vent_est": 0,
+    "vent_median_fin": 18.2,
+    "probabilite_vent_est": 2,
     "poids": 18,
-    "erreur_vent_11_14_jours": 3.0,
+    "erreur_vent_11_14_jours": 3.1,
     "cas_notes": 28
    },
    "NOAA": {
-    "calcul": "2027-01-01",
+    "calcul": "2027-01-02",
     "scenarios": 31,
-    "vent_median_fin": 24.6,
+    "vent_median_fin": 21.8,
     "probabilite_vent_est": 0,
     "poids": 18,
-    "erreur_vent_11_14_jours": 3.6,
+    "erreur_vent_11_14_jours": 3.8,
     "cas_notes": 28
    },
    "Canada": {
-    "calcul": "2027-01-01",
+    "calcul": "2027-01-02",
     "scenarios": 21,
-    "vent_median_fin": 15.1,
-    "probabilite_vent_est": 14,
+    "vent_median_fin": 6.5,
+    "probabilite_vent_est": 19,
     "poids": 36,
-    "erreur_vent_11_14_jours": 2.6,
+    "erreur_vent_11_14_jours": 2.7,
     "cas_notes": 7
    }
   }
  },
  "accord_sources": {
   "vent": {
-   "CEPMMT": 30.76,
-   "NOAA": 30.61,
-   "Canada": 31.48,
-   "ecart_habituel": 0.47
+   "CEPMMT": 28.44,
+   "NOAA": 28.78,
+   "Canada": 28.48,
+   "ecart_habituel": 0.46
   },
   "temperature": {
-   "CEPMMT": -65.03,
-   "NOAA": -65.05,
-   "Canada": -65.18,
-   "ecart_habituel": 0.34
+   "CEPMMT": -64.58,
+   "NOAA": -64.54,
+   "Canada": -64.57,
+   "ecart_habituel": 0.33
   },
   "flux": {
-   "CEPMMT": 28.58,
-   "NOAA": 27.95,
-   "Canada": 29.76,
-   "ecart_habituel": 1.1
+   "CEPMMT": 23.95,
+   "NOAA": 23.18,
+   "Canada": 25.14,
+   "ecart_habituel": 1.13
   }
  },
  "sources": [
@@ -134,15 +134,6 @@
  "energie_par_zone": {
   "unite": "K·m/s à 100 hPa, 45-75°N ; la somme des zones est le flux total",
   "derniers_jours": [
-   {
-    "date": "2026-12-22",
-    "atlantique": 1.95,
-    "scandinavie": 2.59,
-    "oural": 8.39,
-    "siberie": 5.87,
-    "pacifique": 4.13,
-    "amerique": -0.24
-   },
    {
     "date": "2026-12-23",
     "atlantique": 1.04,
@@ -223,86 +214,95 @@
     "siberie": 8.65,
     "pacifique": 7.24,
     "amerique": 6.34
+   },
+   {
+    "date": "2027-01-01",
+    "atlantique": 6.81,
+    "scandinavie": -3.09,
+    "oural": -1.61,
+    "siberie": 6.97,
+    "pacifique": 8.81,
+    "amerique": 6.18
    }
   ]
  },
  "semaines_3_4": [
   {
    "semaine": 3,
-   "debut": "2027-01-16",
-   "fin": "2027-01-22",
+   "debut": "2027-01-17",
+   "fin": "2027-01-23",
    "vent": {
-    "p10": -9.5,
-    "mediane": 7.9,
-    "p90": 23.3
+    "p10": -11.4,
+    "mediane": 5.8,
+    "p90": 20.5
    },
-   "probabilite_vent_est": 45,
+   "probabilite_vent_est": 52,
    "fiabilite": 45,
    "saison": {
-    "p10": -2.9,
-    "mediane": 29.3,
-    "p90": 50.4,
-    "probabilite_vent_est": 18
+    "p10": -4.1,
+    "mediane": 28.1,
+    "p90": 50.3,
+    "probabilite_vent_est": 19
    },
    "modeles": {
     "IFS": {
      "scenarios": 100,
      "poids": 19,
-     "probabilite_vent_est": 70,
+     "probabilite_vent_est": 79,
      "vent": {
-      "p10": -10.9,
-      "mediane": 1.7,
-      "p90": 14.5
+      "p10": -11.4,
+      "mediane": -4.5,
+      "p90": 9.3
      }
     },
     "Canada": {
      "scenarios": 21,
-     "poids": 19,
-     "probabilite_vent_est": 57,
+     "poids": 18,
+     "probabilite_vent_est": 62,
      "vent": {
-      "p10": -14.0,
-      "mediane": -1.7,
-      "p90": 11.2
+      "p10": -14.9,
+      "mediane": -2.4,
+      "p90": 12.1
      }
     },
     "NOAA": {
      "scenarios": 31,
      "poids": 21,
-     "probabilite_vent_est": 26,
+     "probabilite_vent_est": 35,
      "vent": {
-      "p10": 5.9,
-      "mediane": 16.9,
-      "p90": 29.8
+      "p10": -1.8,
+      "mediane": 12.5,
+      "p90": 23.2
      }
     },
     "Royaume-Uni": {
      "scenarios": 15,
-     "poids": 8,
-     "probabilite_vent_est": 47,
+     "poids": 9,
+     "probabilite_vent_est": 53,
      "vent": {
-      "p10": -12.8,
-      "mediane": 12.4,
-      "p90": 19.7
+      "p10": -18.8,
+      "mediane": 5.3,
+      "p90": 18.1
      }
     },
     "Corée du Sud": {
      "scenarios": 35,
      "poids": 13,
-     "probabilite_vent_est": 46,
+     "probabilite_vent_est": 49,
      "vent": {
-      "p10": -4.3,
-      "mediane": 7.3,
-      "p90": 24.3
+      "p10": -4.8,
+      "mediane": 5.9,
+      "p90": 21.3
      }
     },
     "Chine": {
      "scenarios": 6,
-     "poids": 10,
-     "probabilite_vent_est": 17,
+     "poids": 9,
+     "probabilite_vent_est": 33,
      "vent": {
-      "p10": 1.7,
-      "mediane": 11.2,
-      "p90": 14.9
+      "p10": 0.4,
+      "mediane": 9.3,
+      "p90": 13.9
      }
     },
     "Russie": {
@@ -310,79 +310,79 @@
      "poids": 10,
      "probabilite_vent_est": 38,
      "vent": {
-      "p10": -9.9,
-      "mediane": 16.3,
-      "p90": 30.9
+      "p10": -9.8,
+      "mediane": 14.0,
+      "p90": 31.2
      }
     }
    }
   },
   {
    "semaine": 4,
-   "debut": "2027-01-23",
-   "fin": "2027-01-29",
+   "debut": "2027-01-24",
+   "fin": "2027-01-30",
    "vent": {
-    "p10": -14.0,
-    "mediane": 1.3,
-    "p90": 21.6
+    "p10": -14.3,
+    "mediane": -0.9,
+    "p90": 16.9
    },
-   "probabilite_vent_est": 62,
+   "probabilite_vent_est": 71,
    "fiabilite": 15,
    "saison": {
-    "p10": -2.5,
-    "mediane": 22.9,
-    "p90": 43.7,
-    "probabilite_vent_est": 17
+    "p10": -1.9,
+    "mediane": 21.9,
+    "p90": 42.4,
+    "probabilite_vent_est": 18
    },
    "modeles": {
     "IFS": {
      "scenarios": 100,
      "poids": 17,
-     "probabilite_vent_est": 68,
+     "probabilite_vent_est": 76,
      "vent": {
-      "p10": -8.0,
-      "mediane": 1.8,
-      "p90": 16.6
+      "p10": -13.0,
+      "mediane": -1.7,
+      "p90": 10.3
      }
     },
     "Canada": {
      "scenarios": 21,
-     "poids": 16,
+     "poids": 15,
      "probabilite_vent_est": 71,
      "vent": {
-      "p10": -15.1,
-      "mediane": -2.1,
-      "p90": 12.9
+      "p10": -14.5,
+      "mediane": -2.5,
+      "p90": 11.7
      }
     },
     "NOAA": {
      "scenarios": 31,
      "poids": 20,
-     "probabilite_vent_est": 52,
+     "probabilite_vent_est": 74,
      "vent": {
-      "p10": -6.7,
-      "mediane": 5.8,
-      "p90": 21.7
+      "p10": -9.4,
+      "mediane": 0.3,
+      "p90": 14.8
      }
     },
     "Royaume-Uni": {
      "scenarios": 15,
      "poids": 11,
-     "probabilite_vent_est": 67,
+     "probabilite_vent_est": 87,
      "vent": {
-      "p10": -17.5,
-      "mediane": 0.6,
-      "p90": 16.2
+      "p10": -17.8,
+      "mediane": -8.9,
+      "p90": 5.4
      }
     },
     "Corée du Sud": {
      "scenarios": 35,
      "poids": 13,
-     "probabilite_vent_est": 60,
+     "probabilite_vent_est": 69,
      "vent": {
-      "p10": -11.0,
-      "mediane": 3.1,
-      "p90": 22.3
+      "p10": -10.7,
+      "mediane": 0.5,
+      "p90": 19.0
      }
     },
     "Chine": {
@@ -390,9 +390,9 @@
      "poids": 10,
      "probabilite_vent_est": 67,
      "vent": {
-      "p10": -5.3,
-      "mediane": 2.0,
-      "p90": 15.2
+      "p10": -5.6,
+      "mediane": 1.6,
+      "p90": 15.1
      }
     },
     "Russie": {
@@ -400,23 +400,23 @@
      "poids": 14,
      "probabilite_vent_est": 52,
      "vent": {
-      "p10": -13.8,
-      "mediane": 3.7,
-      "p90": 25.8
+      "p10": -15.3,
+      "mediane": 2.6,
+      "p90": 27.2
      }
     }
    }
   }
  ],
  "alignement": {
-  "date": "2026-12-31",
-  "signaux": 2,
+  "date": "2027-01-01",
+  "signaux": 3,
   "valeurs": {
-   "blocages": 2.0,
-   "energie": 0.8,
-   "vortex": 0.5
+   "blocages": 1.9,
+   "energie": 0.9,
+   "vortex": 0.6
   },
-  "rupture_15_jours": 19,
+  "rupture_15_jours": 41,
   "habituel": 9
  },
  "descente": {
@@ -427,21 +427,21 @@
    "100hPa": 0.6,
    "200hPa": 0.5,
    "300hPa": 0.5,
-   "500hPa": 0.5,
+   "500hPa": 0.6,
    "700hPa": 0.4,
    "850hPa": 0.2,
    "1000hPa": 0.1
   },
   "semaine_1": {
-   "debut": "2027-01-02",
-   "fin": "2027-01-08",
+   "debut": "2027-01-03",
+   "fin": "2027-01-09",
    "ecart_100hPa": 0.5,
-   "ecart_sol": -0.1,
-   "probabilite_sol_affaibli": 17
+   "ecart_sol": -0.2,
+   "probabilite_sol_affaibli": 6
   },
   "semaine_2": {
-   "debut": "2027-01-09",
-   "fin": "2027-01-15",
+   "debut": "2027-01-10",
+   "fin": "2027-01-16",
    "ecart_100hPa": 0.8,
    "ecart_sol": 0.2,
    "probabilite_sol_affaibli": 69
@@ -449,20 +449,20 @@
   "semaines_15km": [
    {
     "semaine": 3,
-    "debut": "2027-01-16",
-    "fin": "2027-01-22",
+    "debut": "2027-01-17",
+    "fin": "2027-01-23",
     "modeles": 5,
-    "ecart_15km": 1.0,
-    "probabilite_nettement_affaibli": 76,
+    "ecart_15km": 1.1,
+    "probabilite_nettement_affaibli": 82,
     "habituel": 32
    },
    {
     "semaine": 4,
-    "debut": "2027-01-23",
-    "fin": "2027-01-29",
+    "debut": "2027-01-24",
+    "fin": "2027-01-30",
     "modeles": 5,
-    "ecart_15km": 1.2,
-    "probabilite_nettement_affaibli": 77,
+    "ecart_15km": 1.3,
+    "probabilite_nettement_affaibli": 79,
     "habituel": 23
    }
   ]
@@ -470,38 +470,38 @@
  "position_anticyclone": {
   "unite": "% des scénarios, modèles à parts égales ; vrai froid : 20 % les plus froids à 850 hPa",
   "jours_11-15": {
-   "debut": "2027-01-12",
-   "fin": "2027-01-16",
+   "debut": "2027-01-13",
+   "fin": "2027-01-17",
    "modeles": 4,
-   "vrai_froid_france": 7,
-   "vrai_froid_allemagne_alpes": 17,
-   "froid_basse_couche_france": 9,
+   "vrai_froid_france": 8,
+   "vrai_froid_allemagne_alpes": 12,
+   "froid_basse_couche_france": 7,
    "regimes": {
-    "NAO+": 14,
-    "NAO−": 53,
-    "Blocage scandinave": 2,
-    "Dorsale atlantique": 11,
-    "Peu marqué": 20
+    "NAO+": 11,
+    "NAO−": 56,
+    "Blocage scandinave": 4,
+    "Dorsale atlantique": 5,
+    "Peu marqué": 23
    },
-   "ecart_t850_france": 2.2,
-   "ecart_t2m_france": 1.0
+   "ecart_t850_france": 2.6,
+   "ecart_t2m_france": 1.3
   },
   "jours_6-10": {
-   "debut": "2027-01-07",
-   "fin": "2027-01-11",
+   "debut": "2027-01-08",
+   "fin": "2027-01-12",
    "modeles": 4,
-   "vrai_froid_france": 1,
-   "vrai_froid_allemagne_alpes": 11,
+   "vrai_froid_france": 7,
+   "vrai_froid_allemagne_alpes": 23,
    "froid_basse_couche_france": 2,
    "regimes": {
-    "NAO+": 5,
-    "NAO−": 45,
+    "NAO+": 4,
+    "NAO−": 50,
     "Blocage scandinave": 0,
-    "Dorsale atlantique": 33,
-    "Peu marqué": 17
+    "Dorsale atlantique": 32,
+    "Peu marqué": 14
    },
-   "ecart_t850_france": 1.3,
-   "ecart_t2m_france": 1.0
+   "ecart_t850_france": 0.7,
+   "ecart_t2m_france": 0.4
   }
  },
  "temperature_10hPa": {
@@ -512,218 +512,218 @@
   },
   "sommet": {
    "date": "2027-01-18",
-   "valeur": -34.7
+   "valeur": -32.8
   },
   "jours": [
    {
-    "date": "2027-01-01",
-    "p10": -64.7,
-    "mediane": -64.4,
-    "p90": -64.2
-   },
-   {
     "date": "2027-01-02",
-    "p10": -65.9,
-    "mediane": -65.5,
-    "p90": -65.1
+    "p10": -65.2,
+    "mediane": -65.1,
+    "p90": -64.5
    },
    {
     "date": "2027-01-03",
-    "p10": -67.4,
-    "mediane": -66.6,
-    "p90": -65.5
-   },
-   {
-    "date": "2027-01-04",
-    "p10": -68.6,
-    "mediane": -67.8,
+    "p10": -67.0,
+    "mediane": -66.5,
     "p90": -66.0
    },
    {
-    "date": "2027-01-05",
-    "p10": -69.4,
-    "mediane": -69.1,
+    "date": "2027-01-04",
+    "p10": -68.4,
+    "mediane": -67.6,
     "p90": -66.8
    },
    {
-    "date": "2027-01-06",
-    "p10": -70.7,
-    "mediane": -69.7,
+    "date": "2027-01-05",
+    "p10": -69.3,
+    "mediane": -68.6,
     "p90": -67.3
    },
    {
+    "date": "2027-01-06",
+    "p10": -70.2,
+    "mediane": -69.7,
+    "p90": -67.7
+   },
+   {
     "date": "2027-01-07",
-    "p10": -70.9,
-    "mediane": -68.8,
-    "p90": -67.4
+    "p10": -70.3,
+    "mediane": -69.0,
+    "p90": -67.5
    },
    {
     "date": "2027-01-08",
-    "p10": -69.2,
+    "p10": -68.8,
     "mediane": -67.5,
-    "p90": -65.7
+    "p90": -66.5
    },
    {
     "date": "2027-01-09",
-    "p10": -67.7,
-    "mediane": -66.1,
-    "p90": -62.2
+    "p10": -67.8,
+    "mediane": -66.2,
+    "p90": -64.2
    },
    {
     "date": "2027-01-10",
-    "p10": -66.5,
-    "mediane": -63.0,
-    "p90": -58.5
+    "p10": -66.9,
+    "mediane": -63.3,
+    "p90": -60.8
    },
    {
     "date": "2027-01-11",
-    "p10": -64.5,
-    "mediane": -59.0,
-    "p90": -54.5
+    "p10": -64.9,
+    "mediane": -59.3,
+    "p90": -57.1
    },
    {
     "date": "2027-01-12",
-    "p10": -61.7,
-    "mediane": -53.8,
-    "p90": -49.5
+    "p10": -62.8,
+    "mediane": -55.4,
+    "p90": -51.8
    },
    {
     "date": "2027-01-13",
-    "p10": -59.4,
-    "mediane": -48.3,
-    "p90": -43.0
+    "p10": -60.0,
+    "mediane": -49.5,
+    "p90": -45.6
    },
    {
     "date": "2027-01-14",
-    "p10": -56.6,
-    "mediane": -44.1,
-    "p90": -38.7
+    "p10": -57.3,
+    "mediane": -44.5,
+    "p90": -39.8
    },
    {
     "date": "2027-01-15",
-    "p10": -53.1,
-    "mediane": -41.3,
-    "p90": -35.1
+    "p10": -53.5,
+    "mediane": -40.1,
+    "p90": -35.5
    },
    {
     "date": "2027-01-16",
-    "p10": -49.1,
-    "mediane": -39.4,
-    "p90": -32.9
+    "p10": -49.6,
+    "mediane": -37.0,
+    "p90": -32.6
    },
    {
     "date": "2027-01-17",
-    "p10": -42.6,
+    "p10": -46.5,
     "mediane": -35.7,
-    "p90": -29.0
+    "p90": -30.8
    },
    {
     "date": "2027-01-18",
-    "p10": -42.8,
-    "mediane": -34.7,
-    "p90": -29.1
+    "p10": -38.7,
+    "mediane": -32.8,
+    "p90": -28.8
    },
    {
     "date": "2027-01-19",
-    "p10": -42.2,
-    "mediane": -35.7,
-    "p90": -29.7
+    "p10": -39.8,
+    "mediane": -33.3,
+    "p90": -30.0
    },
    {
     "date": "2027-01-20",
-    "p10": -42.5,
-    "mediane": -37.3,
+    "p10": -40.6,
+    "mediane": -35.3,
     "p90": -31.9
    },
    {
     "date": "2027-01-21",
-    "p10": -44.3,
-    "mediane": -38.8,
-    "p90": -33.8
+    "p10": -42.2,
+    "mediane": -36.5,
+    "p90": -32.7
    },
    {
     "date": "2027-01-22",
-    "p10": -45.8,
-    "mediane": -39.9,
-    "p90": -36.0
+    "p10": -43.5,
+    "mediane": -38.8,
+    "p90": -34.4
    },
    {
     "date": "2027-01-23",
-    "p10": -47.1,
-    "mediane": -41.6,
-    "p90": -37.6
+    "p10": -45.3,
+    "mediane": -40.6,
+    "p90": -35.3
    },
    {
     "date": "2027-01-24",
-    "p10": -48.5,
-    "mediane": -43.6,
-    "p90": -39.0
+    "p10": -47.4,
+    "mediane": -42.4,
+    "p90": -36.9
    },
    {
     "date": "2027-01-25",
-    "p10": -50.0,
-    "mediane": -44.7,
-    "p90": -39.2
+    "p10": -48.5,
+    "mediane": -44.0,
+    "p90": -39.0
    },
    {
     "date": "2027-01-26",
-    "p10": -50.9,
-    "mediane": -45.8,
-    "p90": -39.7
+    "p10": -49.5,
+    "mediane": -45.0,
+    "p90": -38.9
    },
    {
     "date": "2027-01-27",
-    "p10": -51.9,
-    "mediane": -46.4,
-    "p90": -40.2
+    "p10": -49.9,
+    "mediane": -45.7,
+    "p90": -39.9
    },
    {
     "date": "2027-01-28",
-    "p10": -51.8,
-    "mediane": -47.1,
-    "p90": -40.7
+    "p10": -50.6,
+    "mediane": -46.0,
+    "p90": -40.1
    },
    {
     "date": "2027-01-29",
-    "p10": -52.2,
-    "mediane": -47.8,
-    "p90": -42.0
+    "p10": -51.3,
+    "mediane": -46.6,
+    "p90": -40.8
    },
    {
     "date": "2027-01-30",
-    "p10": -52.8,
-    "mediane": -48.5,
-    "p90": -41.8
+    "p10": -52.7,
+    "mediane": -47.7,
+    "p90": -41.2
    },
    {
     "date": "2027-01-31",
-    "p10": -53.6,
-    "mediane": -48.7,
-    "p90": -41.8
+    "p10": -53.2,
+    "mediane": -48.6,
+    "p90": -41.7
    },
    {
     "date": "2027-02-01",
-    "p10": -54.3,
-    "mediane": -49.2,
+    "p10": -54.4,
+    "mediane": -49.3,
     "p90": -42.1
    },
    {
     "date": "2027-02-02",
-    "p10": -55.1,
-    "mediane": -49.4,
-    "p90": -42.4
+    "p10": -55.4,
+    "mediane": -50.2,
+    "p90": -43.2
    },
    {
     "date": "2027-02-03",
-    "p10": -55.7,
-    "mediane": -49.9,
-    "p90": -43.4
+    "p10": -56.1,
+    "mediane": -50.8,
+    "p90": -43.2
    },
    {
     "date": "2027-02-04",
-    "p10": -56.4,
-    "mediane": -49.9,
-    "p90": -43.0
+    "p10": -57.2,
+    "mediane": -51.2,
+    "p90": -42.8
+   },
+   {
+    "date": "2027-02-05",
+    "p10": -57.9,
+    "mediane": -51.4,
+    "p90": -43.7
    }
   ]
  },
@@ -731,387 +731,387 @@
   "unite": "m d'écart à la normale ; % des scénarios, modèles à parts égales",
   "periodes": [
    {
-    "debut": "2027-01-02",
-    "fin": "2027-01-06",
+    "debut": "2027-01-03",
+    "fin": "2027-01-07",
     "modeles": 4,
     "vortex_deplace": 0,
     "vortex_scinde": 0,
     "10hPa": {
      "anticyclone": {
       "latitude": 66,
-      "longitude": 234,
-      "ecart": 936
+      "longitude": 246,
+      "ecart": 941
      },
      "depression": {
       "latitude": 63,
-      "longitude": 354,
-      "ecart": -801
+      "longitude": 348,
+      "ecart": -770
      }
     },
     "50hPa": {
      "anticyclone": {
       "latitude": 66,
       "longitude": 264,
-      "ecart": 437
+      "ecart": 484
      },
      "depression": {
-      "latitude": 60,
+      "latitude": 63,
       "longitude": 0,
-      "ecart": -475
+      "ecart": -421
      }
     },
     "100hPa": {
      "anticyclone": {
-      "latitude": 60,
-      "longitude": 84,
-      "ecart": 381
+      "latitude": 63,
+      "longitude": 276,
+      "ecart": 372
      },
      "depression": {
-      "latitude": 60,
-      "longitude": 6,
-      "ecart": -331
+      "latitude": 63,
+      "longitude": 0,
+      "ecart": -278
      }
     },
     "500hPa": {
      "anticyclone": {
-      "latitude": 57,
+      "latitude": 54,
       "longitude": 282,
-      "ecart": 360
+      "ecart": 350
      },
      "depression": {
-      "latitude": 48,
-      "longitude": 210,
-      "ecart": -272
+      "latitude": 45,
+      "longitude": 216,
+      "ecart": -338
      }
     }
    },
    {
-    "debut": "2027-01-07",
-    "fin": "2027-01-11",
+    "debut": "2027-01-08",
+    "fin": "2027-01-12",
     "modeles": 4,
     "vortex_deplace": 0,
     "vortex_scinde": 0,
     "10hPa": {
      "anticyclone": {
       "latitude": 69,
-      "longitude": 246,
-      "ecart": 1049
+      "longitude": 252,
+      "ecart": 1195
      },
      "depression": {
       "latitude": 63,
       "longitude": 6,
-      "ecart": -761
+      "ecart": -802
      }
     },
     "50hPa": {
      "anticyclone": {
       "latitude": 69,
       "longitude": 264,
-      "ecart": 677
+      "ecart": 764
      },
      "depression": {
       "latitude": 63,
-      "longitude": 12,
-      "ecart": -393
+      "longitude": 6,
+      "ecart": -427
      }
     },
     "100hPa": {
      "anticyclone": {
-      "latitude": 66,
-      "longitude": 270,
-      "ecart": 461
+      "latitude": 69,
+      "longitude": 264,
+      "ecart": 504
      },
      "depression": {
-      "latitude": 60,
-      "longitude": 12,
-      "ecart": -264
+      "latitude": 63,
+      "longitude": 6,
+      "ecart": -291
      }
     },
     "500hPa": {
      "anticyclone": {
       "latitude": 63,
       "longitude": 66,
-      "ecart": 255
+      "ecart": 265
      },
      "depression": {
       "latitude": 45,
       "longitude": 216,
-      "ecart": -289
+      "ecart": -276
      }
     }
    },
    {
-    "debut": "2027-01-12",
-    "fin": "2027-01-16",
+    "debut": "2027-01-13",
+    "fin": "2027-01-17",
     "modeles": 4,
-    "vortex_deplace": 0,
+    "vortex_deplace": 2,
     "vortex_scinde": 0,
     "10hPa": {
      "anticyclone": {
-      "latitude": 72,
-      "longitude": 252,
-      "ecart": 1209
+      "latitude": 75,
+      "longitude": 258,
+      "ecart": 1483
      },
      "depression": {
       "latitude": 60,
-      "longitude": 354,
-      "ecart": -553
+      "longitude": 0,
+      "ecart": -511
      }
     },
     "50hPa": {
      "anticyclone": {
       "latitude": 69,
       "longitude": 276,
-      "ecart": 825
+      "ecart": 916
      },
      "depression": {
-      "latitude": 60,
-      "longitude": 24,
-      "ecart": -273
+      "latitude": 57,
+      "longitude": 138,
+      "ecart": -330
      }
     },
     "100hPa": {
      "anticyclone": {
       "latitude": 66,
       "longitude": 276,
-      "ecart": 569
+      "ecart": 605
      },
      "depression": {
-      "latitude": 60,
+      "latitude": 57,
       "longitude": 144,
-      "ecart": -190
+      "ecart": -251
      }
     },
     "500hPa": {
      "anticyclone": {
       "latitude": 60,
       "longitude": 276,
-      "ecart": 240
+      "ecart": 244
      },
      "depression": {
       "latitude": 45,
       "longitude": 216,
-      "ecart": -182
+      "ecart": -174
      }
     }
    },
    {
-    "debut": "2027-01-17",
-    "fin": "2027-01-21",
+    "debut": "2027-01-18",
+    "fin": "2027-01-22",
     "modeles": 3,
-    "vortex_deplace": 32,
-    "vortex_scinde": 0,
+    "vortex_deplace": 49,
+    "vortex_scinde": 2,
     "10hPa": {
      "anticyclone": {
       "latitude": 84,
-      "longitude": 204,
-      "ecart": 1635
+      "longitude": 252,
+      "ecart": 1861
      },
      "depression": {
       "latitude": 51,
-      "longitude": 330,
-      "ecart": -155
+      "longitude": 354,
+      "ecart": -211
      }
     },
     "50hPa": {
      "anticyclone": {
       "latitude": 69,
-      "longitude": 264,
-      "ecart": 550
+      "longitude": 270,
+      "ecart": 672
      },
      "depression": {
       "latitude": 51,
       "longitude": 138,
-      "ecart": -121
+      "ecart": -138
      }
     },
     "100hPa": {
      "anticyclone": {
       "latitude": 63,
       "longitude": 276,
-      "ecart": 329
+      "ecart": 370
      },
      "depression": {
-      "latitude": 48,
+      "latitude": 51,
       "longitude": 186,
-      "ecart": -156
-     }
-    },
-    "500hPa": {
-     "anticyclone": {
-      "latitude": 57,
-      "longitude": 288,
-      "ecart": 146
-     },
-     "depression": {
-      "latitude": 45,
-      "longitude": 210,
-      "ecart": -161
-     }
-    }
-   },
-   {
-    "debut": "2027-01-22",
-    "fin": "2027-01-26",
-    "modeles": 3,
-    "vortex_deplace": 54,
-    "vortex_scinde": 2,
-    "10hPa": {
-     "anticyclone": {
-      "latitude": 84,
-      "longitude": 276,
-      "ecart": 1585
-     },
-     "depression": {
-      "latitude": 51,
-      "longitude": 6,
-      "ecart": -219
-     }
-    },
-    "50hPa": {
-     "anticyclone": {
-      "latitude": 78,
-      "longitude": 264,
-      "ecart": 607
-     },
-     "depression": {
-      "latitude": 54,
-      "longitude": 30,
-      "ecart": -161
-     }
-    },
-    "100hPa": {
-     "anticyclone": {
-      "latitude": 69,
-      "longitude": 270,
-      "ecart": 302
-     },
-     "depression": {
-      "latitude": 51,
-      "longitude": 192,
-      "ecart": -159
+      "ecart": -167
      }
     },
     "500hPa": {
      "anticyclone": {
       "latitude": 57,
       "longitude": 282,
-      "ecart": 106
+      "ecart": 130
      },
      "depression": {
-      "latitude": 45,
-      "longitude": 210,
-      "ecart": -162
+      "latitude": 48,
+      "longitude": 204,
+      "ecart": -158
      }
     }
    },
    {
-    "debut": "2027-01-27",
-    "fin": "2027-01-31",
+    "debut": "2027-01-23",
+    "fin": "2027-01-27",
     "modeles": 3,
-    "vortex_deplace": 49,
-    "vortex_scinde": 7,
+    "vortex_deplace": 66,
+    "vortex_scinde": 3,
     "10hPa": {
      "anticyclone": {
-      "latitude": 87,
-      "longitude": 306,
-      "ecart": 1403
+      "latitude": 84,
+      "longitude": 288,
+      "ecart": 1679
      },
      "depression": {
       "latitude": 48,
-      "longitude": 12,
-      "ecart": -140
+      "longitude": 6,
+      "ecart": -256
      }
     },
     "50hPa": {
      "anticyclone": {
       "latitude": 72,
-      "longitude": 282,
-      "ecart": 635
+      "longitude": 276,
+      "ecart": 662
      },
      "depression": {
       "latitude": 54,
-      "longitude": 24,
-      "ecart": -190
+      "longitude": 30,
+      "ecart": -200
      }
     },
     "100hPa": {
      "anticyclone": {
       "latitude": 66,
-      "longitude": 282,
-      "ecart": 359
+      "longitude": 288,
+      "ecart": 350
      },
      "depression": {
-      "latitude": 51,
-      "longitude": 192,
-      "ecart": -179
+      "latitude": 48,
+      "longitude": 204,
+      "ecart": -163
      }
     },
     "500hPa": {
      "anticyclone": {
       "latitude": 57,
       "longitude": 288,
-      "ecart": 125
+      "ecart": 104
      },
      "depression": {
       "latitude": 45,
-      "longitude": 210,
-      "ecart": -177
+      "longitude": 216,
+      "ecart": -175
      }
     }
    },
    {
-    "debut": "2027-02-01",
-    "fin": "2027-02-05",
+    "debut": "2027-01-28",
+    "fin": "2027-02-01",
     "modeles": 3,
-    "vortex_deplace": 46,
-    "vortex_scinde": 4,
+    "vortex_deplace": 63,
+    "vortex_scinde": 5,
     "10hPa": {
      "anticyclone": {
       "latitude": 87,
-      "longitude": 312,
-      "ecart": 1281
+      "longitude": 6,
+      "ecart": 1598
      },
      "depression": {
       "latitude": 51,
-      "longitude": 180,
-      "ecart": -160
+      "longitude": 168,
+      "ecart": -162
      }
     },
     "50hPa": {
      "anticyclone": {
-      "latitude": 75,
-      "longitude": 288,
-      "ecart": 629
+      "latitude": 81,
+      "longitude": 282,
+      "ecart": 688
      },
      "depression": {
-      "latitude": 54,
-      "longitude": 36,
-      "ecart": -136
+      "latitude": 51,
+      "longitude": 30,
+      "ecart": -165
      }
     },
     "100hPa": {
      "anticyclone": {
-      "latitude": 66,
+      "latitude": 69,
       "longitude": 288,
-      "ecart": 377
+      "ecart": 394
+     },
+     "depression": {
+      "latitude": 48,
+      "longitude": 198,
+      "ecart": -183
+     }
+    },
+    "500hPa": {
+     "anticyclone": {
+      "latitude": 60,
+      "longitude": 282,
+      "ecart": 129
+     },
+     "depression": {
+      "latitude": 45,
+      "longitude": 216,
+      "ecart": -162
+     }
+    }
+   },
+   {
+    "debut": "2027-02-02",
+    "fin": "2027-02-06",
+    "modeles": 3,
+    "vortex_deplace": 55,
+    "vortex_scinde": 5,
+    "10hPa": {
+     "anticyclone": {
+      "latitude": 84,
+      "longitude": 330,
+      "ecart": 1436
      },
      "depression": {
       "latitude": 51,
-      "longitude": 198,
-      "ecart": -173
+      "longitude": 186,
+      "ecart": -196
+     }
+    },
+    "50hPa": {
+     "anticyclone": {
+      "latitude": 81,
+      "longitude": 294,
+      "ecart": 720
+     },
+     "depression": {
+      "latitude": 54,
+      "longitude": 174,
+      "ecart": -124
+     }
+    },
+    "100hPa": {
+     "anticyclone": {
+      "latitude": 69,
+      "longitude": 288,
+      "ecart": 427
+     },
+     "depression": {
+      "latitude": 51,
+      "longitude": 192,
+      "ecart": -182
      }
     },
     "500hPa": {
      "anticyclone": {
       "latitude": 57,
-      "longitude": 282,
-      "ecart": 159
+      "longitude": 288,
+      "ecart": 171
      },
      "depression": {
-      "latitude": 48,
-      "longitude": 210,
-      "ecart": -175
+      "latitude": 45,
+      "longitude": 216,
+      "ecart": -156
      }
     }
    }
